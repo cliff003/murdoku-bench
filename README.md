@@ -1,0 +1,111 @@
+# Murdoku Bench
+
+A reproducible benchmark of language-model agents on **Murdoku**, a logic-deduction puzzle: place every
+person on a grid so that all clues hold, then name the murderer. Models play through
+[Murdoku Lab](https://github.com/EverywhereSafety/murdoku-lab)'s tool harness, which provides a stateful
+board tool, persistent notes and a sandboxed Python workspace. Each model is served with vLLM on an
+ordinary Linux GPU machine, and every input, setting and result table here can be rebuilt from public
+sources with the scripts in this repository.
+
+| Track | Inputs | Status |
+|---|---|---|
+| Text | the text view of the 106 puzzles of Murdoku Lab's released validation split, and two large casebook boards (16×16, 24×24) | Complete: 33 validation runs of 19 model configurations, large boards for 17 models; results in [`results/text/`](results/text/) |
+| Screenshot | the same puzzles shown as rendered images | Planned; see [`vision/`](vision/) |
+
+## Results at a glance (text track)
+
+Strict solve rate on the 106 validation puzzles: an episode counts as solved when the submitted arrangement
+and the named murderer both match the answer key. One attempt per puzzle, Wilson 95% intervals. *native* is
+the budget of Agent Horizon's evaluation of RL checkpoints (50 turns of up to 81,920 tokens, 2 hours per
+episode); *lab* is Murdoku Lab's long-horizon budget (100 turns of up to 10,240 tokens). Large boards, format
+sensitivity, paired tests and behaviour: [`results/text/RESULTS.md`](results/text/RESULTS.md).
+
+<!-- results:start -->
+| Model | Organisation | Parameters | native: solved (%, 95% CI) | lab: solved (%, 95% CI) |
+|---|---|---:|---|---|
+| Qwen3.5-4B (non-thinking) | Qwen | 4.7B | — | 3/106 (2.8% [1.0, 8.0]) |
+| Qwen3.5-4B | Qwen | 4.7B | 4/106 (3.8% [1.5, 9.3]) | 10/106 (9.4% [5.2, 16.5]) |
+| Qwen3.5-9B | Qwen | 9.7B | 15/106 (14.1% [8.8, 22.0]) | 28/106 (26.4% [18.9, 35.5]) |
+| Qwen3.5-27B | Qwen | 27.8B | 64/106 (60.4% [50.9, 69.2]) | 76/106 (71.7% [62.5, 79.4]) |
+| Qwen3.8-27B (non-thinking) | Qwen | 27.8B | — | 66/106 (62.3% [52.8, 70.9]) |
+| Qwen3.8-27B | Qwen | 27.8B | 105/106 (99.1% [94.8, 99.8]) | 94/106 (88.7% [81.2, 93.4]) |
+| Gemma-4-E4B | Google | 4.5B | 5/106 (4.7% [2.0, 10.6]) | 6/106 (5.7% [2.6, 11.8]) |
+| Nemotron-3-Nano-4B | NVIDIA | 4B | 1/106 (0.9% [0.2, 5.1]) | 0/106 (0.0% [0.0, 3.5]) |
+| Gemma-4-26B-A4B | Google | 25.8B | 64/106 (60.4% [50.9, 69.2]) | 69/106 (65.1% [55.6, 73.5]) |
+| Muse-Glimmer-30B | Meta | 29.6B | 104/106 (98.1% [93.4, 99.5]) | 106/106 (100.0% [96.5, 100.0]) |
+| K2-Horizon-7B | MBZUAI | 9B | 42/106 (39.6% [30.8, 49.1]) | 74/106 (69.8% [60.5, 77.7]) |
+| K2-Horizon-3.7B | MBZUAI | 5.1B | 18/106 (17.0% [11.0, 25.2]) | 59/106 (55.7% [46.2, 64.8]) |
+| Granite-4.2-3B | IBM | 3.7B | 22/106 (20.8% [14.1, 29.4]) | — |
+| MiniCPM5-2B | OpenBMB | 2.5B | 7/106 (6.6% [3.2, 13.0]) | — |
+| Ling-3.0-tiny | Ant Group | 7.9B | 4/106 (3.8% [1.5, 9.3]) | — |
+| Qwen3-VL-4B | Qwen | 4.4B | 5/106 (4.7% [2.0, 10.6]) | 0/106 (0.0% [0.0, 3.5]) |
+| Ministral-3-3B | Mistral | 3.85B | 0/106 (0.0% [0.0, 3.5]) | 0/106 (0.0% [0.0, 3.5]) |
+| Qwen3.5-2B | Qwen | 2.3B | 0/106 (0.0% [0.0, 3.5]) | 0/106 (0.0% [0.0, 3.5]) |
+| FrogNano-4B | Microsoft | 4.7B | 33/106 (31.1% [23.1, 40.5]) | 44/106 (41.5% [32.6, 51.0]) |
+<!-- results:end -->
+
+## What is in this repository
+
+| Path | Contents |
+|---|---|
+| [`bench/`](bench/) | The harness wrapper. `models.json` (run matrix: pinned model revisions, vLLM parsers, interaction profiles), `make_shards.py` (stratified shards and the smoke subset), `run_shard.sh` (serve one model, evaluate one shard, write a provenance manifest), `run_episodes.py` (one puzzle per harness call, with a wall-clock limit), `request_filters.py` (the one model that needs its requests adapted), `summarize.py` (merge shards, metrics, LaTeX table, paired tests, rerun lists) |
+| [`scripts/`](scripts/) | `prepare_sets.sh` (build the inputs with `extract_validation.py` and check them with `check_sets.py`), `plan_runs.py` (one env file per job, local or Slurm commands), `run_local.sh` (run one job on this machine), `slurm/run_shard.sbatch` (the same as a Slurm job), `select_episodes.py` (inputs of control reruns) |
+| [`analysis/`](analysis/) | `study.py` (which runs form each table and test family), `rescore.py` (strict versus format-tolerant replay), `behavior.py` (tool-use features), `build_tables.py` (all result tables), `render_results.py` (Markdown views of them) |
+| [`data/expected/`](data/expected/) | SHA-256 hashes and puzzle ids of the evaluation inputs |
+| [`results/text/`](results/text/) | The result tables of the text track (CSV), the summarizer's reports and `RESULTS.md` |
+| [`docs/`](docs/) | [`protocol.md`](docs/protocol.md), [`models.md`](docs/models.md), [`metrics.md`](docs/metrics.md), [`running.md`](docs/running.md), [`report.md`](docs/report.md) |
+| [`vision/`](vision/) | The screenshot track (planned) |
+| [`tests/`](tests/) | Unit tests: `python -m unittest discover -s tests` |
+
+The scripts use only the Python standard library (Python 3.9 or newer). Running models needs a Murdoku Lab
+checkout, vLLM and a GPU; the analysis of existing results needs neither GPU nor vLLM.
+
+## Quick start
+
+You need Linux with an NVIDIA GPU (80 GB for most models; [`docs/models.md`](docs/models.md) lists what each
+needs), vLLM 0.31.0, `bubblewrap`, and a checkout of Murdoku Lab v0.2.0 (commit `52f85f1`) with its grader
+environment (`.venv`) and tool runtime (`.tool-env`), set up as its own documentation describes.
+
+```bash
+cp local.env.example local.env              # set MURDOKU_LAB and VLLM
+bash scripts/prepare_sets.sh                # download the dataset at the pinned revision, build and check the inputs
+python scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --runs qwen3.5-4b-think --smoke
+ENV_FILE=jobs/qwen3.5-4b-think.native-smoke.env bash scripts/run_local.sh
+python scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --runs qwen3.5-4b-think
+# run the four printed commands, one per shard (or add --slurm to get sbatch commands), then:
+python bench/summarize.py runs/qwen3.5-4b-think.native/* --queries data/validation.text.jsonl --out summary
+```
+
+[`docs/running.md`](docs/running.md) covers the full matrix, the large boards, reruns of infrastructure
+failures, Slurm clusters and the analysis pipeline that rebuilds every table in `results/`.
+
+## Reproducibility
+
+- **Inputs.** The puzzles come from Murdoku Lab's public dataset (revision `3fc8b23`) and its casebook
+  (commit `52f85f1`). `scripts/prepare_sets.sh` rebuilds byte-identical input files and checks them against
+  [`data/expected/sets.json`](data/expected/sets.json).
+- **Software.** Every model is pinned to a Hugging Face revision in `bench/models.json`. The reported runs used
+  vLLM 0.31.0 (torch 2.13.0) and Murdoku Lab v0.2.0.
+- **Provenance.** Every shard writes a `manifest.json` with every protocol value, the software versions, the
+  exact vLLM and harness commands, the host and the GPU. `scripts/plan_runs.py` reproduces the settings of all
+  237 shard manifests of the reported runs.
+- **Variance.** vLLM batches the parallel episodes, so a rerun with the same seed does not reproduce the same
+  tokens; results reproduce in distribution. Compare runs with the intervals and the paired tests, not with
+  single puzzles.
+- **Hardware.** The reported runs used NVIDIA H100 (80 GB) and H200 (141 GB) GPUs, one per job, except the
+  four-GPU reference model.
+- **Raw records.** The full episode records (every turn and tool call) are not part of this repository. The
+  tables in `results/` are derived from them with the scripts in `analysis/`.
+
+## Using the results in a report
+
+[`docs/report.md`](docs/report.md) gives a description of the protocol, the limitations to state next to the
+numbers, and the file behind each table.
+
+## Acknowledgements
+
+The environment, harness, grader and puzzles are [Murdoku Lab](https://github.com/EverywhereSafety/murdoku-lab)'s.
+The *native* profile mirrors the RL-checkpoint evaluation of Agent Horizon. Models are served with
+[vLLM](https://github.com/vllm-project/vllm).
+
+License: not chosen yet; decide before the repository is shared.

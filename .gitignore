@@ -1,0 +1,17 @@
+# machine-specific settings
+local.env
+
+# planned jobs, run outputs and job logs
+/jobs/
+/runs/
+/logs/
+/summary/
+
+# evaluation inputs: rebuilt by scripts/prepare_sets.sh
+data/*
+!data/README.md
+!data/expected/
+
+__pycache__/
+*.pyc
+.DS_Store

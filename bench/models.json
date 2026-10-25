@@ -1,0 +1,467 @@
+{
+  "comment": "Run matrix of the text benchmark. One entry per model and mode, with the pinned Hugging Face revision, the vLLM tool and reasoning parsers and any extra serve flags. Tier A is the Qwen family: the base model of our trained checkpoint (Qwen3.5-4B) in both modes, its own size curve (9B, 27B) and the teacher of our distillation data (Qwen3.8-27B). Tier B adds open models of other families. Tier opt holds the optional additions. 'role' says why a model is in the matrix; 'hours' is a job time limit that fit our runs on H100/H200 GPUs (one shard of about 27 puzzles); 'gpu_memory_gb' is the GPU memory a run needs per GPU (default 80) and 'gpus' the GPU count (default 1). 'profiles' are the interaction budgets (docs/protocol.md). 'excluded' lists models we tried and dropped, with the reason; scripts/plan_runs.py does not read it.",
+  "defaults": {
+    "parallel": 8,
+    "gpus": 1,
+    "gpu_memory_gb": 80,
+    "vllm_args": ""
+  },
+  "profiles": {
+    "lab": {
+      "description": "Many short turns: the long-horizon example of Murdoku Lab's tool guide (docs/guides/tools.md) and the corrected Qwen3.5-4B baseline of our milestone report. Used for the reported results.",
+      "hours": 8,
+      "context": 65536,
+      "clear_trigger": 49152,
+      "clear_target": 32768,
+      "turns": 100,
+      "tokens": 10240,
+      "temperature": 0.7,
+      "top_p": 0.9,
+      "top_k": -1,
+      "min_p": 0,
+      "presence_penalty": 0,
+      "repetition_penalty": 1,
+      "preserve_thinking": false,
+      "context_feedback": false,
+      "request_timeout": 1800,
+      "episode_timeout": 0
+    },
+    "teacher": {
+      "description": "Few long turns: the budget Agent Horizon uses to collect teacher trajectories (examples/murdoku/scripts/collect_murdoku_teacher.py) and to compare base and SFT checkpoints (examples/murdoku/murdoku_demo/sft_eval.py); sampling follows the Qwen model card for thinking. Kept for completeness; not used for the reported results.",
+      "hours": 8,
+      "thinking_only": true,
+      "context": 131072,
+      "clear_trigger": 49152,
+      "clear_target": 32768,
+      "turns": 20,
+      "tokens": 81920,
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0,
+      "presence_penalty": 0,
+      "repetition_penalty": 1,
+      "preserve_thinking": true,
+      "context_feedback": true,
+      "request_timeout": 3600,
+      "episode_timeout": 0
+    },
+    "native": {
+      "description": "The budget of Agent Horizon's evaluation of RL checkpoints through the same token path as RL (examples/murdoku/scripts/evaluate_murdoku_native.py): 131k context cleared from 49k to 32k, at most 50 turns of up to 81,920 tokens, thinking and context feedback on, Qwen thinking sampling with presence penalty 1.5. Like that script, each episode is stopped after 2 hours (bench/run_episodes.py) and counted as a failure. Because of that limit, use H100/H200-class GPUs: cards that decode 2 to 5 times slower turn more episodes into timeouts, so the result would depend on the card. Used for the reported results, and with a 600k generation cap for the large boards.",
+      "hours": 10,
+      "thinking_only": true,
+      "context": 131072,
+      "clear_trigger": 49152,
+      "clear_target": 32768,
+      "turns": 50,
+      "tokens": 81920,
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0,
+      "presence_penalty": 1.5,
+      "repetition_penalty": 1,
+      "preserve_thinking": true,
+      "context_feedback": true,
+      "request_timeout": 3600,
+      "episode_timeout": 7200
+    }
+  },
+  "runs": [
+    {
+      "name": "qwen3.5-4b",
+      "tier": "A",
+      "model": "Qwen/Qwen3.5-4B",
+      "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "thinking": false,
+      "tool_parser": "qwen3_xml",
+      "reasoning_parser": "qwen3",
+      "role": "base model of the trained checkpoint, non-thinking",
+      "params": "4.7B dense",
+      "license": "Apache-2.0",
+      "hours": {
+        "lab": 3
+      }
+    },
+    {
+      "name": "qwen3.5-4b-think",
+      "tier": "A",
+      "model": "Qwen/Qwen3.5-4B",
+      "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "thinking": true,
+      "tool_parser": "qwen3_xml",
+      "reasoning_parser": "qwen3",
+      "role": "base model of the trained checkpoint, thinking",
+      "params": "4.7B dense",
+      "license": "Apache-2.0",
+      "hours": {
+        "lab": 5,
+        "teacher": 4,
+        "native": 4
+      }
+    },
+    {
+      "name": "qwen3.5-9b-think",
+      "tier": "A",
+      "model": "Qwen/Qwen3.5-9B",
+      "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "thinking": true,
+      "tool_parser": "qwen3_xml",
+      "reasoning_parser": "qwen3",
+      "role": "middle of the base model's own size curve (Qwen3.5 4B, 9B, 27B)",
+      "params": "9.7B dense",
+      "license": "Apache-2.0",
+      "hours": {
+        "lab": 6,
+        "teacher": 4,
+        "native": 4
+      }
+    },
+    {
+      "name": "qwen3.5-27b-think",
+      "tier": "A",
+      "model": "Qwen/Qwen3.5-27B",
+      "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+      "thinking": true,
+      "tool_parser": "qwen3_xml",
+      "reasoning_parser": "qwen3",
+      "gpu_memory_gb": {
+        "lab": 80,
+        "teacher": 141,
+        "native": 141
+      },
+      "role": "top of the base model's own size curve: same generation as the base model, unlike the Qwen3.8 teacher",
+      "params": "27.8B dense",
+      "license": "Apache-2.0",
+      "hours": {
+        "lab": 8,
+        "teacher": 6,
+        "native": 5
+      }
+    },
+    {
+      "name": "qwen3.8-27b-think",
+      "tier": "A",
+      "model": "Qwen/Qwen3.8-27B",
+      "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+      "thinking": true,
+      "tool_parser": "qwen3_xml",
+      "reasoning_parser": "qwen3",
+      "role": "teacher of our distillation data (same revision), thinking",
+      "params": "27.8B dense",
+      "license": "Apache-2.0",
+      "gpu_memory_gb": {
+        "lab": 80,
+        "teacher": 141,
+        "native": 141
+      },
+      "hours": {
+        "lab": 8,
+        "teacher": 6,
+        "native": 5
+      }
+    },
+    {
+      "name": "gemma-4-e4b-think",
+      "tier": "B",
+      "model": "google/gemma-4-E4B-it",
+      "revision": "ee0ef6023621cff504d758262d4e04895a5af4a2",
+      "thinking": true,
+      "tool_parser": "gemma4",
+      "reasoning_parser": "gemma4",
+      "role": "size-matched open model (Google)",
+      "params": "4.5B effective, 8B with embeddings",
+      "license": "Apache-2.0",
+      "hours": {
+        "lab": 6,
+        "native": 4
+      }
+    },
+    {
+      "name": "nemotron-3-nano-4b-think",
+      "tier": "B",
+      "model": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
+      "revision": "dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f",
+      "thinking": true,
+      "tool_parser": "qwen3_coder",
+      "reasoning_parser": "nemotron_v3",
+      "vllm_args": "--trust-remote-code --mamba-ssm-cache-dtype float32",
+      "role": "size-matched open model (NVIDIA, hybrid Mamba-Transformer)",
+      "params": "4.0B dense",
+      "license": "NVIDIA open model license",
+      "hours": {
+        "lab": 4,
+        "native": 3
+      }
+    },
+    {
+      "name": "gemma-4-26b-a4b-think",
+      "tier": "B",
+      "model": "google/gemma-4-26B-A4B-it",
+      "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "thinking": true,
+      "tool_parser": "gemma4",
+      "reasoning_parser": "gemma4",
+      "role": "larger open model of the Gemma family; with Gemma-4-E4B, a size curve outside Qwen",
+      "params": "25.8B MoE, about 4B active",
+      "license": "Apache-2.0",
+      "gpu_memory_gb": {
+        "lab": 80,
+        "teacher": 141,
+        "native": 141
+      },
+      "hours": {
+        "lab": 8,
+        "native": 8
+      }
+    },
+    {
+      "name": "muse-glimmer-30b-think",
+      "tier": "B",
+      "model": "meta-models/Muse-Glimmer-30B",
+      "revision": "a4e59da52a7bc87ae7251dd5545c0dd437c44b68",
+      "thinking": true,
+      "tool_parser": "muse_glimmer",
+      "reasoning_parser": "muse_glimmer",
+      "role": "Meta's open model built for agentic tool use (August 2026)",
+      "params": "29.6B dense",
+      "license": "Apache-2.0",
+      "hours": {
+        "lab": 6,
+        "native": 4
+      }
+    },
+    {
+      "name": "k2-horizon-7b-think",
+      "tier": "B",
+      "model": "IFM/K2-Horizon-7B",
+      "revision": "4622f94a6632384784471fd674d5b78f8d527798",
+      "thinking": true,
+      "tool_parser": "k2_horizon",
+      "reasoning_parser": "k2_horizon",
+      "role": "open reasoning model between the base model's size and 9B (MBZUAI IFM); its template thinks unless reasoning_effort is lowered (default high)",
+      "params": "9.0B dense",
+      "license": "Apache-2.0",
+      "hours": {
+        "lab": 6,
+        "native": 4
+      },
+      "vllm_args": "--trust-remote-code"
+    },
+    {
+      "name": "ling-3.0-tiny-think",
+      "tier": "B",
+      "model": "inclusionAI/Ling-3.0-tiny",
+      "revision": "9a98e35fe1c9ee255f78dd64771c7ae15a799481",
+      "thinking": true,
+      "tool_parser": "ling3",
+      "reasoning_parser": "ling3",
+      "role": "small open reasoning mixture of experts (Ant Group inclusionAI); thinking through enable_thinking",
+      "params": "7.9B MoE",
+      "license": "MIT",
+      "hours": {
+        "lab": 6,
+        "native": 4
+      },
+      "vllm_args": "--trust-remote-code"
+    },
+    {
+      "name": "k2-horizon-3.7b-think",
+      "tier": "B",
+      "model": "IFM/K2-Horizon-3.7B",
+      "revision": "9d280ff742235796925c9fe3cf243dc1beea5c08",
+      "thinking": true,
+      "tool_parser": "k2_horizon",
+      "reasoning_parser": "k2_horizon",
+      "role": "open reasoning model of the base model's size (MBZUAI IFM); with K2-Horizon-7B, a size pair outside Qwen; thinks unless reasoning_effort is lowered",
+      "params": "5.1B total",
+      "license": "Apache-2.0",
+      "hours": {
+        "lab": 6,
+        "native": 4
+      },
+      "vllm_args": "--trust-remote-code"
+    },
+    {
+      "name": "granite-4.2-3b-think",
+      "tier": "B",
+      "model": "ibm-granite/granite-4.2-3b",
+      "revision": "e459acceac81e5fe67c07d9cfc72329a332e7eb1",
+      "thinking": true,
+      "tool_parser": "qwen3_coder",
+      "reasoning_parser": "granite_thinking_parser",
+      "role": "small open reasoning model (IBM); parsers as on its model card",
+      "params": "3.7B dense",
+      "license": "Apache-2.0",
+      "hours": {
+        "lab": 6,
+        "native": 4
+      }
+    },
+    {
+      "name": "minicpm5-2b-think",
+      "tier": "B",
+      "model": "openbmb/MiniCPM5-2B",
+      "revision": "f97400052a43d642bbc6e9975e2397e3ae6a6b52",
+      "thinking": true,
+      "tool_parser": "minicpm5",
+      "reasoning_parser": "qwen3",
+      "role": "open reasoning model below the base model's size (OpenBMB); its card names no reasoning parser, and qwen3 splits its <think> block",
+      "params": "2.5B dense",
+      "license": "Apache-2.0",
+      "hours": {
+        "lab": 6,
+        "native": 4
+      },
+      "vllm_args": "--trust-remote-code"
+    },
+    {
+      "name": "qwen3-vl-4b-think",
+      "tier": "B",
+      "model": "Qwen/Qwen3-VL-4B-Thinking",
+      "revision": "1de27d8c51f12e819435303b9e84c4e25ba8401e",
+      "thinking": true,
+      "tool_parser": "hermes",
+      "reasoning_parser": "qwen3",
+      "role": "previous-generation Qwen 4B multimodal model (Qwen3-VL): the Qwen3 text model with a vision encoder, thinking only (its template always opens <think>)",
+      "params": "4.4B including the vision encoder",
+      "license": "Apache-2.0",
+      "hours": {
+        "lab": 6,
+        "native": 4
+      }
+    },
+    {
+      "name": "ministral-3-3b-think",
+      "tier": "B",
+      "model": "mistralai/Ministral-3-3B-Reasoning-2512",
+      "revision": "4a36357c811bf511a7b625d132e12f22408aac91",
+      "thinking": true,
+      "tool_parser": "mistral",
+      "reasoning_parser": "mistral",
+      "role": "4B-class multimodal model from another family (Mistral): 262k context; serve flags from its model card; its template adds the [THINK] instructions only when no system prompt is given",
+      "params": "3.85B including the vision encoder (3.43B language model + 0.42B vision encoder)",
+      "license": "Apache-2.0",
+      "hours": {
+        "lab": 6,
+        "native": 4
+      },
+      "vllm_args": "--tokenizer-mode mistral --config-format mistral --load-format mistral",
+      "request_filter": "mistral_think",
+      "request_filter_note": "vLLM rejects chat_template_kwargs for Mistral tokenizers (HTTP 400), so the filter drops them and appends the model's SYSTEM_PROMPT.txt to our system prompt, as its model card says; see bench/request_filters.py"
+    },
+    {
+      "name": "qwen3.5-2b-think",
+      "tier": "opt",
+      "model": "Qwen/Qwen3.5-2B",
+      "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+      "thinking": true,
+      "tool_parser": "qwen3_xml",
+      "reasoning_parser": "qwen3",
+      "role": "smaller size of the base model's family (Qwen3.5): the bottom of the Qwen3.5 size curve",
+      "params": "2.3B including the vision encoder",
+      "license": "Apache-2.0",
+      "hours": {
+        "lab": 4,
+        "native": 3
+      }
+    },
+    {
+      "name": "frognano-4b-think",
+      "tier": "opt",
+      "model": "microsoft/FrogNano-4B-2609",
+      "revision": "b90468c11a913c1916b4542b4b7a530ec42024a4",
+      "thinking": true,
+      "tool_parser": "qwen3_xml",
+      "reasoning_parser": "qwen3",
+      "role": "the same base model (Qwen3.5-4B) after RL-only post-training as a repository coding agent: does general agentic RL on that base transfer to Murdoku? Text only (its card says image use is unsupported); chat template identical to Qwen3.5-4B's",
+      "params": "4.7B including the vision encoder (inherited, not post-trained)",
+      "license": "MIT in the card metadata, Apache-2.0 in the card's table (both permit evaluation)",
+      "hours": {
+        "lab": 5,
+        "native": 4
+      }
+    },
+    {
+      "name": "qwen3.8-27b",
+      "tier": "opt",
+      "model": "Qwen/Qwen3.8-27B",
+      "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+      "thinking": false,
+      "tool_parser": "qwen3_xml",
+      "reasoning_parser": "qwen3",
+      "role": "teacher, non-thinking",
+      "params": "27.8B dense",
+      "license": "Apache-2.0",
+      "gpu_memory_gb": {
+        "lab": 80,
+        "teacher": 141,
+        "native": 141
+      }
+    },
+    {
+      "name": "qwen3.8-flash-next-think",
+      "tier": "opt",
+      "model": "Qwen/Qwen3.8-Flash-Next-FP8",
+      "revision": "236dfdf285828023ca3bcd3f37366c58a3469b13",
+      "thinking": true,
+      "tool_parser": "qwen3_xml",
+      "reasoning_parser": "qwen3",
+      "role": "large reference from the teacher's generation (Qwen3.8); reported as a reference only, outside the main tables and tests. Served with tensor parallelism on 4 GPUs of one node (4 x 80 GB holds its 173 GiB of FP8 weights)",
+      "params": "180B total, FP8: 125B MoE (512 experts, 10 routed + 1 shared, about 6B active), 51B n-gram embedding, 4B MTP",
+      "license": "qwen-community-1.0 (custom license in the repository's LICENSE file)",
+      "gpus": 4,
+      "hours": {
+        "lab": 4,
+        "native": 3
+      },
+      "vllm_args": "--tensor-parallel-size 4 --enable-expert-parallel --moe-backend triton"
+    },
+    {
+      "name": "k2-horizon-32b-think",
+      "tier": "opt",
+      "model": "IFM/K2-Horizon-32B",
+      "revision": "4b05c13ad1972e8f470ab93ff90c3e90010ce592",
+      "thinking": true,
+      "tool_parser": "k2_horizon",
+      "reasoning_parser": "k2_horizon",
+      "role": "the largest K2-Horizon (MBZUAI IFM), same architecture as the 7B; run on the large boards only, reported as a supplement. An 80 GB card cannot hold its KV cache for eight episodes",
+      "params": "34.8B dense",
+      "license": "Apache-2.0",
+      "gpu_memory_gb": 141,
+      "hours": {
+        "lab": 10,
+        "native": 8
+      },
+      "vllm_args": "--trust-remote-code"
+    }
+  ],
+  "excluded": [
+    {
+      "name": "gpt-oss-20b",
+      "tier": "excluded",
+      "model": "openai/gpt-oss-20b",
+      "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+      "thinking": true,
+      "tool_parser": "openai",
+      "reasoning_parser": "openai_gptoss",
+      "role": "stronger open model (OpenAI); always reasons, default effort",
+      "params": "21B MoE, 3.6B active, MXFP4",
+      "license": "Apache-2.0",
+      "reason": "Its chat template reads each tool's top-level description, and three of Murdoku Lab's four tools (memory, murdoku, run_python) have none. Rendering the prompt fails, so vLLM's /tokenize answers HTTP 400 and the harness cannot count the context: in our smoke test all 8 episodes stopped at their first request. Running it would need a patched template or different tool schemas for this model alone, and Qwen3.8-27B, Gemma-4-26B-A4B and Muse-Glimmer-30B already cover stronger open models that fit one GPU."
+    },
+    {
+      "name": "gpt-oss-120b",
+      "tier": "excluded",
+      "model": "openai/gpt-oss-120b",
+      "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+      "thinking": true,
+      "tool_parser": "openai",
+      "reasoning_parser": "openai_gptoss",
+      "role": "strongest open model that fits one GPU",
+      "params": "117B MoE, 5.1B active, MXFP4",
+      "license": "Apache-2.0",
+      "reason": "Same chat template as gpt-oss-20b, so it fails the same way; not run."
+    }
+  ]
+}

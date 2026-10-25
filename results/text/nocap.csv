@@ -1,0 +1,16 @@
+model,label,prompt_uid,size,band,lab_termination,lab_outcome,nocap_outcome,nocap_termination,nocap_tokens_k,nocap_minutes,nocap_turns,native_outcome
+qwen3.8-27b-think,Qwen3.8-27B,02bc0acba9a332f6,9x9,medium,generation_limit,no_submit,solved,terminal,358.3,129.3,42,solved
+qwen3.8-27b-think,Qwen3.8-27B,10a3f124d6a31787,9x9,medium,generation_limit,no_submit,solved,terminal,324.3,117.4,38,solved
+qwen3.8-27b-think,Qwen3.8-27B,1eb46b3b3a9f78be,9x9,medium,generation_limit,no_submit,wrong,terminal,381.6,139.7,50,solved
+qwen3.8-27b-think,Qwen3.8-27B,23e643b74c26ff13,9x9,medium,generation_limit,no_submit,solved,terminal,299.4,109,45,solved
+qwen3.8-27b-think,Qwen3.8-27B,95f9692100b74b2c,9x9,medium,generation_limit,no_submit,solved,terminal,157.7,57.5,23,solved
+qwen3.8-27b-think,Qwen3.8-27B,97965322527e041e,9x9,hard,generation_limit,no_submit,no_submit,turn_limit,973.2,332.2,100,solved
+qwen3.8-27b-think,Qwen3.8-27B,992c206c4bf740b7,14x14,medium,generation_limit,no_submit,no_submit,turn_limit,1003.6,351.8,100,solved
+qwen3.8-27b-think,Qwen3.8-27B,a15d30cafaa9f18c,9x9,hard,generation_limit,no_submit,solved,terminal,270.7,99.1,37,solved
+qwen3.8-27b-think,Qwen3.8-27B,a5f10572ef13a2a7,8x8,medium,generation_limit,no_submit,no_submit,turn_limit,927.2,326.4,100,solved
+qwen3.8-27b-think,Qwen3.8-27B,afe17431814b8d26,9x9,hard,generation_limit,no_submit,solved,terminal,393.2,142.8,44,solved
+qwen3.8-27b-think,Qwen3.8-27B,d1cd6ecf864a00a3,8x8,medium,generation_limit,no_submit,solved,terminal,300,109.7,38,solved
+qwen3.8-27b-think,Qwen3.8-27B,ea5e6c2ced48ae4d,8x8,medium,generation_limit,no_submit,solved,terminal,567.3,203.3,61,solved
+qwen3.5-27b-think,Qwen3.5-27B,346ebbc337b85b8c,7x7,medium,generation_limit,no_submit,solved,terminal,87.6,31.7,29,no_submit
+qwen3.5-27b-think,Qwen3.5-27B,992c206c4bf740b7,14x14,medium,generation_limit,no_submit,solved,terminal,30.6,11.3,26,solved
+qwen3.5-27b-think,Qwen3.5-27B,b7b16ad126c73fa8,8x8,hard,generation_limit,no_submit,wrong,terminal,159.6,56.4,54,solved

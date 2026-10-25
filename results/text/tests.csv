@@ -1,0 +1,64 @@
+test_id,family,holm_family,comparison,profile,run_a,run_b,shared,solved_a,solved_b,only_a,only_b,p,p_holm,holm_family_size,significant,p_holm_46,p_holm_61
+p1,size,primary,Qwen3.5-4B vs Qwen3.5-9B,native,qwen3.5-4b-think.native,qwen3.5-9b-think.native,106,4,15,3,14,0.0127258,0.216339,34,False,0.279968,0.394501
+p2,size,primary,Qwen3.5-9B vs Qwen3.5-27B,native,qwen3.5-9b-think.native,qwen3.5-27b-think.native,106,15,64,6,55,5.38061e-11,1.45277e-09,34,True,2.09844e-09,2.90553e-09
+p3,size,primary,Qwen3.5-4B vs Qwen3.5-27B,native,qwen3.5-4b-think.native,qwen3.5-27b-think.native,106,4,64,1,61,2.73219e-17,9.01623e-16,34,True,1.22949e-15,1.63931e-15
+p4,size,primary,Qwen3.5-4B vs Qwen3.5-9B,lab,qwen3.5-4b-think.lab,qwen3.5-9b-think.lab,106,10,28,4,22,0.000533521,0.0112039,34,True,0.0154721,0.0224079
+p5,size,primary,Qwen3.5-9B vs Qwen3.5-27B,lab,qwen3.5-9b-think.lab,qwen3.5-27b-think.lab,106,28,76,3,51,2.91878e-12,8.75633e-11,34,True,1.22589e-10,1.6637e-10
+p6,size,primary,Qwen3.5-4B vs Qwen3.5-27B,lab,qwen3.5-4b-think.lab,qwen3.5-27b-think.lab,106,10,76,0,66,2.71051e-20,9.21572e-19,34,True,1.24683e-18,1.65341e-18
+p7,generation,primary,Qwen3.5-27B vs Qwen3.8-27B,native,qwen3.5-27b-think.native,qwen3.8-27b-think.native,106,64,105,1,42,1.00044e-11,2.90129e-10,34,True,4.10182e-10,5.60249e-10
+p8,generation,primary,Qwen3.5-27B vs Qwen3.8-27B,lab,qwen3.5-27b-think.lab,qwen3.8-27b-think.lab,106,76,94,7,25,0.0021024,0.0399456,34,True,0.05256,0.0761719
+p9,thinking,primary,Qwen3.5-4B thinking vs non-thinking,lab,qwen3.5-4b-think.lab,qwen3.5-4b.lab,106,10,3,9,2,0.0654297,0.916016,34,False,1,1
+p10,thinking,primary,Qwen3.8-27B thinking vs non-thinking,lab,qwen3.8-27b-think.lab,qwen3.8-27b.lab,106,94,66,34,6,8.36458e-06,0.00020075,34,True,0.00029276,0.0004015
+p11,profile,primary,Qwen3.5-4B: lab vs native,lab vs native,qwen3.5-4b-think.lab,qwen3.5-4b-think.native,106,10,4,10,4,0.179565,1,34,False,1,1
+p12,profile,primary,Qwen3.5-9B: lab vs native,lab vs native,qwen3.5-9b-think.lab,qwen3.5-9b-think.native,106,28,15,25,12,0.047031,0.705465,34,False,0.89359,1
+p13,profile,primary,Qwen3.5-27B: lab vs native,lab vs native,qwen3.5-27b-think.lab,qwen3.5-27b-think.native,106,76,64,25,13,0.0729514,0.948368,34,False,1,1
+p14,profile,primary,Qwen3.8-27B: lab vs native,lab vs native,qwen3.8-27b-think.lab,qwen3.8-27b-think.native,106,94,105,1,12,0.00341797,0.0615234,34,False,0.0820312,0.116211
+p15,profile,primary,Gemma-4-E4B: lab vs native,lab vs native,gemma-4-e4b-think.lab,gemma-4-e4b-think.native,106,6,5,5,4,1,1,34,False,1,1
+p16,profile,primary,Nemotron-3-Nano-4B: lab vs native,lab vs native,nemotron-3-nano-4b-think.lab,nemotron-3-nano-4b-think.native,106,0,1,0,1,1,1,34,False,1,1
+p17,profile,primary,Gemma-4-26B-A4B: lab vs native,lab vs native,gemma-4-26b-a4b-think.lab,gemma-4-26b-a4b-think.native,106,69,64,27,22,0.568172,1,34,False,1,1
+p18,profile,primary,Muse-Glimmer-30B: lab vs native,lab vs native,muse-glimmer-30b-think.lab,muse-glimmer-30b-think.native,106,106,104,2,0,0.5,1,34,False,1,1
+p19,cross-family 4B class,primary,Qwen3.5-4B vs Gemma-4-E4B,native,qwen3.5-4b-think.native,gemma-4-e4b-think.native,106,4,5,4,5,1,1,34,False,1,1
+p20,cross-family 4B class,primary,Qwen3.5-4B vs Nemotron-3-Nano-4B,native,qwen3.5-4b-think.native,nemotron-3-nano-4b-think.native,106,4,1,4,1,0.375,1,34,False,1,1
+p21,cross-family 4B class,primary,Gemma-4-E4B vs Nemotron-3-Nano-4B,native,gemma-4-e4b-think.native,nemotron-3-nano-4b-think.native,106,5,1,5,1,0.21875,1,34,False,1,1
+p22,cross-family 27B class,primary,Qwen3.5-27B vs Gemma-4-26B-A4B,native,qwen3.5-27b-think.native,gemma-4-26b-a4b-think.native,106,64,64,20,20,1,1,34,False,1,1
+p23,cross-family 27B class,primary,Qwen3.5-27B vs Muse-Glimmer-30B,native,qwen3.5-27b-think.native,muse-glimmer-30b-think.native,106,64,104,0,40,1.81899e-12,5.63887e-11,34,True,7.82165e-11,1.05501e-10
+p24,cross-family 27B class,primary,Gemma-4-26B-A4B vs Muse-Glimmer-30B,native,gemma-4-26b-a4b-think.native,muse-glimmer-30b-think.native,106,64,104,2,42,1.12664e-10,2.92926e-09,34,True,4.28122e-09,5.97117e-09
+p25,cross-family 27B class,primary,Gemma-4-26B-A4B vs Qwen3.8-27B,native,gemma-4-26b-a4b-think.native,qwen3.8-27b-think.native,106,64,105,0,41,9.09495e-13,2.91038e-11,34,True,4.00178e-11,5.36602e-11
+p26,cross-family 27B class,primary,Muse-Glimmer-30B vs Qwen3.8-27B,native,muse-glimmer-30b-think.native,qwen3.8-27b-think.native,106,104,105,1,2,1,1,34,False,1,1
+p27,cross-family 4B class,primary,Qwen3.5-4B vs Gemma-4-E4B,lab,qwen3.5-4b-think.lab,gemma-4-e4b-think.lab,106,10,6,6,2,0.289062,1,34,False,1,1
+p28,cross-family 4B class,primary,Qwen3.5-4B vs Nemotron-3-Nano-4B,lab,qwen3.5-4b-think.lab,nemotron-3-nano-4b-think.lab,106,10,0,10,0,0.00195312,0.0390625,34,True,0.0507812,0.0761719
+p29,cross-family 4B class,primary,Gemma-4-E4B vs Nemotron-3-Nano-4B,lab,gemma-4-e4b-think.lab,nemotron-3-nano-4b-think.lab,106,6,0,6,0,0.03125,0.5,34,False,0.625,0.90625
+p30,cross-family 27B class,primary,Qwen3.5-27B vs Gemma-4-26B-A4B,lab,qwen3.5-27b-think.lab,gemma-4-26b-a4b-think.lab,106,76,69,23,16,0.336784,1,34,False,1,1
+p31,cross-family 27B class,primary,Qwen3.5-27B vs Muse-Glimmer-30B,lab,qwen3.5-27b-think.lab,muse-glimmer-30b-think.lab,106,76,106,0,30,1.86265e-09,4.65661e-08,34,True,6.70552e-08,9.31323e-08
+p32,cross-family 27B class,primary,Gemma-4-26B-A4B vs Muse-Glimmer-30B,lab,gemma-4-26b-a4b-think.lab,muse-glimmer-30b-think.lab,106,69,106,0,37,1.45519e-11,4.07454e-10,34,True,5.82077e-10,8.00355e-10
+p33,cross-family 27B class,primary,Gemma-4-26B-A4B vs Qwen3.8-27B,lab,gemma-4-26b-a4b-think.lab,qwen3.8-27b-think.lab,106,69,94,6,31,4.12576e-05,0.000948925,34,True,0.00140276,0.00193911
+p34,cross-family 27B class,primary,Muse-Glimmer-30B vs Qwen3.8-27B,lab,muse-glimmer-30b-think.lab,qwen3.8-27b-think.lab,106,106,94,12,0,0.000488281,0.0107422,34,True,0.0146484,0.0209961
+s1,small models,small,K2-Horizon-3.7B vs Qwen3.5-4B,native,k2-horizon-3.7b-think.native,qwen3.5-4b-think.native,106,18,4,16,2,0.00131226,0.010498,12,True,0.0367432,0.0538025
+s2,small models,small,Granite-4.2-3B vs Qwen3.5-4B,native,granite-4.2-3b-think.native,qwen3.5-4b-think.native,106,22,4,21,3,0.000277162,0.0026854,12,True,0.00859328,0.0121951
+s3,small models,small,Granite-4.2-3B vs K2-Horizon-3.7B,native,granite-4.2-3b-think.native,k2-horizon-3.7b-think.native,106,22,18,16,12,0.571588,1,12,False,1,1
+s4,small models,small,MiniCPM5-2B vs Qwen3.5-4B,native,minicpm5-2b-think.native,qwen3.5-4b-think.native,106,7,4,7,4,0.548828,1,12,False,1,1
+s5,small models,small,K2-Horizon-3.7B vs Gemma-4-E4B,native,k2-horizon-3.7b-think.native,gemma-4-e4b-think.native,106,18,5,17,4,0.00719738,0.0431843,12,True,0.16554,0.237514
+s6,small models,small,K2-Horizon-3.7B vs MiniCPM5-2B,native,k2-horizon-3.7b-think.native,minicpm5-2b-think.native,106,18,7,15,4,0.0192108,0.0960541,12,False,0.403427,0.576324
+s7,small models,small,Granite-4.2-3B vs K2-Horizon-7B,native,granite-4.2-3b-think.native,k2-horizon-7b-think.native,106,22,42,9,29,0.00165805,0.0116064,12,True,0.0447674,0.0663221
+s8,small models,small,K2-Horizon-7B vs Qwen3.5-9B,native,k2-horizon-7b-think.native,qwen3.5-9b-think.native,106,42,15,40,13,0.00026854,0.0026854,12,True,0.00859328,0.0120843
+s9,small models,small,K2-Horizon-7B vs K2-Horizon-3.7B,native,k2-horizon-7b-think.native,k2-horizon-3.7b-think.native,106,42,18,32,8,0.000182166,0.00200382,12,True,0.00601147,0.00837963
+s10,small models,small,Ling-3.0-tiny vs Qwen3.5-4B,native,ling-3.0-tiny-think.native,qwen3.5-4b-think.native,106,4,4,3,3,1,1,12,False,1,1
+s11,small models,small,K2-Horizon-7B vs Qwen3.5-9B,lab,k2-horizon-7b-think.lab,qwen3.5-9b-think.lab,106,74,28,53,7,7.67192e-10,9.2063e-09,12,True,2.83861e-08,3.9894e-08
+s12,small models,small,Granite-4.2-3B vs Qwen3.5-9B,native,granite-4.2-3b-think.native,qwen3.5-9b-think.native,106,22,15,17,10,0.247789,0.991154,12,False,1,1
+n1,added models,added,Qwen3-VL-4B vs Qwen3.5-4B,native,qwen3-vl-4b-think.native,qwen3.5-4b-think.native,106,5,4,5,4,1,1,15,False,,1
+n2,added models,added,Qwen3-VL-4B vs Qwen3.5-4B,lab,qwen3-vl-4b-think.lab,qwen3.5-4b-think.lab,106,0,10,0,10,0.00195312,0.0253906,15,True,,0.0761719
+n3,added models,added,Ministral-3-3B vs Qwen3.5-4B,native,ministral-3-3b-think.native,qwen3.5-4b-think.native,106,0,4,0,4,0.125,0.626718,15,False,,1
+n4,added models,added,Ministral-3-3B vs Qwen3.5-4B,lab,ministral-3-3b-think.lab,qwen3.5-4b-think.lab,106,0,10,0,10,0.00195312,0.0253906,15,True,,0.0761719
+n5,added models,added,Qwen3.5-2B vs Qwen3.5-4B,native,qwen3.5-2b-think.native,qwen3.5-4b-think.native,106,0,4,0,4,0.125,0.626718,15,False,,1
+n6,added models,added,Qwen3.5-2B vs Qwen3.5-4B,lab,qwen3.5-2b-think.lab,qwen3.5-4b-think.lab,106,0,10,0,10,0.00195312,0.0253906,15,True,,0.0761719
+n7,added models,added,FrogNano-4B vs Qwen3.5-4B,native,frognano-4b-think.native,qwen3.5-4b-think.native,106,33,4,32,3,4.17698e-07,5.84777e-06,15,True,,2.04672e-05
+n8,added models,added,FrogNano-4B vs Qwen3.5-4B,lab,frognano-4b-think.lab,qwen3.5-4b-think.lab,106,44,10,35,1,1.07684e-09,1.61526e-08,15,True,,5.49189e-08
+n9,added models,added,FrogNano-4B vs Granite-4.2-3B,native,frognano-4b-think.native,granite-4.2-3b-think.native,106,33,22,24,13,0.0988717,0.626718,15,False,,1
+n10,added models,added,FrogNano-4B vs K2-Horizon-3.7B,native,frognano-4b-think.native,k2-horizon-3.7b-think.native,106,33,18,22,7,0.00813006,0.0813006,15,False,,0.260162
+n11,added models,added,FrogNano-4B vs K2-Horizon-3.7B,lab,frognano-4b-think.lab,k2-horizon-3.7b-think.lab,106,44,59,15,30,0.0356978,0.32128,15,False,,0.999538
+n12,added models,added,Qwen3-VL-4B: lab vs native,lab vs native,qwen3-vl-4b-think.lab,qwen3-vl-4b-think.native,106,0,5,0,5,0.0625,0.5,15,False,,1
+n13,added models,added,Ministral-3-3B: lab vs native,lab vs native,ministral-3-3b-think.lab,ministral-3-3b-think.native,106,0,0,0,0,1,1,15,False,,1
+n14,added models,added,Qwen3.5-2B: lab vs native,lab vs native,qwen3.5-2b-think.lab,qwen3.5-2b-think.native,106,0,0,0,0,1,1,15,False,,1
+n15,added models,added,FrogNano-4B: lab vs native,lab vs native,frognano-4b-think.lab,frognano-4b-think.native,106,44,33,23,12,0.0895311,0.626718,15,False,,1
+x1,sensitivity,,Qwen3.8-27B: lab (no-cap reruns swapped in) vs native,lab vs native,qwen3.8-27b-think.lab + qwen3.8-27b-think.lab.nocap,qwen3.8-27b-think.native,106,102,105,1,4,0.375,,,,,
+x2,sensitivity,,Qwen3.5-27B: lab (no-cap reruns swapped in) vs native,lab vs native,qwen3.5-27b-think.lab + qwen3.5-27b-think.lab.nocap,qwen3.5-27b-think.native,106,78,64,26,12,0.0335524,,,,,
