@@ -9,7 +9,8 @@ permissions:
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: that is Ubuntu 26.04, which has no Python 3.9, and the scripts promise 3.9 or newer.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
