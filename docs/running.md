@@ -4,7 +4,7 @@
 
 - Linux x86-64 with NVIDIA GPUs: one per job, with the memory [`models.md`](models.md) lists for the model and
   profile.
-- `git`, `curl`, [uv](https://docs.astral.sh/uv/) (the reported environments were built with 0.9.29) and
+- `git`, `curl`, `tar`, [uv](https://docs.astral.sh/uv/) (the reported environments were built with 0.9.29) and
   Python 3.9 or newer for this repository's scripts, which use only the standard library.
 - `bubblewrap` on every GPU host: the model's Python tool runs in its sandbox.
 - About 1.5 CPU cores per parallel episode (12 for the default 8) and about 96 GB of memory per job: the
@@ -15,7 +15,8 @@
 ## Set up
 
 ```bash
-bash scripts/setup_env.sh        # --prefix DIR to build elsewhere than third_party/; --no-vllm to skip the server
+bash scripts/setup_env.sh        # --prefix DIR to build elsewhere than third_party/; --no-vllm to skip the server;
+                                 # --no-vision to skip the screenshot track's rasterizer
 ```
 
 This builds the versions in [`env/`](../env/):
@@ -27,27 +28,29 @@ This builds the versions in [`env/`](../env/):
 | `.venv` in the Murdoku Lab checkout | Python 3.11.14, `env/lab.txt` | The grader |
 | `.tool-env` in the Murdoku Lab checkout | Python 3.11.14, `env/tool.txt` | The model's `run_python` tool |
 | `vllm-env/` | Python 3.12.12, `env/vllm.txt`: vLLM 0.31.0, torch 2.13.0 | The model server |
+| `node/`, `raster/` | Node.js 20.20.2, resvg-js 2.6.2 (`vision/raster/package-lock.json`) | Renders the screenshot track's frames |
 
 `.tool-env` is a complete copy of a standalone CPython, not a virtual environment. The sandbox mounts only `/usr`,
 `/lib`, `/lib64` and this directory, so the `python` of a virtual environment built on an interpreter anywhere else
 cannot start. Murdoku Lab's guide uses `python3 -m venv`, which works only when that Python lives under `/usr`. Nothing
 crashes when it fails: every `run_python` call returns an error, and the model just scores lower.
 
-The script then writes `local.env` with the machine's paths: `MURDOKU_LAB`, `AGENT_HORIZON` and `VLLM`, and
-optionally `RUNS_DIR` and `HF_HOME` (see `local.env.example`).
+The script then writes `local.env` with the machine's paths: `MURDOKU_LAB`, `AGENT_HORIZON`, `VLLM`, `KIT_NODE` and
+`KIT_RASTER_ROOT`, and optionally `RUNS_DIR` and `HF_HOME` (see `local.env.example`).
 
 Two checks use these environments:
 
 ```bash
-python3 scripts/check_env.py     # versions compared with env/, and a probe in the real sandbox
-python3 scripts/self_test.py     # after step 1: the whole path without a GPU
+python3 scripts/check_env.py     # versions compared with env/, and a probe in the real sandbox; --vision adds the rasterizer
+python3 scripts/self_test.py     # after step 1: both tracks without a GPU; --track text or --track vision for one
 ```
 
 `scripts/run_local.sh` runs the first at the start of every job. `FAIL` stops the job before it loads a model;
 `WARN` means other versions than the reported runs, whose results may not be comparable. The second plans a job
 for the 8 smoke puzzles and runs it with a scripted model server in place of vLLM (`tests/fake_vllm.py`), so
 everything except the model does its real work. It passes when the tool ran in the sandbox on every puzzle, the
-correct submissions were graded as solved and two deliberately wrong ones were not. No model's weights are involved.
+correct submissions were graded as solved and two deliberately wrong ones were not. The vision track runs the screenshot path the same way
+(`vision/tests/test_vision_e2e.py`), including runs that must fail. No model's weights are involved.
 
 ## 1. Prepare the inputs
 

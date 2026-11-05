@@ -6,6 +6,9 @@
 # Required: MODEL, INPUT (query JSONL), OUT (new directory for this shard).
 # Everything else has a default; the protocol defaults are the lab profile of bench/models.json.
 #
+# Screenshot runs (docs/vision.md) also set ASSET_ROOT and BENCH_MODULE, and the perception probe the
+# PROBE_* values. All are empty for text runs.
+#
 # SERVE_MODE=print-serve prints the vLLM serve arguments this environment would use
 # (NUL-separated) and exits; INPUT and OUT are not needed then.
 set -euo pipefail
@@ -47,6 +50,11 @@ CONTEXT_FEEDBACK="${CONTEXT_FEEDBACK:-0}"
 REQUEST_TIMEOUT="${REQUEST_TIMEOUT:-1800}"     # seconds per model request; too short turns long turns into infrastructure failures
 EPISODE_TIMEOUT="${EPISODE_TIMEOUT:-0}"        # wall-clock seconds per puzzle, 0 for no limit (see run_episodes.py)
 SEED="${SEED:-42}"
+ASSET_ROOT="${ASSET_ROOT:-}"                  # directory holding images/ and receipt.json (data/hf)
+BENCH_MODULE="${BENCH_MODULE:-}"              # vision_bench, perception_probe, or empty for the lab harness
+PROBE_GROUPS="${PROBE_GROUPS:-}"              # perception_probe only: comma-separated group names
+PROBE_PERMUTATION="${PROBE_PERMUTATION:-}"    # perception_probe only: probe_permutation.json for S-off
+PROBE_FULL_DIR="${PROBE_FULL_DIR:-}"          # perception_probe only: full-observation asset root for VF-off
 PORT="${PORT:-8000}"
 GPU_UTIL="${GPU_UTIL:-0.92}"
 # Requests vLLM may batch. Only PARALLEL are ever in flight, but vLLM's default (1024) also
@@ -83,6 +91,13 @@ case "${SERVE_MODE:-}" in
 esac
 
 INPUT=$(cd "$(dirname "$INPUT")" && pwd)/$(basename "$INPUT")
+if [ -n "$ASSET_ROOT" ]; then
+    if [ ! -d "$ASSET_ROOT" ]; then
+        echo "error: ASSET_ROOT $ASSET_ROOT is not a directory" >&2
+        exit 2
+    fi
+    ASSET_ROOT=$(cd "$ASSET_ROOT" && pwd)
+fi
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)
 if [ -e "$OUT/attempts" ]; then
@@ -109,15 +124,28 @@ fi
 if [ "$CONTEXT_FEEDBACK" = 1 ]; then
     bench+=(--context-feedback)
 fi
+# The lab harness resolves relative image references against --asset-root.
+if [ -n "$ASSET_ROOT" ]; then
+    bench+=(--asset-root "$ASSET_ROOT")
+fi
+# --bench-module is run_episodes.py's own flag, so it goes before '--'; after it the lab
+# harness would reject it as unknown.
 runner=("$BENCH_DIR/run_episodes.py" --input "$INPUT" --out "$OUT/attempts" --parallel "$PARALLEL"
-        --episode-timeout "$EPISODE_TIMEOUT" -- "${bench[@]}")
+        --episode-timeout "$EPISODE_TIMEOUT")
+if [ -n "$BENCH_MODULE" ]; then
+    runner+=(--bench-module "$BENCH_MODULE")
+fi
+runner+=(-- "${bench[@]}")
 
 # Provenance: everything needed to reproduce or audit this shard.
 vllm_python="$(dirname "$(command -v "$VLLM")")/python"
 export RUN_NAME PROFILE MODEL REVISION TOOL_PARSER REASONING_PARSER VLLM_ARGS THINKING PARALLEL \
     CONTEXT CLEAR_TRIGGER CLEAR_TARGET TURNS TOKENS GEN_LIMIT PYTHON_TIMEOUT TEMPERATURE \
     TOP_P TOP_K MIN_P PRESENCE_PENALTY REPETITION_PENALTY PRESERVE_THINKING CONTEXT_FEEDBACK \
-    REQUEST_TIMEOUT EPISODE_TIMEOUT SEED INPUT OUT
+    REQUEST_TIMEOUT EPISODE_TIMEOUT SEED INPUT OUT \
+    ASSET_ROOT BENCH_MODULE PROBE_GROUPS PROBE_PERMUTATION PROBE_FULL_DIR
+# The vLLM environment has the models' image processors; vision/image_tokens.py runs them there.
+export KIT_VLLM_PYTHON="$vllm_python"
 export MANIFEST_VLLM_VERSION="$("$vllm_python" -c 'import importlib.metadata as m; print(m.version("vllm"))' 2>/dev/null || echo unknown)"
 export MANIFEST_TORCH_VERSION="$("$vllm_python" -c 'import importlib.metadata as m; print(m.version("torch"))' 2>/dev/null || echo unknown)"
 export MANIFEST_LAB_COMMIT="$(git -C "$MURDOKU_LAB" describe --always --dirty --abbrev=40 2>/dev/null || echo unknown)"
@@ -130,8 +158,18 @@ export MANIFEST_BENCH="${runner[*]}"
 import datetime, hashlib, json, os, socket
 env = os.environ
 rows = 0
+observations, views = {"text": 0, "vision": 0}, {}
 with open(env["INPUT"], encoding="utf-8") as handle:
-    rows = sum(1 for line in handle if line.strip())
+    for line in handle:
+        if not line.strip():
+            continue
+        rows += 1
+        row = json.loads(line)
+        query = row.get("query", row)
+        kind = query.get("murdoku_observation", "text")
+        observations[kind] = observations.get(kind, 0) + 1
+        if "murdoku_view" in query:
+            views[query["murdoku_view"]] = views.get(query["murdoku_view"], 0) + 1
 digest = hashlib.sha256(open(env["INPUT"], "rb").read()).hexdigest()
 manifest = {
     "run_name": env["RUN_NAME"],
@@ -145,7 +183,13 @@ manifest = {
     "input": env["INPUT"],
     "input_rows": rows,
     "input_sha256": digest,
-    "bench_module": "murdoku_lab.evaluation.tools",
+    "input_observations": observations,
+    "input_views": views,
+    "asset_root": env["ASSET_ROOT"] or None,
+    "bench_module": env["BENCH_MODULE"] or "murdoku_lab.evaluation.tools",
+    "probe_groups": env["PROBE_GROUPS"] or None,
+    "probe_permutation": env["PROBE_PERMUTATION"] or None,
+    "probe_full_dir": env["PROBE_FULL_DIR"] or None,
     "protocol": {k.lower(): env[k] for k in (
         "CONTEXT", "CLEAR_TRIGGER", "CLEAR_TARGET", "TURNS", "TOKENS", "GEN_LIMIT",
         "PYTHON_TIMEOUT", "REQUEST_TIMEOUT", "EPISODE_TIMEOUT", "TEMPERATURE", "TOP_P", "TOP_K", "MIN_P",

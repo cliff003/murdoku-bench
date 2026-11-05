@@ -1,0 +1,4125 @@
+{
+  "schema": "report-fix-20261025/summary/1",
+  "generated_at": "2026-10-25T06:29:05-04:00",
+  "models": {
+    "qwen3.5-4b-think": {
+      "acceptance": {
+        "execution_complete": true,
+        "coverage_complete": true,
+        "measurement_valid": true,
+        "ok": true,
+        "legacy_ok": true,
+        "legacy_complete": true,
+        "legacy_check_8": "REPORT",
+        "check_8": "PASS",
+        "measurement_reasons": [],
+        "execution_reasons": [],
+        "coverage_reasons": [],
+        "local_recompute": {
+          "2": "same",
+          "3": "same",
+          "4": "same",
+          "9": "same",
+          "10": "same",
+          "11": "same"
+        },
+        "retired_infrastructure_records": []
+      },
+      "probe": {
+        "V-off": {
+          "n": 106,
+          "parsed": 106,
+          "truncated": 0,
+          "unparsed_not_truncated": 0,
+          "content_empty": 0,
+          "reasoning_nonempty": 0,
+          "need": 93,
+          "valid": true,
+          "na_reason": null,
+          "role": "primary perception measure",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": {
+            "n": 106,
+            "parsed": 106,
+            "board_exact": 0,
+            "p_star": 8,
+            "cells_all_layers_acc": 0.48338549911578876,
+            "area_acc_perm": 0.8115309628393634,
+            "object_f1": 0.7988389013691035,
+            "blocked_f1": 0.6557378626298873,
+            "door_f1": 0.3042427729306356,
+            "wall_f1": 0.6401744004633567
+          },
+          "parsed_only": {
+            "k": 106,
+            "board_exact": 0,
+            "p_star": 8,
+            "cells_all_layers_acc": 0.48338549911578876,
+            "comparable": true
+          }
+        },
+        "V2-off": {
+          "n": 106,
+          "parsed": 106,
+          "truncated": 0,
+          "unparsed_not_truncated": 0,
+          "content_empty": 0,
+          "reasoning_nonempty": 0,
+          "need": 93,
+          "valid": true,
+          "na_reason": null,
+          "role": "scale-sensitivity arm",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": {
+            "n": 106,
+            "parsed": 106,
+            "board_exact": 0,
+            "p_star": 10,
+            "cells_all_layers_acc": 0.5249645914445445,
+            "area_acc_perm": 0.8333979927575503,
+            "object_f1": 0.8632826972177705,
+            "blocked_f1": 0.8252571793225574,
+            "door_f1": 0.38052122004640576,
+            "wall_f1": 0.7002004534931908
+          },
+          "parsed_only": {
+            "k": 106,
+            "board_exact": 0,
+            "p_star": 10,
+            "cells_all_layers_acc": 0.5249645914445445,
+            "comparable": true
+          }
+        },
+        "V-on": {
+          "n": 106,
+          "parsed": 28,
+          "truncated": 78,
+          "unparsed_not_truncated": 0,
+          "content_empty": 74,
+          "reasoning_nonempty": 106,
+          "need": 93,
+          "valid": false,
+          "na_reason": "protocol_truncation",
+          "role": "diagnostic arm",
+          "sampling": {
+            "thinking": [
+              true
+            ],
+            "temperature": [
+              1.0
+            ],
+            "max_tokens": [
+              16384
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": null,
+          "parsed_only": {
+            "k": 28,
+            "board_exact": 0,
+            "p_star": 9,
+            "cells_all_layers_acc": 0.6699012773098658,
+            "comparable": false
+          }
+        },
+        "T-off": {
+          "n": 106,
+          "parsed": 106,
+          "truncated": 0,
+          "unparsed_not_truncated": 0,
+          "content_empty": 0,
+          "reasoning_nonempty": 0,
+          "need": 93,
+          "valid": true,
+          "na_reason": null,
+          "role": "format control",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": {
+            "n": 106,
+            "parsed": 106,
+            "board_exact": 55,
+            "p_star": 67,
+            "cells_all_layers_acc": 0.9350280490428178,
+            "area_acc_perm": 0.9564295013952471,
+            "object_f1": 0.9905127400153101,
+            "blocked_f1": 0.9922729302092732,
+            "door_f1": 1.0,
+            "wall_f1": 0.929412016638648
+          },
+          "parsed_only": {
+            "k": 106,
+            "board_exact": 55,
+            "p_star": 67,
+            "cells_all_layers_acc": 0.9350280490428178,
+            "comparable": true
+          }
+        },
+        "S-off": {
+          "n": 105,
+          "parsed": 105,
+          "truncated": 0,
+          "unparsed_not_truncated": 0,
+          "content_empty": 0,
+          "reasoning_nonempty": 0,
+          "need": 92,
+          "valid": true,
+          "na_reason": null,
+          "role": "image-dependence control",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {
+            "992c206c4bf740b7-vision": "no other puzzle of this size"
+          },
+          "metrics": {
+            "n": 105,
+            "parsed": 105,
+            "board_exact": 0,
+            "p_star": 0,
+            "cells_all_layers_acc": 0.07282008482405306,
+            "area_acc_perm": 0.5297015786032225,
+            "object_f1": 0.036260827650748555,
+            "blocked_f1": 0.132492820723319,
+            "door_f1": 0.07525307285634981,
+            "wall_f1": 0.23610632692582056
+          },
+          "parsed_only": {
+            "k": 105,
+            "board_exact": 0,
+            "p_star": 0,
+            "cells_all_layers_acc": 0.07282008482405306,
+            "comparable": true
+          }
+        },
+        "N-off": {
+          "n": 106,
+          "parsed": 71,
+          "truncated": 27,
+          "unparsed_not_truncated": 8,
+          "content_empty": 0,
+          "reasoning_nonempty": 0,
+          "need": 93,
+          "valid": false,
+          "na_reason": "protocol_truncation",
+          "role": "no-image control",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": null,
+          "parsed_only": {
+            "k": 71,
+            "board_exact": 0,
+            "p_star": 0,
+            "cells_all_layers_acc": 0.05538333617223624,
+            "comparable": false
+          }
+        }
+      },
+      "probe_default_valid": true,
+      "format_control_failed": false,
+      "derived": {
+        "image_dependence": {
+          "n": 105,
+          "k": 105,
+          "v_gt_s": 98,
+          "need": 92,
+          "valid": true,
+          "na_reason": null,
+          "rule": "V-off cells_all_layers_acc > S-off on >= ceil(7n/8) of the n puzzles with S-off run; an unparsed side counts as not V > S"
+        },
+        "scale_effect_pstar": {
+          "valid": true,
+          "na_reason": null,
+          "a_group": "V-off",
+          "b_group": "V2-off",
+          "n": 106,
+          "a": 8,
+          "b": 10,
+          "a_only": 5,
+          "b_only": 7,
+          "mcnemar_p": 0.7744140625,
+          "board_exact": {
+            "n": 106,
+            "a": 0,
+            "b": 0,
+            "a_only": 0,
+            "b_only": 0,
+            "mcnemar_p": 1.0
+          },
+          "label": "exploratory sensitivity analysis"
+        },
+        "v_on_vs_v_off": {
+          "valid": null,
+          "na_reason": "input_na:V-on",
+          "a_group": "V-off",
+          "b_group": "V-on",
+          "label": "diagnostic arm, exploratory",
+          "caveat": "differs in thinking, temperature and max_tokens; not a thinking effect"
+        },
+        "pstar_vs_V_episode": {
+          "valid": true,
+          "na_reason": null,
+          "n": 106,
+          "probe_pstar_true_V_solved": 0,
+          "probe_pstar_true_V_failed": 8,
+          "probe_pstar_false_V_solved": 0,
+          "probe_pstar_false_V_failed": 98,
+          "caveat": "co-occurrence with this one-shot transcription protocol; not an upper bound and not a causal lower bound"
+        }
+      },
+      "episodes": {
+        "T": {
+          "n": 106,
+          "failed": 102,
+          "strict_solved": 4,
+          "placements_all_correct": 4,
+          "verdict_correct": 10,
+          "verdict_matches_own_placement": 13,
+          "primary": {
+            "solved": 4,
+            "infrastructure": 0,
+            "correct_placement_verdict_unparsed": 0,
+            "correct_placement_wrong_verdict": 0,
+            "wrong_placement_submitted": 13,
+            "episode_timeout": 0,
+            "generation_or_context_limit": 0,
+            "turn_limit_tool_protocol": 0,
+            "turn_limit_other": 89,
+            "unsubmitted_other": 0
+          },
+          "wrong_placement_subtypes": {
+            "incomplete_placement": 1,
+            "base_rule_violation": 6,
+            "clue_violation": 6,
+            "correct_verdict_wrong_grid": 0,
+            "wrong_complete_placement": 0
+          },
+          "flags_failed": {
+            "no_native_call": 0,
+            "unknown_tool": 2,
+            "arg_validation_harness": 0,
+            "arg_validation_other_tool": 70,
+            "python_exception": 102,
+            "python_timeout": 61,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 0,
+            "answer_is_coordinate": 1,
+            "answer_is_json_blob": 0
+          },
+          "flags_all": {
+            "no_native_call": 0,
+            "unknown_tool": 2,
+            "arg_validation_harness": 0,
+            "arg_validation_other_tool": 74,
+            "python_exception": 106,
+            "python_timeout": 62,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 0,
+            "answer_is_coordinate": 1,
+            "answer_is_json_blob": 0
+          },
+          "totals": {
+            "turns": 5063,
+            "protocol_error_turns": 3,
+            "cannot_stand_checks": 0,
+            "length_turns": 0,
+            "turns_without_tool_calls": 0,
+            "solved_with_cannot_stand_feedback": 0,
+            "vision_validation_errors": 0,
+            "frames": null,
+            "error_observations": {
+              "no_native_call": 0,
+              "unknown_tool": 3,
+              "after_episode_end": 0,
+              "python_timeout": 144,
+              "python_memory": 36,
+              "python_exception": 1560,
+              "arg_validation_harness": 0,
+              "arg_validation_other_tool": 192,
+              "other_error": 0
+            },
+            "unknown_tool_names": {
+              "murdoku(action=\"board\")": 1,
+              "write": 2
+            }
+          },
+          "anomalies": [],
+          "cases": {
+            "wrong_placement_submitted": [
+              "213f2112bd806b55",
+              "4eeee39070d16626",
+              "519b8cff199de081",
+              "5fc1c3bd10bb0f93",
+              "8a499faa73274668",
+              "a138f1c5d7110037",
+              "a6257ee4203f551e",
+              "accfc20682d5a399",
+              "b260cd6108363286",
+              "b482cbc15a003f67",
+              "c1b27c421e6ea0d4",
+              "ecdf2090b41eb8ba",
+              "f5a8c2a709dc11a4"
+            ],
+            "turn_limit_other": [
+              "02bc0acba9a332f6",
+              "0a77ca3141da1134",
+              "0ae72cc0669801c6",
+              "0c6854f9a179bbd9",
+              "0d7718d2f6161912",
+              "0f7e5e5aab94b3ac",
+              "0fc3e9b4836925e1",
+              "10a3f124d6a31787",
+              "13d8aa8c4db84b55",
+              "1a381ce48cb9d2ca",
+              "1b2ca4c3f9dfb780",
+              "1d9e75b35bfe6318",
+              "1eb46b3b3a9f78be",
+              "239dbb65d3c9d06d",
+              "23e643b74c26ff13",
+              "26784b3c8da5cc5c",
+              "28b638eb3e9b0895",
+              "2bc6c45520456b49",
+              "2c18b45b5365147a",
+              "32d967f09637bcc1",
+              "33af515ff6cde587",
+              "33d36e8ddcab291f",
+              "346ebbc337b85b8c",
+              "3552e02b6d420dc8",
+              "36f1b4e90c417b59",
+              "3a9f9ff851341acf",
+              "3ab77f3db998dc35",
+              "4030b6390b3b7add",
+              "42768843b3f30c90",
+              "44789531ede0608e",
+              "4b7e34ab07c0d851",
+              "4e4eed6e70f31b0c",
+              "51e398aec57012eb",
+              "57b76878ab3edb29",
+              "58fb007aab5fe589",
+              "5c7e92fd477f4651",
+              "5cb3b2fea2d975c7",
+              "6646ca1d57c3aecf",
+              "68e62a1482ddb353",
+              "6a4e4435b5d9445b",
+              "71cd9ba4638707bc",
+              "74d6b2ef0ca9867c",
+              "74f97245bc11ce20",
+              "766bbb6ebb0721e3",
+              "8ad9d2402442d07f",
+              "9496dc39453b26ab",
+              "95f9692100b74b2c",
+              "96928c700d0541c2",
+              "97965322527e041e",
+              "98df643820bc3252",
+              "992c206c4bf740b7",
+              "9bdd15ad2f890b11",
+              "9df83d031fa47758",
+              "9f1f80289928662c",
+              "a15d30cafaa9f18c",
+              "a5f10572ef13a2a7",
+              "a778bf7b05aca86c",
+              "a7a2f70d37396d63",
+              "a884059d77f5775a",
+              "afe17431814b8d26",
+              "b6819134b483a755",
+              "b7b16ad126c73fa8",
+              "bcc4042276fef833",
+              "bd8a75b1efb6a2d4",
+              "c1c0ba8fc9a81020",
+              "c2491a0ee75b471d",
+              "c25fb873eb516ffa",
+              "c38e74521e443610",
+              "c74ccc10054b5b3c",
+              "c9df8e87a10c27bb",
+              "ce00c999f743d57f",
+              "d1c54aa531910792",
+              "d1cd6ecf864a00a3",
+              "d6cfdbd83e82a7c1",
+              "d6fdafa248813760",
+              "d849a990e030e92c",
+              "d94b23ca63d6bf6f",
+              "d95076e4837ea5ac",
+              "e064f324c688a002",
+              "e934e6430f80634f",
+              "ea5e6c2ced48ae4d",
+              "ef6fc6db0b842373",
+              "efe9b9a9bbfefc08",
+              "f47b56032b5e2b5d",
+              "f4d40bbc46e5e8c1",
+              "f8ea10b4e35893b0",
+              "f9f76cc3f503a611",
+              "faee962a8ca16584",
+              "ffdcc274d577a141"
+            ]
+          }
+        },
+        "V": {
+          "n": 106,
+          "failed": 106,
+          "strict_solved": 0,
+          "placements_all_correct": 0,
+          "verdict_correct": 4,
+          "verdict_matches_own_placement": 6,
+          "primary": {
+            "solved": 0,
+            "infrastructure": 0,
+            "correct_placement_verdict_unparsed": 0,
+            "correct_placement_wrong_verdict": 0,
+            "wrong_placement_submitted": 18,
+            "episode_timeout": 0,
+            "generation_or_context_limit": 0,
+            "turn_limit_tool_protocol": 0,
+            "turn_limit_other": 88,
+            "unsubmitted_other": 0
+          },
+          "wrong_placement_subtypes": {
+            "incomplete_placement": 2,
+            "base_rule_violation": 12,
+            "clue_violation": 4,
+            "correct_verdict_wrong_grid": 0,
+            "wrong_complete_placement": 0
+          },
+          "flags_failed": {
+            "no_native_call": 4,
+            "unknown_tool": 0,
+            "arg_validation_harness": 28,
+            "arg_validation_other_tool": 64,
+            "python_exception": 93,
+            "python_timeout": 50,
+            "truncated_turn": 3,
+            "cannot_stand_feedback": 15,
+            "answer_is_coordinate": 2,
+            "answer_is_json_blob": 0
+          },
+          "flags_all": {
+            "no_native_call": 4,
+            "unknown_tool": 0,
+            "arg_validation_harness": 28,
+            "arg_validation_other_tool": 64,
+            "python_exception": 93,
+            "python_timeout": 50,
+            "truncated_turn": 3,
+            "cannot_stand_feedback": 15,
+            "answer_is_coordinate": 2,
+            "answer_is_json_blob": 0
+          },
+          "totals": {
+            "turns": 4773,
+            "protocol_error_turns": 4,
+            "cannot_stand_checks": 24,
+            "length_turns": 3,
+            "turns_without_tool_calls": 4,
+            "solved_with_cannot_stand_feedback": 0,
+            "vision_validation_errors": 112,
+            "frames": 89,
+            "error_observations": {
+              "no_native_call": 4,
+              "unknown_tool": 0,
+              "after_episode_end": 0,
+              "python_timeout": 124,
+              "python_memory": 32,
+              "python_exception": 1101,
+              "arg_validation_harness": 112,
+              "arg_validation_other_tool": 146,
+              "other_error": 1
+            },
+            "unknown_tool_names": {}
+          },
+          "anomalies": [],
+          "cases": {
+            "wrong_placement_submitted": [
+              "0ae72cc0669801c6-vision",
+              "1b2ca4c3f9dfb780-vision",
+              "239dbb65d3c9d06d-vision",
+              "26784b3c8da5cc5c-vision",
+              "2bc6c45520456b49-vision",
+              "2c18b45b5365147a-vision",
+              "3ab77f3db998dc35-vision",
+              "4b7e34ab07c0d851-vision",
+              "4e4eed6e70f31b0c-vision",
+              "58fb007aab5fe589-vision",
+              "6646ca1d57c3aecf-vision",
+              "74d6b2ef0ca9867c-vision",
+              "8a499faa73274668-vision",
+              "97965322527e041e-vision",
+              "9bdd15ad2f890b11-vision",
+              "b482cbc15a003f67-vision",
+              "c74ccc10054b5b3c-vision",
+              "e064f324c688a002-vision"
+            ],
+            "turn_limit_other": [
+              "02bc0acba9a332f6-vision",
+              "0a77ca3141da1134-vision",
+              "0c6854f9a179bbd9-vision",
+              "0d7718d2f6161912-vision",
+              "0f7e5e5aab94b3ac-vision",
+              "0fc3e9b4836925e1-vision",
+              "10a3f124d6a31787-vision",
+              "13d8aa8c4db84b55-vision",
+              "1a381ce48cb9d2ca-vision",
+              "1d9e75b35bfe6318-vision",
+              "1eb46b3b3a9f78be-vision",
+              "213f2112bd806b55-vision",
+              "23e643b74c26ff13-vision",
+              "26a4525cefbf5987-vision",
+              "28b638eb3e9b0895-vision",
+              "32d967f09637bcc1-vision",
+              "33af515ff6cde587-vision",
+              "33d36e8ddcab291f-vision",
+              "346ebbc337b85b8c-vision",
+              "3552e02b6d420dc8-vision",
+              "36f1b4e90c417b59-vision",
+              "3a9f9ff851341acf-vision",
+              "3d3ffa3c24fdd94e-vision",
+              "4030b6390b3b7add-vision",
+              "42768843b3f30c90-vision",
+              "44789531ede0608e-vision",
+              "4eeee39070d16626-vision",
+              "519b8cff199de081-vision",
+              "51e398aec57012eb-vision",
+              "57b76878ab3edb29-vision",
+              "5c7e92fd477f4651-vision",
+              "5cb3b2fea2d975c7-vision",
+              "5fc1c3bd10bb0f93-vision",
+              "68992eb07526bddb-vision",
+              "68e62a1482ddb353-vision",
+              "6a4e4435b5d9445b-vision",
+              "71cd9ba4638707bc-vision",
+              "74f97245bc11ce20-vision",
+              "766bbb6ebb0721e3-vision",
+              "8ad9d2402442d07f-vision",
+              "9496dc39453b26ab-vision",
+              "95f9692100b74b2c-vision",
+              "96928c700d0541c2-vision",
+              "98df643820bc3252-vision",
+              "992c206c4bf740b7-vision",
+              "9df83d031fa47758-vision",
+              "9f1f80289928662c-vision",
+              "a138f1c5d7110037-vision",
+              "a15d30cafaa9f18c-vision",
+              "a5f10572ef13a2a7-vision",
+              "a6257ee4203f551e-vision",
+              "a778bf7b05aca86c-vision",
+              "a7a2f70d37396d63-vision",
+              "a884059d77f5775a-vision",
+              "accfc20682d5a399-vision",
+              "afe17431814b8d26-vision",
+              "b260cd6108363286-vision",
+              "b6819134b483a755-vision",
+              "b7b16ad126c73fa8-vision",
+              "b933d4ab67a0f92c-vision",
+              "bcc4042276fef833-vision",
+              "bd8a75b1efb6a2d4-vision",
+              "c1b27c421e6ea0d4-vision",
+              "c1c0ba8fc9a81020-vision",
+              "c2491a0ee75b471d-vision",
+              "c25fb873eb516ffa-vision",
+              "c38e74521e443610-vision",
+              "c9df8e87a10c27bb-vision",
+              "ce00c999f743d57f-vision",
+              "d1c54aa531910792-vision",
+              "d1cd6ecf864a00a3-vision",
+              "d6cfdbd83e82a7c1-vision",
+              "d6fdafa248813760-vision",
+              "d849a990e030e92c-vision",
+              "d94b23ca63d6bf6f-vision",
+              "d95076e4837ea5ac-vision",
+              "e934e6430f80634f-vision",
+              "ea5e6c2ced48ae4d-vision",
+              "ecdf2090b41eb8ba-vision",
+              "ef6fc6db0b842373-vision",
+              "efe9b9a9bbfefc08-vision",
+              "f47b56032b5e2b5d-vision",
+              "f4d40bbc46e5e8c1-vision",
+              "f5a8c2a709dc11a4-vision",
+              "f8ea10b4e35893b0-vision",
+              "f9f76cc3f503a611-vision",
+              "faee962a8ca16584-vision",
+              "ffdcc274d577a141-vision"
+            ]
+          }
+        },
+        "VT": {
+          "n": 106,
+          "failed": 106,
+          "strict_solved": 0,
+          "placements_all_correct": 0,
+          "verdict_correct": 4,
+          "verdict_matches_own_placement": 7,
+          "primary": {
+            "solved": 0,
+            "infrastructure": 0,
+            "correct_placement_verdict_unparsed": 0,
+            "correct_placement_wrong_verdict": 0,
+            "wrong_placement_submitted": 22,
+            "episode_timeout": 0,
+            "generation_or_context_limit": 0,
+            "turn_limit_tool_protocol": 0,
+            "turn_limit_other": 84,
+            "unsubmitted_other": 0
+          },
+          "wrong_placement_subtypes": {
+            "incomplete_placement": 3,
+            "base_rule_violation": 13,
+            "clue_violation": 6,
+            "correct_verdict_wrong_grid": 0,
+            "wrong_complete_placement": 0
+          },
+          "flags_failed": {
+            "no_native_call": 6,
+            "unknown_tool": 1,
+            "arg_validation_harness": 24,
+            "arg_validation_other_tool": 53,
+            "python_exception": 94,
+            "python_timeout": 46,
+            "truncated_turn": 3,
+            "cannot_stand_feedback": 3,
+            "answer_is_coordinate": 3,
+            "answer_is_json_blob": 0
+          },
+          "flags_all": {
+            "no_native_call": 6,
+            "unknown_tool": 1,
+            "arg_validation_harness": 24,
+            "arg_validation_other_tool": 53,
+            "python_exception": 94,
+            "python_timeout": 46,
+            "truncated_turn": 3,
+            "cannot_stand_feedback": 3,
+            "answer_is_coordinate": 3,
+            "answer_is_json_blob": 0
+          },
+          "totals": {
+            "turns": 4641,
+            "protocol_error_turns": 7,
+            "cannot_stand_checks": 4,
+            "length_turns": 3,
+            "turns_without_tool_calls": 6,
+            "solved_with_cannot_stand_feedback": 0,
+            "vision_validation_errors": 85,
+            "frames": 89,
+            "error_observations": {
+              "no_native_call": 6,
+              "unknown_tool": 1,
+              "after_episode_end": 0,
+              "python_timeout": 123,
+              "python_memory": 28,
+              "python_exception": 1295,
+              "arg_validation_harness": 85,
+              "arg_validation_other_tool": 103,
+              "other_error": 2
+            },
+            "unknown_tool_names": {
+              "submit": 1
+            }
+          },
+          "anomalies": [],
+          "cases": {
+            "wrong_placement_submitted": [
+              "0c6854f9a179bbd9-vision-vt",
+              "0fc3e9b4836925e1-vision-vt",
+              "2c18b45b5365147a-vision-vt",
+              "4030b6390b3b7add-vision-vt",
+              "42768843b3f30c90-vision-vt",
+              "51e398aec57012eb-vision-vt",
+              "6646ca1d57c3aecf-vision-vt",
+              "96928c700d0541c2-vision-vt",
+              "98df643820bc3252-vision-vt",
+              "9bdd15ad2f890b11-vision-vt",
+              "a6257ee4203f551e-vision-vt",
+              "a778bf7b05aca86c-vision-vt",
+              "a7a2f70d37396d63-vision-vt",
+              "a884059d77f5775a-vision-vt",
+              "b933d4ab67a0f92c-vision-vt",
+              "bcc4042276fef833-vision-vt",
+              "c9df8e87a10c27bb-vision-vt",
+              "ce00c999f743d57f-vision-vt",
+              "d6cfdbd83e82a7c1-vision-vt",
+              "d849a990e030e92c-vision-vt",
+              "e934e6430f80634f-vision-vt",
+              "efe9b9a9bbfefc08-vision-vt"
+            ],
+            "turn_limit_other": [
+              "02bc0acba9a332f6-vision-vt",
+              "0a77ca3141da1134-vision-vt",
+              "0ae72cc0669801c6-vision-vt",
+              "0d7718d2f6161912-vision-vt",
+              "0f7e5e5aab94b3ac-vision-vt",
+              "10a3f124d6a31787-vision-vt",
+              "13d8aa8c4db84b55-vision-vt",
+              "1a381ce48cb9d2ca-vision-vt",
+              "1b2ca4c3f9dfb780-vision-vt",
+              "1d9e75b35bfe6318-vision-vt",
+              "1eb46b3b3a9f78be-vision-vt",
+              "213f2112bd806b55-vision-vt",
+              "239dbb65d3c9d06d-vision-vt",
+              "23e643b74c26ff13-vision-vt",
+              "26784b3c8da5cc5c-vision-vt",
+              "26a4525cefbf5987-vision-vt",
+              "28b638eb3e9b0895-vision-vt",
+              "2bc6c45520456b49-vision-vt",
+              "32d967f09637bcc1-vision-vt",
+              "33af515ff6cde587-vision-vt",
+              "33d36e8ddcab291f-vision-vt",
+              "346ebbc337b85b8c-vision-vt",
+              "3552e02b6d420dc8-vision-vt",
+              "36f1b4e90c417b59-vision-vt",
+              "3a9f9ff851341acf-vision-vt",
+              "3ab77f3db998dc35-vision-vt",
+              "3d3ffa3c24fdd94e-vision-vt",
+              "44789531ede0608e-vision-vt",
+              "4b7e34ab07c0d851-vision-vt",
+              "4e4eed6e70f31b0c-vision-vt",
+              "4eeee39070d16626-vision-vt",
+              "519b8cff199de081-vision-vt",
+              "57b76878ab3edb29-vision-vt",
+              "58fb007aab5fe589-vision-vt",
+              "5c7e92fd477f4651-vision-vt",
+              "5cb3b2fea2d975c7-vision-vt",
+              "5fc1c3bd10bb0f93-vision-vt",
+              "68992eb07526bddb-vision-vt",
+              "68e62a1482ddb353-vision-vt",
+              "6a4e4435b5d9445b-vision-vt",
+              "71cd9ba4638707bc-vision-vt",
+              "74d6b2ef0ca9867c-vision-vt",
+              "74f97245bc11ce20-vision-vt",
+              "766bbb6ebb0721e3-vision-vt",
+              "8a499faa73274668-vision-vt",
+              "8ad9d2402442d07f-vision-vt",
+              "9496dc39453b26ab-vision-vt",
+              "95f9692100b74b2c-vision-vt",
+              "97965322527e041e-vision-vt",
+              "992c206c4bf740b7-vision-vt",
+              "9df83d031fa47758-vision-vt",
+              "9f1f80289928662c-vision-vt",
+              "a138f1c5d7110037-vision-vt",
+              "a15d30cafaa9f18c-vision-vt",
+              "a5f10572ef13a2a7-vision-vt",
+              "accfc20682d5a399-vision-vt",
+              "afe17431814b8d26-vision-vt",
+              "b260cd6108363286-vision-vt",
+              "b482cbc15a003f67-vision-vt",
+              "b6819134b483a755-vision-vt",
+              "b7b16ad126c73fa8-vision-vt",
+              "bd8a75b1efb6a2d4-vision-vt",
+              "c1b27c421e6ea0d4-vision-vt",
+              "c1c0ba8fc9a81020-vision-vt",
+              "c2491a0ee75b471d-vision-vt",
+              "c25fb873eb516ffa-vision-vt",
+              "c38e74521e443610-vision-vt",
+              "c74ccc10054b5b3c-vision-vt",
+              "d1c54aa531910792-vision-vt",
+              "d1cd6ecf864a00a3-vision-vt",
+              "d6fdafa248813760-vision-vt",
+              "d94b23ca63d6bf6f-vision-vt",
+              "d95076e4837ea5ac-vision-vt",
+              "e064f324c688a002-vision-vt",
+              "ea5e6c2ced48ae4d-vision-vt",
+              "ecdf2090b41eb8ba-vision-vt",
+              "ef6fc6db0b842373-vision-vt",
+              "f47b56032b5e2b5d-vision-vt",
+              "f4d40bbc46e5e8c1-vision-vt",
+              "f5a8c2a709dc11a4-vision-vt",
+              "f8ea10b4e35893b0-vision-vt",
+              "f9f76cc3f503a611-vision-vt",
+              "faee962a8ca16584-vision-vt",
+              "ffdcc274d577a141-vision-vt"
+            ]
+          }
+        }
+      },
+      "images": {
+        "probe V-off": {
+          "n": 106,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3,
+            "1480x1801": 1
+          },
+          "scale": "published PNG, no resize",
+          "tokens": {
+            "median": 1122.0,
+            "min": 716,
+            "max": 2578,
+            "source": "processor (probe canary)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 2.6655
+            },
+            "tokens_per_megapixel": {
+              "min": 956.69,
+              "max": 1000.1
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 3.6006
+          },
+          "canary_measured_eq_expected": 106,
+          "join": null,
+          "tokens_equal_probe_v_off": null,
+          "frames": null,
+          "first_turn_prompt_tokens": null
+        },
+        "probe V2-off": {
+          "n": 106,
+          "png_sizes": {
+            "1360x2158": 2,
+            "1360x2314": 15,
+            "1360x2470": 8,
+            "1560x2358": 20,
+            "1560x2514": 4,
+            "1760x2558": 5,
+            "1760x2714": 24,
+            "1960x2758": 24,
+            "1960x2914": 3,
+            "2960x3602": 1
+          },
+          "scale": "2x nearest-neighbour upscale of the published PNG",
+          "tokens": {
+            "median": 4402.0,
+            "min": 2816,
+            "max": 10398,
+            "source": "processor (probe canary)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 2.9349,
+              "max": 10.6619
+            },
+            "tokens_per_megapixel": {
+              "min": 959.49,
+              "max": 987.55
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 3.6925
+          },
+          "canary_measured_eq_expected": 106,
+          "join": null,
+          "tokens_equal_probe_v_off": null,
+          "frames": null,
+          "first_turn_prompt_tokens": null
+        },
+        "probe V-on": {
+          "n": 106,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3,
+            "1480x1801": 1
+          },
+          "scale": "published PNG, no resize",
+          "tokens": {
+            "median": 1122.0,
+            "min": 716,
+            "max": 2578,
+            "source": "processor (probe canary)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 2.6655
+            },
+            "tokens_per_megapixel": {
+              "min": 956.69,
+              "max": 1000.1
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 3.6006
+          },
+          "canary_measured_eq_expected": null,
+          "join": null,
+          "tokens_equal_probe_v_off": null,
+          "frames": null,
+          "first_turn_prompt_tokens": null
+        },
+        "probe S-off": {
+          "n": 105,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3
+          },
+          "scale": "published PNG of another puzzle of the same size",
+          "tokens": {
+            "median": 1122,
+            "min": 716,
+            "max": 1428,
+            "source": "processor (probe canary)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 1.4279
+            },
+            "tokens_per_megapixel": {
+              "min": 956.69,
+              "max": 1000.1
+            },
+            "pixel_range_ratio": 1.9461,
+            "token_range_ratio": 1.9944
+          },
+          "canary_measured_eq_expected": 105,
+          "join": null,
+          "tokens_equal_probe_v_off": null,
+          "frames": null,
+          "first_turn_prompt_tokens": null
+        },
+        "V": {
+          "n": 106,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3,
+            "1480x1801": 1
+          },
+          "scale": "published PNG, no resize",
+          "tokens": {
+            "median": 1122.0,
+            "min": 716,
+            "max": 2578,
+            "source": "processor (vision preflight of the episode's own shard)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 2.6655
+            },
+            "tokens_per_megapixel": {
+              "min": 956.69,
+              "max": 1000.1
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 3.6006
+          },
+          "canary_measured_eq_expected": null,
+          "join": {
+            "no_probe_record": [],
+            "url_eq_probe_v_off_source": "106/106",
+            "sha_v_on_eq_v_off": "106/106",
+            "sha_receipt_eq_v_off": "106/106"
+          },
+          "tokens_equal_probe_v_off": 106,
+          "frames": {
+            "total": 89,
+            "episodes_with_frames": 70,
+            "missing_audits": []
+          },
+          "first_turn_prompt_tokens": {
+            "median": 3204.5,
+            "min": 2703,
+            "max": 4956
+          }
+        },
+        "VT": {
+          "n": 106,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3,
+            "1480x1801": 1
+          },
+          "scale": "published PNG, no resize",
+          "tokens": {
+            "median": 1122.0,
+            "min": 716,
+            "max": 2578,
+            "source": "processor (vision preflight of the episode's own shard)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 2.6655
+            },
+            "tokens_per_megapixel": {
+              "min": 956.69,
+              "max": 1000.1
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 3.6006
+          },
+          "canary_measured_eq_expected": null,
+          "join": {
+            "no_probe_record": [],
+            "url_eq_probe_v_off_source": "106/106",
+            "sha_v_on_eq_v_off": "106/106",
+            "sha_receipt_eq_v_off": "106/106"
+          },
+          "tokens_equal_probe_v_off": 106,
+          "frames": {
+            "total": 89,
+            "episodes_with_frames": 61,
+            "missing_audits": []
+          },
+          "first_turn_prompt_tokens": {
+            "median": 3884.5,
+            "min": 3128,
+            "max": 6883
+          }
+        }
+      },
+      "processor": {
+        "model": "Qwen/Qwen3.5-4B",
+        "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+        "processor_class": "Qwen2VLImageProcessor",
+        "transformers": "5.17.0",
+        "merge_size": 2,
+        "grids": {
+          "680x1079": [
+            1,
+            68,
+            42
+          ],
+          "680x1157": [
+            1,
+            72,
+            42
+          ],
+          "680x1235": [
+            1,
+            78,
+            42
+          ],
+          "780x1179": [
+            1,
+            74,
+            48
+          ],
+          "780x1257": [
+            1,
+            78,
+            48
+          ],
+          "880x1279": [
+            1,
+            80,
+            56
+          ],
+          "880x1357": [
+            1,
+            84,
+            56
+          ],
+          "980x1379": [
+            1,
+            86,
+            62
+          ],
+          "980x1457": [
+            1,
+            92,
+            62
+          ],
+          "1480x1801": [
+            1,
+            112,
+            92
+          ]
+        },
+        "formula_matches_processor": {
+          "qwen3.5-4b-think.native.vision106/shard-01-of-04-6399176": true,
+          "qwen3.5-4b-think.native.vision106/shard-02-of-04-6399177": true,
+          "qwen3.5-4b-think.native.vision106/shard-03-of-04-6399178": true,
+          "qwen3.5-4b-think.native.vision106/shard-04-of-04-6399179": true,
+          "qwen3.5-4b-think.native.vision106vt/shard-01-of-04-6421319": true,
+          "qwen3.5-4b-think.native.vision106vt/shard-02-of-04-6421320": true,
+          "qwen3.5-4b-think.native.vision106vt/shard-03-of-04-6421321": true,
+          "qwen3.5-4b-think.native.vision106vt/shard-04-of-04-6421322": true
+        },
+        "expected_source": "processor",
+        "pixel_limits": null,
+        "pixel_limits_note": "min/max pixel limits not recorded in synced files",
+        "revision_matches_probe_manifest": true,
+        "source": "native vision_preflight.json of the episode shards (probe runs have no preflight)"
+      },
+      "versions": {
+        "probe": {
+          "agent_horizon": "1a6c18aec6996ebe34c200988748eefcac0511e8",
+          "murdoku_lab": "52f85f1b16d9cc99adbb6f6bd6392b16d02e71fd",
+          "torch": "2.13.0",
+          "vllm": "0.31.0"
+        },
+        "native": {
+          "agent_horizon": "1a6c18aec6996ebe34c200988748eefcac0511e8",
+          "murdoku_lab": "52f85f1b16d9cc99adbb6f6bd6392b16d02e71fd",
+          "torch": "2.13.0",
+          "vllm": "0.31.0"
+        }
+      }
+    },
+    "qwen3.8-27b-think": {
+      "acceptance": {
+        "execution_complete": true,
+        "coverage_complete": true,
+        "measurement_valid": true,
+        "ok": true,
+        "legacy_ok": true,
+        "legacy_complete": true,
+        "legacy_check_8": "PASS",
+        "check_8": "PASS",
+        "measurement_reasons": [],
+        "execution_reasons": [],
+        "coverage_reasons": [],
+        "local_recompute": {
+          "2": "same",
+          "3": "same",
+          "4": "same",
+          "9": "same",
+          "10": "same",
+          "11": "same"
+        },
+        "retired_infrastructure_records": [
+          {
+            "run": "qwen3.8-27b-think.native.vision106",
+            "uid": "bd8a75b1efb6a2d4-vision",
+            "failed_record": "qwen3.8-27b-think.native.vision106/shard-01-of-04-6421324/attempts/bd8a75b1efb6a2d4-vision/bd8a75b1efb6a2d4-vision.json",
+            "failed_termination": "request_or_environment_failure",
+            "selected_valid_record": "qwen3.8-27b-think.native.vision106/vision-infra-1-6440078/attempts/bd8a75b1efb6a2d4-vision/bd8a75b1efb6a2d4-vision.json"
+          }
+        ]
+      },
+      "probe": {
+        "V-off": {
+          "n": 106,
+          "parsed": 106,
+          "truncated": 0,
+          "unparsed_not_truncated": 0,
+          "content_empty": 0,
+          "reasoning_nonempty": 0,
+          "need": 93,
+          "valid": true,
+          "na_reason": null,
+          "role": "primary perception measure",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": {
+            "n": 106,
+            "parsed": 106,
+            "board_exact": 1,
+            "p_star": 37,
+            "cells_all_layers_acc": 0.814004956454979,
+            "area_acc_perm": 0.9391418888484814,
+            "object_f1": 0.9001964767626621,
+            "blocked_f1": 0.9015514926827911,
+            "door_f1": 0.5622190977950656,
+            "wall_f1": 0.8666028306516443
+          },
+          "parsed_only": {
+            "k": 106,
+            "board_exact": 1,
+            "p_star": 37,
+            "cells_all_layers_acc": 0.814004956454979,
+            "comparable": true
+          }
+        },
+        "V2-off": {
+          "n": 106,
+          "parsed": 106,
+          "truncated": 0,
+          "unparsed_not_truncated": 0,
+          "content_empty": 0,
+          "reasoning_nonempty": 0,
+          "need": 93,
+          "valid": true,
+          "na_reason": null,
+          "role": "scale-sensitivity arm",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": {
+            "n": 106,
+            "parsed": 106,
+            "board_exact": 18,
+            "p_star": 69,
+            "cells_all_layers_acc": 0.9208235879956453,
+            "area_acc_perm": 0.9761623617825888,
+            "object_f1": 0.9635917479940141,
+            "blocked_f1": 0.9587425699812899,
+            "door_f1": 0.7431518374045679,
+            "wall_f1": 0.9472676993479171
+          },
+          "parsed_only": {
+            "k": 106,
+            "board_exact": 18,
+            "p_star": 69,
+            "cells_all_layers_acc": 0.9208235879956453,
+            "comparable": true
+          }
+        },
+        "V-on": {
+          "n": 106,
+          "parsed": 103,
+          "truncated": 3,
+          "unparsed_not_truncated": 0,
+          "content_empty": 2,
+          "reasoning_nonempty": 106,
+          "need": 93,
+          "valid": true,
+          "na_reason": null,
+          "role": "diagnostic arm",
+          "sampling": {
+            "thinking": [
+              true
+            ],
+            "temperature": [
+              1.0
+            ],
+            "max_tokens": [
+              16384
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": {
+            "n": 106,
+            "parsed": 103,
+            "board_exact": 5,
+            "p_star": 47,
+            "cells_all_layers_acc": 0.8908866607592334,
+            "area_acc_perm": 0.9738892298199393,
+            "object_f1": 0.9189405733811021,
+            "blocked_f1": 0.9575055472424674,
+            "door_f1": 0.8731931413842501,
+            "wall_f1": 0.9152976240463284
+          },
+          "parsed_only": {
+            "k": 103,
+            "board_exact": 5,
+            "p_star": 47,
+            "cells_all_layers_acc": 0.8908866607592334,
+            "comparable": true
+          }
+        },
+        "T-off": {
+          "n": 106,
+          "parsed": 106,
+          "truncated": 0,
+          "unparsed_not_truncated": 0,
+          "content_empty": 0,
+          "reasoning_nonempty": 0,
+          "need": 93,
+          "valid": true,
+          "na_reason": null,
+          "role": "format control",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": {
+            "n": 106,
+            "parsed": 106,
+            "board_exact": 104,
+            "p_star": 105,
+            "cells_all_layers_acc": 0.9981988952114739,
+            "area_acc_perm": 1.0,
+            "object_f1": 1.0,
+            "blocked_f1": 0.9990790655884996,
+            "door_f1": 1.0,
+            "wall_f1": 1.0
+          },
+          "parsed_only": {
+            "k": 106,
+            "board_exact": 104,
+            "p_star": 105,
+            "cells_all_layers_acc": 0.9981988952114739,
+            "comparable": true
+          }
+        },
+        "S-off": {
+          "n": 105,
+          "parsed": 105,
+          "truncated": 0,
+          "unparsed_not_truncated": 0,
+          "content_empty": 0,
+          "reasoning_nonempty": 0,
+          "need": 92,
+          "valid": true,
+          "na_reason": null,
+          "role": "image-dependence control",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {
+            "992c206c4bf740b7-vision": "no other puzzle of this size"
+          },
+          "metrics": {
+            "n": 105,
+            "parsed": 105,
+            "board_exact": 0,
+            "p_star": 0,
+            "cells_all_layers_acc": 0.08531412344479236,
+            "area_acc_perm": 0.570511606318012,
+            "object_f1": 0.03644055964892555,
+            "blocked_f1": 0.13527690711305118,
+            "door_f1": 0.07571333428476287,
+            "wall_f1": 0.26899082940241054
+          },
+          "parsed_only": {
+            "k": 105,
+            "board_exact": 0,
+            "p_star": 0,
+            "cells_all_layers_acc": 0.08531412344479236,
+            "comparable": true
+          }
+        },
+        "N-off": {
+          "n": 106,
+          "parsed": 106,
+          "truncated": 0,
+          "unparsed_not_truncated": 0,
+          "content_empty": 0,
+          "reasoning_nonempty": 0,
+          "need": 93,
+          "valid": true,
+          "na_reason": null,
+          "role": "no-image control",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": {
+            "n": 106,
+            "parsed": 106,
+            "board_exact": 0,
+            "p_star": 0,
+            "cells_all_layers_acc": 0.011185263326155057,
+            "area_acc_perm": 0.44873317295122117,
+            "object_f1": 0.0027818957771787957,
+            "blocked_f1": 0.07560522863501644,
+            "door_f1": 0.0194219826295298,
+            "wall_f1": 0.16788083395366593
+          },
+          "parsed_only": {
+            "k": 106,
+            "board_exact": 0,
+            "p_star": 0,
+            "cells_all_layers_acc": 0.011185263326155057,
+            "comparable": true
+          }
+        }
+      },
+      "probe_default_valid": true,
+      "format_control_failed": false,
+      "derived": {
+        "image_dependence": {
+          "n": 105,
+          "k": 105,
+          "v_gt_s": 104,
+          "need": 92,
+          "valid": true,
+          "na_reason": null,
+          "rule": "V-off cells_all_layers_acc > S-off on >= ceil(7n/8) of the n puzzles with S-off run; an unparsed side counts as not V > S"
+        },
+        "scale_effect_pstar": {
+          "valid": true,
+          "na_reason": null,
+          "a_group": "V-off",
+          "b_group": "V2-off",
+          "n": 106,
+          "a": 37,
+          "b": 69,
+          "a_only": 3,
+          "b_only": 35,
+          "mcnemar_p": 6.677873898297548e-08,
+          "board_exact": {
+            "n": 106,
+            "a": 1,
+            "b": 18,
+            "a_only": 0,
+            "b_only": 17,
+            "mcnemar_p": 1.52587890625e-05
+          },
+          "label": "exploratory sensitivity analysis"
+        },
+        "v_on_vs_v_off": {
+          "valid": true,
+          "na_reason": null,
+          "a_group": "V-off",
+          "b_group": "V-on",
+          "n": 106,
+          "a": 37,
+          "b": 47,
+          "a_only": 11,
+          "b_only": 21,
+          "mcnemar_p": 0.11018416518345475,
+          "board_exact": {
+            "n": 106,
+            "a": 1,
+            "b": 5,
+            "a_only": 1,
+            "b_only": 5,
+            "mcnemar_p": 0.21875
+          },
+          "label": "diagnostic arm, exploratory",
+          "caveat": "differs in thinking, temperature and max_tokens; not a thinking effect"
+        },
+        "pstar_vs_V_episode": {
+          "valid": true,
+          "na_reason": null,
+          "n": 106,
+          "probe_pstar_true_V_solved": 29,
+          "probe_pstar_true_V_failed": 8,
+          "probe_pstar_false_V_solved": 26,
+          "probe_pstar_false_V_failed": 43,
+          "caveat": "co-occurrence with this one-shot transcription protocol; not an upper bound and not a causal lower bound"
+        }
+      },
+      "episodes": {
+        "T": {
+          "n": 106,
+          "failed": 1,
+          "strict_solved": 105,
+          "placements_all_correct": 105,
+          "verdict_correct": 105,
+          "verdict_matches_own_placement": 106,
+          "primary": {
+            "solved": 105,
+            "infrastructure": 0,
+            "correct_placement_verdict_unparsed": 0,
+            "correct_placement_wrong_verdict": 0,
+            "wrong_placement_submitted": 1,
+            "episode_timeout": 0,
+            "generation_or_context_limit": 0,
+            "turn_limit_tool_protocol": 0,
+            "turn_limit_other": 0,
+            "unsubmitted_other": 0
+          },
+          "wrong_placement_subtypes": {
+            "incomplete_placement": 0,
+            "base_rule_violation": 0,
+            "clue_violation": 1,
+            "correct_verdict_wrong_grid": 0,
+            "wrong_complete_placement": 0
+          },
+          "flags_failed": {
+            "no_native_call": 0,
+            "unknown_tool": 0,
+            "arg_validation_harness": 0,
+            "arg_validation_other_tool": 0,
+            "python_exception": 0,
+            "python_timeout": 0,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 0,
+            "answer_is_coordinate": 0,
+            "answer_is_json_blob": 0
+          },
+          "flags_all": {
+            "no_native_call": 0,
+            "unknown_tool": 0,
+            "arg_validation_harness": 0,
+            "arg_validation_other_tool": 12,
+            "python_exception": 39,
+            "python_timeout": 4,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 0,
+            "answer_is_coordinate": 0,
+            "answer_is_json_blob": 0
+          },
+          "totals": {
+            "turns": 793,
+            "protocol_error_turns": 0,
+            "cannot_stand_checks": 0,
+            "length_turns": 0,
+            "turns_without_tool_calls": 0,
+            "solved_with_cannot_stand_feedback": 0,
+            "vision_validation_errors": 0,
+            "frames": null,
+            "error_observations": {
+              "no_native_call": 0,
+              "unknown_tool": 0,
+              "after_episode_end": 1,
+              "python_timeout": 4,
+              "python_memory": 0,
+              "python_exception": 63,
+              "arg_validation_harness": 0,
+              "arg_validation_other_tool": 13,
+              "other_error": 0
+            },
+            "unknown_tool_names": {}
+          },
+          "anomalies": [],
+          "cases": {
+            "wrong_placement_submitted": [
+              "28b638eb3e9b0895"
+            ]
+          }
+        },
+        "V": {
+          "n": 106,
+          "failed": 51,
+          "strict_solved": 55,
+          "placements_all_correct": 56,
+          "verdict_correct": 80,
+          "verdict_matches_own_placement": 92,
+          "primary": {
+            "solved": 55,
+            "infrastructure": 0,
+            "correct_placement_verdict_unparsed": 0,
+            "correct_placement_wrong_verdict": 1,
+            "wrong_placement_submitted": 43,
+            "episode_timeout": 0,
+            "generation_or_context_limit": 0,
+            "turn_limit_tool_protocol": 0,
+            "turn_limit_other": 7,
+            "unsubmitted_other": 0
+          },
+          "wrong_placement_subtypes": {
+            "incomplete_placement": 0,
+            "base_rule_violation": 2,
+            "clue_violation": 41,
+            "correct_verdict_wrong_grid": 0,
+            "wrong_complete_placement": 0
+          },
+          "flags_failed": {
+            "no_native_call": 0,
+            "unknown_tool": 0,
+            "arg_validation_harness": 4,
+            "arg_validation_other_tool": 19,
+            "python_exception": 43,
+            "python_timeout": 4,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 6,
+            "answer_is_coordinate": 0,
+            "answer_is_json_blob": 0
+          },
+          "flags_all": {
+            "no_native_call": 0,
+            "unknown_tool": 0,
+            "arg_validation_harness": 7,
+            "arg_validation_other_tool": 30,
+            "python_exception": 82,
+            "python_timeout": 11,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 8,
+            "answer_is_coordinate": 0,
+            "answer_is_json_blob": 0
+          },
+          "totals": {
+            "turns": 2101,
+            "protocol_error_turns": 0,
+            "cannot_stand_checks": 26,
+            "length_turns": 0,
+            "turns_without_tool_calls": 0,
+            "solved_with_cannot_stand_feedback": 2,
+            "vision_validation_errors": 8,
+            "frames": 61,
+            "error_observations": {
+              "no_native_call": 0,
+              "unknown_tool": 0,
+              "after_episode_end": 0,
+              "python_timeout": 12,
+              "python_memory": 2,
+              "python_exception": 225,
+              "arg_validation_harness": 8,
+              "arg_validation_other_tool": 37,
+              "other_error": 0
+            },
+            "unknown_tool_names": {}
+          },
+          "anomalies": [],
+          "cases": {
+            "correct_placement_wrong_verdict": [
+              "57b76878ab3edb29-vision"
+            ],
+            "wrong_placement_submitted": [
+              "02bc0acba9a332f6-vision",
+              "0a77ca3141da1134-vision",
+              "0c6854f9a179bbd9-vision",
+              "0f7e5e5aab94b3ac-vision",
+              "0fc3e9b4836925e1-vision",
+              "1d9e75b35bfe6318-vision",
+              "1eb46b3b3a9f78be-vision",
+              "213f2112bd806b55-vision",
+              "26a4525cefbf5987-vision",
+              "2bc6c45520456b49-vision",
+              "2c18b45b5365147a-vision",
+              "33af515ff6cde587-vision",
+              "4b7e34ab07c0d851-vision",
+              "519b8cff199de081-vision",
+              "58fb007aab5fe589-vision",
+              "5cb3b2fea2d975c7-vision",
+              "5fc1c3bd10bb0f93-vision",
+              "68992eb07526bddb-vision",
+              "71cd9ba4638707bc-vision",
+              "95f9692100b74b2c-vision",
+              "96928c700d0541c2-vision",
+              "97965322527e041e-vision",
+              "9bdd15ad2f890b11-vision",
+              "a15d30cafaa9f18c-vision",
+              "a5f10572ef13a2a7-vision",
+              "a7a2f70d37396d63-vision",
+              "a884059d77f5775a-vision",
+              "b260cd6108363286-vision",
+              "b933d4ab67a0f92c-vision",
+              "bcc4042276fef833-vision",
+              "bd8a75b1efb6a2d4-vision",
+              "c2491a0ee75b471d-vision",
+              "c38e74521e443610-vision",
+              "c74ccc10054b5b3c-vision",
+              "c9df8e87a10c27bb-vision",
+              "ce00c999f743d57f-vision",
+              "d1c54aa531910792-vision",
+              "d1cd6ecf864a00a3-vision",
+              "d6cfdbd83e82a7c1-vision",
+              "d94b23ca63d6bf6f-vision",
+              "e934e6430f80634f-vision",
+              "ea5e6c2ced48ae4d-vision",
+              "f47b56032b5e2b5d-vision"
+            ],
+            "turn_limit_other": [
+              "0ae72cc0669801c6-vision",
+              "3a9f9ff851341acf-vision",
+              "42768843b3f30c90-vision",
+              "4eeee39070d16626-vision",
+              "992c206c4bf740b7-vision",
+              "f8ea10b4e35893b0-vision",
+              "faee962a8ca16584-vision"
+            ]
+          }
+        },
+        "VT": {
+          "n": 106,
+          "failed": 4,
+          "strict_solved": 102,
+          "placements_all_correct": 102,
+          "verdict_correct": 104,
+          "verdict_matches_own_placement": 105,
+          "primary": {
+            "solved": 102,
+            "infrastructure": 0,
+            "correct_placement_verdict_unparsed": 0,
+            "correct_placement_wrong_verdict": 0,
+            "wrong_placement_submitted": 3,
+            "episode_timeout": 0,
+            "generation_or_context_limit": 0,
+            "turn_limit_tool_protocol": 0,
+            "turn_limit_other": 1,
+            "unsubmitted_other": 0
+          },
+          "wrong_placement_subtypes": {
+            "incomplete_placement": 0,
+            "base_rule_violation": 0,
+            "clue_violation": 3,
+            "correct_verdict_wrong_grid": 0,
+            "wrong_complete_placement": 0
+          },
+          "flags_failed": {
+            "no_native_call": 0,
+            "unknown_tool": 0,
+            "arg_validation_harness": 0,
+            "arg_validation_other_tool": 2,
+            "python_exception": 3,
+            "python_timeout": 1,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 0,
+            "answer_is_coordinate": 0,
+            "answer_is_json_blob": 0
+          },
+          "flags_all": {
+            "no_native_call": 0,
+            "unknown_tool": 0,
+            "arg_validation_harness": 5,
+            "arg_validation_other_tool": 9,
+            "python_exception": 50,
+            "python_timeout": 4,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 0,
+            "answer_is_coordinate": 0,
+            "answer_is_json_blob": 0
+          },
+          "totals": {
+            "turns": 914,
+            "protocol_error_turns": 0,
+            "cannot_stand_checks": 0,
+            "length_turns": 0,
+            "turns_without_tool_calls": 0,
+            "solved_with_cannot_stand_feedback": 0,
+            "vision_validation_errors": 5,
+            "frames": 13,
+            "error_observations": {
+              "no_native_call": 0,
+              "unknown_tool": 0,
+              "after_episode_end": 0,
+              "python_timeout": 4,
+              "python_memory": 0,
+              "python_exception": 91,
+              "arg_validation_harness": 5,
+              "arg_validation_other_tool": 10,
+              "other_error": 0
+            },
+            "unknown_tool_names": {}
+          },
+          "anomalies": [],
+          "cases": {
+            "wrong_placement_submitted": [
+              "0f7e5e5aab94b3ac-vision-vt",
+              "33af515ff6cde587-vision-vt",
+              "3ab77f3db998dc35-vision-vt"
+            ],
+            "turn_limit_other": [
+              "10a3f124d6a31787-vision-vt"
+            ]
+          }
+        }
+      },
+      "images": {
+        "probe V-off": {
+          "n": 106,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3,
+            "1480x1801": 1
+          },
+          "scale": "published PNG, no resize",
+          "tokens": {
+            "median": 1122.0,
+            "min": 716,
+            "max": 2578,
+            "source": "processor (probe canary)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 2.6655
+            },
+            "tokens_per_megapixel": {
+              "min": 956.69,
+              "max": 1000.1
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 3.6006
+          },
+          "canary_measured_eq_expected": 106,
+          "join": null,
+          "tokens_equal_probe_v_off": null,
+          "frames": null,
+          "first_turn_prompt_tokens": null
+        },
+        "probe V2-off": {
+          "n": 106,
+          "png_sizes": {
+            "1360x2158": 2,
+            "1360x2314": 15,
+            "1360x2470": 8,
+            "1560x2358": 20,
+            "1560x2514": 4,
+            "1760x2558": 5,
+            "1760x2714": 24,
+            "1960x2758": 24,
+            "1960x2914": 3,
+            "2960x3602": 1
+          },
+          "scale": "2x nearest-neighbour upscale of the published PNG",
+          "tokens": {
+            "median": 4402.0,
+            "min": 2816,
+            "max": 10398,
+            "source": "processor (probe canary)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 2.9349,
+              "max": 10.6619
+            },
+            "tokens_per_megapixel": {
+              "min": 959.49,
+              "max": 987.55
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 3.6925
+          },
+          "canary_measured_eq_expected": 106,
+          "join": null,
+          "tokens_equal_probe_v_off": null,
+          "frames": null,
+          "first_turn_prompt_tokens": null
+        },
+        "probe V-on": {
+          "n": 106,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3,
+            "1480x1801": 1
+          },
+          "scale": "published PNG, no resize",
+          "tokens": {
+            "median": 1122.0,
+            "min": 716,
+            "max": 2578,
+            "source": "processor (probe canary)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 2.6655
+            },
+            "tokens_per_megapixel": {
+              "min": 956.69,
+              "max": 1000.1
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 3.6006
+          },
+          "canary_measured_eq_expected": null,
+          "join": null,
+          "tokens_equal_probe_v_off": null,
+          "frames": null,
+          "first_turn_prompt_tokens": null
+        },
+        "probe S-off": {
+          "n": 105,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3
+          },
+          "scale": "published PNG of another puzzle of the same size",
+          "tokens": {
+            "median": 1122,
+            "min": 716,
+            "max": 1428,
+            "source": "processor (probe canary)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 1.4279
+            },
+            "tokens_per_megapixel": {
+              "min": 956.69,
+              "max": 1000.1
+            },
+            "pixel_range_ratio": 1.9461,
+            "token_range_ratio": 1.9944
+          },
+          "canary_measured_eq_expected": 105,
+          "join": null,
+          "tokens_equal_probe_v_off": null,
+          "frames": null,
+          "first_turn_prompt_tokens": null
+        },
+        "V": {
+          "n": 106,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3,
+            "1480x1801": 1
+          },
+          "scale": "published PNG, no resize",
+          "tokens": {
+            "median": 1122.0,
+            "min": 716,
+            "max": 2578,
+            "source": "processor (vision preflight of the episode's own shard)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 2.6655
+            },
+            "tokens_per_megapixel": {
+              "min": 956.69,
+              "max": 1000.1
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 3.6006
+          },
+          "canary_measured_eq_expected": null,
+          "join": {
+            "no_probe_record": [],
+            "url_eq_probe_v_off_source": "106/106",
+            "sha_v_on_eq_v_off": "106/106",
+            "sha_receipt_eq_v_off": "106/106"
+          },
+          "tokens_equal_probe_v_off": 106,
+          "frames": {
+            "total": 61,
+            "episodes_with_frames": 50,
+            "missing_audits": []
+          },
+          "first_turn_prompt_tokens": {
+            "median": 3242.5,
+            "min": 2741,
+            "max": 4994
+          }
+        },
+        "VT": {
+          "n": 106,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3,
+            "1480x1801": 1
+          },
+          "scale": "published PNG, no resize",
+          "tokens": {
+            "median": 1122.0,
+            "min": 716,
+            "max": 2578,
+            "source": "processor (vision preflight of the episode's own shard)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 2.6655
+            },
+            "tokens_per_megapixel": {
+              "min": 956.69,
+              "max": 1000.1
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 3.6006
+          },
+          "canary_measured_eq_expected": null,
+          "join": {
+            "no_probe_record": [],
+            "url_eq_probe_v_off_source": "106/106",
+            "sha_v_on_eq_v_off": "106/106",
+            "sha_receipt_eq_v_off": "106/106"
+          },
+          "tokens_equal_probe_v_off": 106,
+          "frames": {
+            "total": 13,
+            "episodes_with_frames": 13,
+            "missing_audits": []
+          },
+          "first_turn_prompt_tokens": {
+            "median": 3922.5,
+            "min": 3166,
+            "max": 6921
+          }
+        }
+      },
+      "processor": {
+        "model": "Qwen/Qwen3.8-27B",
+        "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+        "processor_class": "Qwen2VLImageProcessor",
+        "transformers": "5.17.0",
+        "merge_size": 2,
+        "grids": {
+          "680x1079": [
+            1,
+            68,
+            42
+          ],
+          "680x1157": [
+            1,
+            72,
+            42
+          ],
+          "680x1235": [
+            1,
+            78,
+            42
+          ],
+          "780x1179": [
+            1,
+            74,
+            48
+          ],
+          "780x1257": [
+            1,
+            78,
+            48
+          ],
+          "880x1279": [
+            1,
+            80,
+            56
+          ],
+          "880x1357": [
+            1,
+            84,
+            56
+          ],
+          "980x1379": [
+            1,
+            86,
+            62
+          ],
+          "980x1457": [
+            1,
+            92,
+            62
+          ],
+          "1480x1801": [
+            1,
+            112,
+            92
+          ]
+        },
+        "formula_matches_processor": {
+          "qwen3.8-27b-think.native.vision106/shard-01-of-04-6421324": true,
+          "qwen3.8-27b-think.native.vision106/shard-02-of-04-6421325": true,
+          "qwen3.8-27b-think.native.vision106/shard-03-of-04-6421326": true,
+          "qwen3.8-27b-think.native.vision106/shard-04-of-04-6421327": true,
+          "qwen3.8-27b-think.native.vision106/vision-infra-1-6440078": true,
+          "qwen3.8-27b-think.native.vision106vt/shard-01-of-04-6421324": true,
+          "qwen3.8-27b-think.native.vision106vt/shard-02-of-04-6421325": true,
+          "qwen3.8-27b-think.native.vision106vt/shard-03-of-04-6421326": true,
+          "qwen3.8-27b-think.native.vision106vt/shard-04-of-04-6421327": true
+        },
+        "expected_source": "processor",
+        "pixel_limits": null,
+        "pixel_limits_note": "min/max pixel limits not recorded in synced files",
+        "revision_matches_probe_manifest": true,
+        "source": "native vision_preflight.json of the episode shards (probe runs have no preflight)"
+      },
+      "versions": {
+        "probe": {
+          "agent_horizon": "1a6c18aec6996ebe34c200988748eefcac0511e8",
+          "murdoku_lab": "52f85f1b16d9cc99adbb6f6bd6392b16d02e71fd",
+          "torch": "2.13.0",
+          "vllm": "0.31.0"
+        },
+        "native": {
+          "agent_horizon": "1a6c18aec6996ebe34c200988748eefcac0511e8",
+          "murdoku_lab": "52f85f1b16d9cc99adbb6f6bd6392b16d02e71fd",
+          "torch": "2.13.0",
+          "vllm": "0.31.0"
+        }
+      }
+    },
+    "muse-glimmer-30b-think": {
+      "acceptance": {
+        "execution_complete": true,
+        "coverage_complete": true,
+        "measurement_valid": false,
+        "ok": false,
+        "legacy_ok": true,
+        "legacy_complete": true,
+        "legacy_check_8": "REPORT",
+        "check_8": "FAIL",
+        "measurement_reasons": [
+          "probe_default: V-off parsed 0/106 < 93 (protocol_truncation)",
+          "probe_default: T-off parsed 70/106 < 93 (protocol_truncation)",
+          "probe_default: S-off parsed 0/105 < 92 (protocol_truncation)",
+          "probe_default: image_dependence N/A (input_na:V-off)"
+        ],
+        "execution_reasons": [],
+        "coverage_reasons": [],
+        "local_recompute": {
+          "2": "same",
+          "3": "same",
+          "4": "same",
+          "9": "same",
+          "10": "same",
+          "11": "same"
+        },
+        "retired_infrastructure_records": []
+      },
+      "probe": {
+        "V-off": {
+          "n": 106,
+          "parsed": 0,
+          "truncated": 106,
+          "unparsed_not_truncated": 0,
+          "content_empty": 106,
+          "reasoning_nonempty": 106,
+          "need": 93,
+          "valid": false,
+          "na_reason": "protocol_truncation",
+          "role": "primary perception measure",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": null,
+          "parsed_only": null
+        },
+        "V2-off": {
+          "n": 106,
+          "parsed": 0,
+          "truncated": 106,
+          "unparsed_not_truncated": 0,
+          "content_empty": 106,
+          "reasoning_nonempty": 106,
+          "need": 93,
+          "valid": false,
+          "na_reason": "protocol_truncation",
+          "role": "scale-sensitivity arm",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": null,
+          "parsed_only": null
+        },
+        "V-on": {
+          "n": 106,
+          "parsed": 51,
+          "truncated": 55,
+          "unparsed_not_truncated": 0,
+          "content_empty": 50,
+          "reasoning_nonempty": 106,
+          "need": 93,
+          "valid": false,
+          "na_reason": "protocol_truncation",
+          "role": "diagnostic arm",
+          "sampling": {
+            "thinking": [
+              true
+            ],
+            "temperature": [
+              1.0
+            ],
+            "max_tokens": [
+              16384
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": null,
+          "parsed_only": {
+            "k": 51,
+            "board_exact": 3,
+            "p_star": 26,
+            "cells_all_layers_acc": 0.8445039281144555,
+            "comparable": false
+          }
+        },
+        "T-off": {
+          "n": 106,
+          "parsed": 70,
+          "truncated": 36,
+          "unparsed_not_truncated": 0,
+          "content_empty": 14,
+          "reasoning_nonempty": 106,
+          "need": 93,
+          "valid": false,
+          "na_reason": "protocol_truncation",
+          "role": "format control",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": null,
+          "parsed_only": {
+            "k": 70,
+            "board_exact": 70,
+            "p_star": 70,
+            "cells_all_layers_acc": 1.0,
+            "comparable": false
+          }
+        },
+        "S-off": {
+          "n": 105,
+          "parsed": 0,
+          "truncated": 105,
+          "unparsed_not_truncated": 0,
+          "content_empty": 105,
+          "reasoning_nonempty": 105,
+          "need": 92,
+          "valid": false,
+          "na_reason": "protocol_truncation",
+          "role": "image-dependence control",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {
+            "992c206c4bf740b7-vision": "no other puzzle of this size"
+          },
+          "metrics": null,
+          "parsed_only": null
+        },
+        "N-off": {
+          "n": 106,
+          "parsed": 97,
+          "truncated": 6,
+          "unparsed_not_truncated": 3,
+          "content_empty": 4,
+          "reasoning_nonempty": 106,
+          "need": 93,
+          "valid": true,
+          "na_reason": null,
+          "role": "no-image control",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": {
+            "n": 106,
+            "parsed": 97,
+            "board_exact": 0,
+            "p_star": 0,
+            "cells_all_layers_acc": 0.024354217154597613,
+            "area_acc_perm": 0.34995478002197444,
+            "object_f1": 0.0,
+            "blocked_f1": 0.0,
+            "door_f1": 0.0,
+            "wall_f1": 0.009895101116168304
+          },
+          "parsed_only": {
+            "k": 97,
+            "board_exact": 0,
+            "p_star": 0,
+            "cells_all_layers_acc": 0.024354217154597613,
+            "comparable": true
+          }
+        }
+      },
+      "probe_default_valid": false,
+      "format_control_failed": true,
+      "derived": {
+        "image_dependence": {
+          "valid": null,
+          "na_reason": "input_na:V-off"
+        },
+        "scale_effect_pstar": {
+          "valid": null,
+          "na_reason": "input_na:V-off",
+          "a_group": "V-off",
+          "b_group": "V2-off",
+          "label": "exploratory sensitivity analysis"
+        },
+        "v_on_vs_v_off": {
+          "valid": null,
+          "na_reason": "input_na:V-off",
+          "a_group": "V-off",
+          "b_group": "V-on",
+          "label": "diagnostic arm, exploratory",
+          "caveat": "differs in thinking, temperature and max_tokens; not a thinking effect"
+        },
+        "pstar_vs_V_episode": {
+          "valid": null,
+          "na_reason": "input_na:V-off",
+          "caveat": "co-occurrence with this one-shot transcription protocol; not an upper bound and not a causal lower bound"
+        }
+      },
+      "episodes": {
+        "T": {
+          "n": 106,
+          "failed": 2,
+          "strict_solved": 104,
+          "placements_all_correct": 104,
+          "verdict_correct": 104,
+          "verdict_matches_own_placement": 105,
+          "primary": {
+            "solved": 104,
+            "infrastructure": 0,
+            "correct_placement_verdict_unparsed": 0,
+            "correct_placement_wrong_verdict": 0,
+            "wrong_placement_submitted": 1,
+            "episode_timeout": 0,
+            "generation_or_context_limit": 0,
+            "turn_limit_tool_protocol": 1,
+            "turn_limit_other": 0,
+            "unsubmitted_other": 0
+          },
+          "wrong_placement_subtypes": {
+            "incomplete_placement": 0,
+            "base_rule_violation": 0,
+            "clue_violation": 1,
+            "correct_verdict_wrong_grid": 0,
+            "wrong_complete_placement": 0
+          },
+          "flags_failed": {
+            "no_native_call": 1,
+            "unknown_tool": 0,
+            "arg_validation_harness": 0,
+            "arg_validation_other_tool": 0,
+            "python_exception": 0,
+            "python_timeout": 0,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 0,
+            "answer_is_coordinate": 0,
+            "answer_is_json_blob": 0
+          },
+          "flags_all": {
+            "no_native_call": 2,
+            "unknown_tool": 7,
+            "arg_validation_harness": 0,
+            "arg_validation_other_tool": 4,
+            "python_exception": 38,
+            "python_timeout": 0,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 0,
+            "answer_is_coordinate": 0,
+            "answer_is_json_blob": 0
+          },
+          "totals": {
+            "turns": 650,
+            "protocol_error_turns": 76,
+            "cannot_stand_checks": 0,
+            "length_turns": 0,
+            "turns_without_tool_calls": 51,
+            "solved_with_cannot_stand_feedback": 0,
+            "vision_validation_errors": 0,
+            "frames": null,
+            "error_observations": {
+              "no_native_call": 51,
+              "unknown_tool": 25,
+              "after_episode_end": 0,
+              "python_timeout": 0,
+              "python_memory": 0,
+              "python_exception": 50,
+              "arg_validation_harness": 0,
+              "arg_validation_other_tool": 6,
+              "other_error": 0
+            },
+            "unknown_tool_names": {
+              "workspace.write": 7,
+              "workspace.action": 9,
+              "run_python.action": 2,
+              "murdoku.action": 7
+            }
+          },
+          "anomalies": [],
+          "cases": {
+            "wrong_placement_submitted": [
+              "b933d4ab67a0f92c"
+            ],
+            "turn_limit_tool_protocol": [
+              "68e62a1482ddb353"
+            ]
+          }
+        },
+        "V": {
+          "n": 106,
+          "failed": 65,
+          "strict_solved": 41,
+          "placements_all_correct": 42,
+          "verdict_correct": 72,
+          "verdict_matches_own_placement": 78,
+          "primary": {
+            "solved": 41,
+            "infrastructure": 0,
+            "correct_placement_verdict_unparsed": 0,
+            "correct_placement_wrong_verdict": 1,
+            "wrong_placement_submitted": 55,
+            "episode_timeout": 0,
+            "generation_or_context_limit": 0,
+            "turn_limit_tool_protocol": 1,
+            "turn_limit_other": 8,
+            "unsubmitted_other": 0
+          },
+          "wrong_placement_subtypes": {
+            "incomplete_placement": 0,
+            "base_rule_violation": 21,
+            "clue_violation": 34,
+            "correct_verdict_wrong_grid": 0,
+            "wrong_complete_placement": 0
+          },
+          "flags_failed": {
+            "no_native_call": 4,
+            "unknown_tool": 5,
+            "arg_validation_harness": 0,
+            "arg_validation_other_tool": 6,
+            "python_exception": 24,
+            "python_timeout": 6,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 4,
+            "answer_is_coordinate": 0,
+            "answer_is_json_blob": 0
+          },
+          "flags_all": {
+            "no_native_call": 4,
+            "unknown_tool": 9,
+            "arg_validation_harness": 0,
+            "arg_validation_other_tool": 8,
+            "python_exception": 35,
+            "python_timeout": 7,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 4,
+            "answer_is_coordinate": 0,
+            "answer_is_json_blob": 0
+          },
+          "totals": {
+            "turns": 1766,
+            "protocol_error_turns": 72,
+            "cannot_stand_checks": 10,
+            "length_turns": 0,
+            "turns_without_tool_calls": 36,
+            "solved_with_cannot_stand_feedback": 0,
+            "vision_validation_errors": 0,
+            "frames": 6,
+            "error_observations": {
+              "no_native_call": 36,
+              "unknown_tool": 36,
+              "after_episode_end": 0,
+              "python_timeout": 7,
+              "python_memory": 0,
+              "python_exception": 66,
+              "arg_validation_harness": 0,
+              "arg_validation_other_tool": 10,
+              "other_error": 0
+            },
+            "unknown_tool_names": {
+              "workspace.action": 19,
+              "run_python.action": 3,
+              "memory.action": 4,
+              "murdoku.action": 6,
+              "case_note.action": 1,
+              "run_python.code": 1,
+              "workspace.write": 2
+            }
+          },
+          "anomalies": [],
+          "cases": {
+            "correct_placement_wrong_verdict": [
+              "9bdd15ad2f890b11-vision"
+            ],
+            "wrong_placement_submitted": [
+              "0ae72cc0669801c6-vision",
+              "0f7e5e5aab94b3ac-vision",
+              "0fc3e9b4836925e1-vision",
+              "13d8aa8c4db84b55-vision",
+              "1a381ce48cb9d2ca-vision",
+              "1b2ca4c3f9dfb780-vision",
+              "1eb46b3b3a9f78be-vision",
+              "213f2112bd806b55-vision",
+              "239dbb65d3c9d06d-vision",
+              "26784b3c8da5cc5c-vision",
+              "26a4525cefbf5987-vision",
+              "2bc6c45520456b49-vision",
+              "33d36e8ddcab291f-vision",
+              "36f1b4e90c417b59-vision",
+              "3a9f9ff851341acf-vision",
+              "3d3ffa3c24fdd94e-vision",
+              "4030b6390b3b7add-vision",
+              "42768843b3f30c90-vision",
+              "57b76878ab3edb29-vision",
+              "5fc1c3bd10bb0f93-vision",
+              "6646ca1d57c3aecf-vision",
+              "68e62a1482ddb353-vision",
+              "6a4e4435b5d9445b-vision",
+              "71cd9ba4638707bc-vision",
+              "9496dc39453b26ab-vision",
+              "95f9692100b74b2c-vision",
+              "96928c700d0541c2-vision",
+              "97965322527e041e-vision",
+              "a15d30cafaa9f18c-vision",
+              "a5f10572ef13a2a7-vision",
+              "a6257ee4203f551e-vision",
+              "a778bf7b05aca86c-vision",
+              "a884059d77f5775a-vision",
+              "afe17431814b8d26-vision",
+              "b260cd6108363286-vision",
+              "b6819134b483a755-vision",
+              "b933d4ab67a0f92c-vision",
+              "bcc4042276fef833-vision",
+              "bd8a75b1efb6a2d4-vision",
+              "c2491a0ee75b471d-vision",
+              "c25fb873eb516ffa-vision",
+              "c38e74521e443610-vision",
+              "c74ccc10054b5b3c-vision",
+              "c9df8e87a10c27bb-vision",
+              "ce00c999f743d57f-vision",
+              "d1c54aa531910792-vision",
+              "d1cd6ecf864a00a3-vision",
+              "d94b23ca63d6bf6f-vision",
+              "ea5e6c2ced48ae4d-vision",
+              "efe9b9a9bbfefc08-vision",
+              "f47b56032b5e2b5d-vision",
+              "f4d40bbc46e5e8c1-vision",
+              "f8ea10b4e35893b0-vision",
+              "f9f76cc3f503a611-vision",
+              "ffdcc274d577a141-vision"
+            ],
+            "turn_limit_tool_protocol": [
+              "51e398aec57012eb-vision"
+            ],
+            "turn_limit_other": [
+              "02bc0acba9a332f6-vision",
+              "23e643b74c26ff13-vision",
+              "33af515ff6cde587-vision",
+              "5cb3b2fea2d975c7-vision",
+              "766bbb6ebb0721e3-vision",
+              "992c206c4bf740b7-vision",
+              "d6cfdbd83e82a7c1-vision",
+              "faee962a8ca16584-vision"
+            ]
+          }
+        },
+        "VT": {
+          "n": 106,
+          "failed": 5,
+          "strict_solved": 101,
+          "placements_all_correct": 101,
+          "verdict_correct": 103,
+          "verdict_matches_own_placement": 103,
+          "primary": {
+            "solved": 101,
+            "infrastructure": 0,
+            "correct_placement_verdict_unparsed": 0,
+            "correct_placement_wrong_verdict": 0,
+            "wrong_placement_submitted": 2,
+            "episode_timeout": 0,
+            "generation_or_context_limit": 0,
+            "turn_limit_tool_protocol": 3,
+            "turn_limit_other": 0,
+            "unsubmitted_other": 0
+          },
+          "wrong_placement_subtypes": {
+            "incomplete_placement": 0,
+            "base_rule_violation": 1,
+            "clue_violation": 1,
+            "correct_verdict_wrong_grid": 0,
+            "wrong_complete_placement": 0
+          },
+          "flags_failed": {
+            "no_native_call": 4,
+            "unknown_tool": 3,
+            "arg_validation_harness": 0,
+            "arg_validation_other_tool": 0,
+            "python_exception": 0,
+            "python_timeout": 0,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 0,
+            "answer_is_coordinate": 0,
+            "answer_is_json_blob": 0
+          },
+          "flags_all": {
+            "no_native_call": 4,
+            "unknown_tool": 21,
+            "arg_validation_harness": 0,
+            "arg_validation_other_tool": 3,
+            "python_exception": 32,
+            "python_timeout": 1,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 0,
+            "answer_is_coordinate": 0,
+            "answer_is_json_blob": 0
+          },
+          "totals": {
+            "turns": 823,
+            "protocol_error_turns": 253,
+            "cannot_stand_checks": 0,
+            "length_turns": 0,
+            "turns_without_tool_calls": 122,
+            "solved_with_cannot_stand_feedback": 0,
+            "vision_validation_errors": 0,
+            "frames": 4,
+            "error_observations": {
+              "no_native_call": 122,
+              "unknown_tool": 131,
+              "after_episode_end": 0,
+              "python_timeout": 2,
+              "python_memory": 0,
+              "python_exception": 44,
+              "arg_validation_harness": 0,
+              "arg_validation_other_tool": 4,
+              "other_error": 0
+            },
+            "unknown_tool_names": {
+              "workspace.action": 55,
+              "murdoku.action": 40,
+              "run_python.action": 15,
+              "memory.action": 10,
+              "case_note.action": 5,
+              "workspace.write": 6
+            }
+          },
+          "anomalies": [],
+          "cases": {
+            "wrong_placement_submitted": [
+              "1b2ca4c3f9dfb780-vision-vt",
+              "23e643b74c26ff13-vision-vt"
+            ],
+            "turn_limit_tool_protocol": [
+              "1d9e75b35bfe6318-vision-vt",
+              "346ebbc337b85b8c-vision-vt",
+              "a6257ee4203f551e-vision-vt"
+            ]
+          }
+        }
+      },
+      "images": {
+        "probe V-off": {
+          "n": 106,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3,
+            "1480x1801": 1
+          },
+          "scale": "published PNG, no resize",
+          "tokens": {
+            "median": 1397.0,
+            "min": 914,
+            "max": 3394,
+            "source": "processor (probe canary)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 2.6655
+            },
+            "tokens_per_megapixel": {
+              "min": 1241.2,
+              "max": 1341.99
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 3.7133
+          },
+          "canary_measured_eq_expected": 106,
+          "join": null,
+          "tokens_equal_probe_v_off": null,
+          "frames": null,
+          "first_turn_prompt_tokens": null
+        },
+        "probe V2-off": {
+          "n": 106,
+          "png_sizes": {
+            "1360x2158": 2,
+            "1360x2314": 15,
+            "1360x2470": 8,
+            "1560x2358": 20,
+            "1560x2514": 4,
+            "1760x2558": 5,
+            "1760x2714": 24,
+            "1960x2758": 24,
+            "1960x2914": 3,
+            "2960x3602": 1
+          },
+          "scale": "2x nearest-neighbour upscale of the published PNG",
+          "tokens": {
+            "median": 4031.0,
+            "min": 3824,
+            "max": 4083,
+            "source": "processor (probe canary)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 2.9349,
+              "max": 10.6619
+            },
+            "tokens_per_megapixel": {
+              "min": 380.98,
+              "max": 1302.95
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 1.0677
+          },
+          "canary_measured_eq_expected": 106,
+          "join": null,
+          "tokens_equal_probe_v_off": null,
+          "frames": null,
+          "first_turn_prompt_tokens": null
+        },
+        "probe V-on": {
+          "n": 106,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3,
+            "1480x1801": 1
+          },
+          "scale": "published PNG, no resize",
+          "tokens": {
+            "median": 1397.0,
+            "min": 914,
+            "max": 3394,
+            "source": "processor (probe canary)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 2.6655
+            },
+            "tokens_per_megapixel": {
+              "min": 1241.2,
+              "max": 1341.99
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 3.7133
+          },
+          "canary_measured_eq_expected": null,
+          "join": null,
+          "tokens_equal_probe_v_off": null,
+          "frames": null,
+          "first_turn_prompt_tokens": null
+        },
+        "probe S-off": {
+          "n": 105,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3
+          },
+          "scale": "published PNG of another puzzle of the same size",
+          "tokens": {
+            "median": 1397,
+            "min": 914,
+            "max": 1822,
+            "source": "processor (probe canary)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 1.4279
+            },
+            "tokens_per_megapixel": {
+              "min": 1241.2,
+              "max": 1341.99
+            },
+            "pixel_range_ratio": 1.9461,
+            "token_range_ratio": 1.9934
+          },
+          "canary_measured_eq_expected": 105,
+          "join": null,
+          "tokens_equal_probe_v_off": null,
+          "frames": null,
+          "first_turn_prompt_tokens": null
+        },
+        "V": {
+          "n": 106,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3,
+            "1480x1801": 1
+          },
+          "scale": "published PNG, no resize",
+          "tokens": {
+            "median": 1397.0,
+            "min": 914,
+            "max": 3394,
+            "source": "processor (vision preflight of the episode's own shard)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 2.6655
+            },
+            "tokens_per_megapixel": {
+              "min": 1241.2,
+              "max": 1341.99
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 3.7133
+          },
+          "canary_measured_eq_expected": null,
+          "join": {
+            "no_probe_record": [],
+            "url_eq_probe_v_off_source": "106/106",
+            "sha_v_on_eq_v_off": "106/106",
+            "sha_receipt_eq_v_off": "106/106"
+          },
+          "tokens_equal_probe_v_off": 106,
+          "frames": {
+            "total": 6,
+            "episodes_with_frames": 6,
+            "missing_audits": []
+          },
+          "first_turn_prompt_tokens": {
+            "median": 3544.5,
+            "min": 2976,
+            "max": 5824
+          }
+        },
+        "VT": {
+          "n": 106,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3,
+            "1480x1801": 1
+          },
+          "scale": "published PNG, no resize",
+          "tokens": {
+            "median": 1397.0,
+            "min": 914,
+            "max": 3394,
+            "source": "processor (vision preflight of the episode's own shard)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 2.6655
+            },
+            "tokens_per_megapixel": {
+              "min": 1241.2,
+              "max": 1341.99
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 3.7133
+          },
+          "canary_measured_eq_expected": null,
+          "join": {
+            "no_probe_record": [],
+            "url_eq_probe_v_off_source": "106/106",
+            "sha_v_on_eq_v_off": "106/106",
+            "sha_receipt_eq_v_off": "106/106"
+          },
+          "tokens_equal_probe_v_off": 106,
+          "frames": {
+            "total": 4,
+            "episodes_with_frames": 4,
+            "missing_audits": []
+          },
+          "first_turn_prompt_tokens": {
+            "median": 4217.0,
+            "min": 3396,
+            "max": 7691
+          }
+        }
+      },
+      "processor": {
+        "model": "meta-models/Muse-Glimmer-30B",
+        "revision": "a4e59da52a7bc87ae7251dd5545c0dd437c44b68",
+        "processor_class": "MuseGlimmerImageProcessor",
+        "transformers": "5.17.0",
+        "merge_size": 2,
+        "grids": {
+          "680x1079": [
+            1,
+            76,
+            48
+          ],
+          "680x1157": [
+            1,
+            82,
+            48
+          ],
+          "680x1235": [
+            1,
+            90,
+            50
+          ],
+          "780x1179": [
+            1,
+            84,
+            56
+          ],
+          "780x1257": [
+            1,
+            90,
+            56
+          ],
+          "880x1279": [
+            1,
+            90,
+            62
+          ],
+          "880x1357": [
+            1,
+            96,
+            62
+          ],
+          "980x1379": [
+            1,
+            98,
+            70
+          ],
+          "980x1457": [
+            1,
+            104,
+            70
+          ],
+          "1480x1801": [
+            1,
+            128,
+            106
+          ]
+        },
+        "formula_matches_processor": {
+          "muse-glimmer-30b-think.native.vision106/shard-01-of-04-6421328": false,
+          "muse-glimmer-30b-think.native.vision106/shard-02-of-04-6421329": false,
+          "muse-glimmer-30b-think.native.vision106/shard-03-of-04-6421330": false,
+          "muse-glimmer-30b-think.native.vision106/shard-04-of-04-6421331": false,
+          "muse-glimmer-30b-think.native.vision106vt/shard-01-of-04-6421328": false,
+          "muse-glimmer-30b-think.native.vision106vt/shard-02-of-04-6421329": false,
+          "muse-glimmer-30b-think.native.vision106vt/shard-03-of-04-6421330": false,
+          "muse-glimmer-30b-think.native.vision106vt/shard-04-of-04-6421331": false
+        },
+        "expected_source": "processor",
+        "pixel_limits": null,
+        "pixel_limits_note": "min/max pixel limits not recorded in synced files",
+        "revision_matches_probe_manifest": true,
+        "source": "native vision_preflight.json of the episode shards (probe runs have no preflight)"
+      },
+      "versions": {
+        "probe": {
+          "agent_horizon": "1a6c18aec6996ebe34c200988748eefcac0511e8",
+          "murdoku_lab": "52f85f1b16d9cc99adbb6f6bd6392b16d02e71fd",
+          "torch": "2.13.0",
+          "vllm": "0.31.0"
+        },
+        "native": {
+          "agent_horizon": "1a6c18aec6996ebe34c200988748eefcac0511e8",
+          "murdoku_lab": "52f85f1b16d9cc99adbb6f6bd6392b16d02e71fd",
+          "torch": "2.13.0",
+          "vllm": "0.31.0"
+        }
+      }
+    },
+    "qwen3.8-flash-next-think": {
+      "acceptance": {
+        "execution_complete": true,
+        "coverage_complete": true,
+        "measurement_valid": true,
+        "ok": true,
+        "legacy_ok": true,
+        "legacy_complete": true,
+        "legacy_check_8": "REPORT",
+        "check_8": "PASS",
+        "measurement_reasons": [],
+        "execution_reasons": [],
+        "coverage_reasons": [],
+        "local_recompute": {
+          "2": "same",
+          "3": "same",
+          "4": "same",
+          "9": "same",
+          "10": "same",
+          "11": "same"
+        },
+        "retired_infrastructure_records": []
+      },
+      "probe": {
+        "V-off": {
+          "n": 106,
+          "parsed": 106,
+          "truncated": 0,
+          "unparsed_not_truncated": 0,
+          "content_empty": 0,
+          "reasoning_nonempty": 0,
+          "need": 93,
+          "valid": true,
+          "na_reason": null,
+          "role": "primary perception measure",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": {
+            "n": 106,
+            "parsed": 106,
+            "board_exact": 2,
+            "p_star": 38,
+            "cells_all_layers_acc": 0.8381414170315226,
+            "area_acc_perm": 0.9429981679953602,
+            "object_f1": 0.8956841313354575,
+            "blocked_f1": 0.9442157393697423,
+            "door_f1": 0.6104149719438287,
+            "wall_f1": 0.9013554661195744
+          },
+          "parsed_only": {
+            "k": 106,
+            "board_exact": 2,
+            "p_star": 38,
+            "cells_all_layers_acc": 0.8381414170315226,
+            "comparable": true
+          }
+        },
+        "V2-off": {
+          "n": 106,
+          "parsed": 106,
+          "truncated": 0,
+          "unparsed_not_truncated": 0,
+          "content_empty": 0,
+          "reasoning_nonempty": 0,
+          "need": 93,
+          "valid": true,
+          "na_reason": null,
+          "role": "scale-sensitivity arm",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": {
+            "n": 106,
+            "parsed": 106,
+            "board_exact": 22,
+            "p_star": 82,
+            "cells_all_layers_acc": 0.9414798414124558,
+            "area_acc_perm": 0.9810505919698419,
+            "object_f1": 0.9818189468360435,
+            "blocked_f1": 0.9838758041953285,
+            "door_f1": 0.7556887572287125,
+            "wall_f1": 0.9680458380229423
+          },
+          "parsed_only": {
+            "k": 106,
+            "board_exact": 22,
+            "p_star": 82,
+            "cells_all_layers_acc": 0.9414798414124558,
+            "comparable": true
+          }
+        },
+        "V-on": {
+          "n": 106,
+          "parsed": 91,
+          "truncated": 15,
+          "unparsed_not_truncated": 0,
+          "content_empty": 11,
+          "reasoning_nonempty": 106,
+          "need": 93,
+          "valid": false,
+          "na_reason": "protocol_truncation",
+          "role": "diagnostic arm",
+          "sampling": {
+            "thinking": [
+              true
+            ],
+            "temperature": [
+              1.0
+            ],
+            "max_tokens": [
+              16384
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": null,
+          "parsed_only": {
+            "k": 91,
+            "board_exact": 3,
+            "p_star": 33,
+            "cells_all_layers_acc": 0.8751885751247993,
+            "comparable": false
+          }
+        },
+        "T-off": {
+          "n": 106,
+          "parsed": 106,
+          "truncated": 0,
+          "unparsed_not_truncated": 0,
+          "content_empty": 0,
+          "reasoning_nonempty": 0,
+          "need": 93,
+          "valid": true,
+          "na_reason": null,
+          "role": "format control",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": {
+            "n": 106,
+            "parsed": 106,
+            "board_exact": 97,
+            "p_star": 102,
+            "cells_all_layers_acc": 0.996293689121351,
+            "area_acc_perm": 0.9996505939902167,
+            "object_f1": 0.9992241056676798,
+            "blocked_f1": 0.9936917766113397,
+            "door_f1": 1.0,
+            "wall_f1": 0.9986655309422756
+          },
+          "parsed_only": {
+            "k": 106,
+            "board_exact": 97,
+            "p_star": 102,
+            "cells_all_layers_acc": 0.996293689121351,
+            "comparable": true
+          }
+        },
+        "S-off": {
+          "n": 105,
+          "parsed": 105,
+          "truncated": 0,
+          "unparsed_not_truncated": 0,
+          "content_empty": 0,
+          "reasoning_nonempty": 0,
+          "need": 92,
+          "valid": true,
+          "na_reason": null,
+          "role": "image-dependence control",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {
+            "992c206c4bf740b7-vision": "no other puzzle of this size"
+          },
+          "metrics": {
+            "n": 105,
+            "parsed": 105,
+            "board_exact": 0,
+            "p_star": 0,
+            "cells_all_layers_acc": 0.09256282318924042,
+            "area_acc_perm": 0.556965740440797,
+            "object_f1": 0.037677455176773,
+            "blocked_f1": 0.1355416918295983,
+            "door_f1": 0.06355089355089356,
+            "wall_f1": 0.27680074077589567
+          },
+          "parsed_only": {
+            "k": 105,
+            "board_exact": 0,
+            "p_star": 0,
+            "cells_all_layers_acc": 0.09256282318924042,
+            "comparable": true
+          }
+        },
+        "N-off": {
+          "n": 106,
+          "parsed": 105,
+          "truncated": 0,
+          "unparsed_not_truncated": 1,
+          "content_empty": 0,
+          "reasoning_nonempty": 0,
+          "need": 93,
+          "valid": true,
+          "na_reason": null,
+          "role": "no-image control",
+          "sampling": {
+            "thinking": [
+              false
+            ],
+            "temperature": [
+              0.0
+            ],
+            "max_tokens": [
+              4096
+            ]
+          },
+          "skip_reasons": {},
+          "metrics": {
+            "n": 106,
+            "parsed": 105,
+            "board_exact": 0,
+            "p_star": 0,
+            "cells_all_layers_acc": 0.04794163697224922,
+            "area_acc_perm": 0.4340619713493865,
+            "object_f1": 0.006406321008137747,
+            "blocked_f1": 0.06692395942547989,
+            "door_f1": 0.021966225086525838,
+            "wall_f1": 0.08895684350604574
+          },
+          "parsed_only": {
+            "k": 105,
+            "board_exact": 0,
+            "p_star": 0,
+            "cells_all_layers_acc": 0.04794163697224922,
+            "comparable": true
+          }
+        }
+      },
+      "probe_default_valid": true,
+      "format_control_failed": false,
+      "derived": {
+        "image_dependence": {
+          "n": 105,
+          "k": 105,
+          "v_gt_s": 104,
+          "need": 92,
+          "valid": true,
+          "na_reason": null,
+          "rule": "V-off cells_all_layers_acc > S-off on >= ceil(7n/8) of the n puzzles with S-off run; an unparsed side counts as not V > S"
+        },
+        "scale_effect_pstar": {
+          "valid": true,
+          "na_reason": null,
+          "a_group": "V-off",
+          "b_group": "V2-off",
+          "n": 106,
+          "a": 38,
+          "b": 82,
+          "a_only": 1,
+          "b_only": 45,
+          "mcnemar_p": 1.3358203432289883e-12,
+          "board_exact": {
+            "n": 106,
+            "a": 2,
+            "b": 22,
+            "a_only": 0,
+            "b_only": 20,
+            "mcnemar_p": 1.9073486328125e-06
+          },
+          "label": "exploratory sensitivity analysis"
+        },
+        "v_on_vs_v_off": {
+          "valid": null,
+          "na_reason": "input_na:V-on",
+          "a_group": "V-off",
+          "b_group": "V-on",
+          "label": "diagnostic arm, exploratory",
+          "caveat": "differs in thinking, temperature and max_tokens; not a thinking effect"
+        },
+        "pstar_vs_V_episode": {
+          "valid": true,
+          "na_reason": null,
+          "n": 106,
+          "probe_pstar_true_V_solved": 34,
+          "probe_pstar_true_V_failed": 4,
+          "probe_pstar_false_V_solved": 41,
+          "probe_pstar_false_V_failed": 27,
+          "caveat": "co-occurrence with this one-shot transcription protocol; not an upper bound and not a causal lower bound"
+        }
+      },
+      "episodes": {
+        "T": {
+          "n": 106,
+          "failed": 3,
+          "strict_solved": 103,
+          "placements_all_correct": 104,
+          "verdict_correct": 105,
+          "verdict_matches_own_placement": 104,
+          "primary": {
+            "solved": 103,
+            "infrastructure": 0,
+            "correct_placement_verdict_unparsed": 0,
+            "correct_placement_wrong_verdict": 1,
+            "wrong_placement_submitted": 2,
+            "episode_timeout": 0,
+            "generation_or_context_limit": 0,
+            "turn_limit_tool_protocol": 0,
+            "turn_limit_other": 0,
+            "unsubmitted_other": 0
+          },
+          "wrong_placement_subtypes": {
+            "incomplete_placement": 1,
+            "base_rule_violation": 0,
+            "clue_violation": 1,
+            "correct_verdict_wrong_grid": 0,
+            "wrong_complete_placement": 0
+          },
+          "flags_failed": {
+            "no_native_call": 0,
+            "unknown_tool": 0,
+            "arg_validation_harness": 0,
+            "arg_validation_other_tool": 3,
+            "python_exception": 0,
+            "python_timeout": 0,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 0,
+            "answer_is_coordinate": 0,
+            "answer_is_json_blob": 1
+          },
+          "flags_all": {
+            "no_native_call": 1,
+            "unknown_tool": 0,
+            "arg_validation_harness": 0,
+            "arg_validation_other_tool": 103,
+            "python_exception": 24,
+            "python_timeout": 2,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 0,
+            "answer_is_coordinate": 0,
+            "answer_is_json_blob": 3
+          },
+          "totals": {
+            "turns": 1361,
+            "protocol_error_turns": 1,
+            "cannot_stand_checks": 0,
+            "length_turns": 0,
+            "turns_without_tool_calls": 1,
+            "solved_with_cannot_stand_feedback": 0,
+            "vision_validation_errors": 0,
+            "frames": null,
+            "error_observations": {
+              "no_native_call": 1,
+              "unknown_tool": 0,
+              "after_episode_end": 0,
+              "python_timeout": 2,
+              "python_memory": 0,
+              "python_exception": 26,
+              "arg_validation_harness": 0,
+              "arg_validation_other_tool": 212,
+              "other_error": 0
+            },
+            "unknown_tool_names": {}
+          },
+          "anomalies": [],
+          "cases": {
+            "correct_placement_wrong_verdict": [
+              "3552e02b6d420dc8"
+            ],
+            "wrong_placement_submitted": [
+              "23e643b74c26ff13",
+              "3d3ffa3c24fdd94e"
+            ]
+          }
+        },
+        "V": {
+          "n": 106,
+          "failed": 31,
+          "strict_solved": 75,
+          "placements_all_correct": 76,
+          "verdict_correct": 84,
+          "verdict_matches_own_placement": 90,
+          "primary": {
+            "solved": 75,
+            "infrastructure": 0,
+            "correct_placement_verdict_unparsed": 0,
+            "correct_placement_wrong_verdict": 1,
+            "wrong_placement_submitted": 18,
+            "episode_timeout": 0,
+            "generation_or_context_limit": 0,
+            "turn_limit_tool_protocol": 0,
+            "turn_limit_other": 12,
+            "unsubmitted_other": 0
+          },
+          "wrong_placement_subtypes": {
+            "incomplete_placement": 0,
+            "base_rule_violation": 0,
+            "clue_violation": 18,
+            "correct_verdict_wrong_grid": 0,
+            "wrong_complete_placement": 0
+          },
+          "flags_failed": {
+            "no_native_call": 0,
+            "unknown_tool": 0,
+            "arg_validation_harness": 15,
+            "arg_validation_other_tool": 29,
+            "python_exception": 29,
+            "python_timeout": 8,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 6,
+            "answer_is_coordinate": 1,
+            "answer_is_json_blob": 0
+          },
+          "flags_all": {
+            "no_native_call": 0,
+            "unknown_tool": 0,
+            "arg_validation_harness": 72,
+            "arg_validation_other_tool": 90,
+            "python_exception": 79,
+            "python_timeout": 18,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 8,
+            "answer_is_coordinate": 1,
+            "answer_is_json_blob": 0
+          },
+          "totals": {
+            "turns": 2606,
+            "protocol_error_turns": 0,
+            "cannot_stand_checks": 14,
+            "length_turns": 0,
+            "turns_without_tool_calls": 0,
+            "solved_with_cannot_stand_feedback": 2,
+            "vision_validation_errors": 83,
+            "frames": 130,
+            "error_observations": {
+              "no_native_call": 0,
+              "unknown_tool": 0,
+              "after_episode_end": 2,
+              "python_timeout": 22,
+              "python_memory": 4,
+              "python_exception": 185,
+              "arg_validation_harness": 83,
+              "arg_validation_other_tool": 200,
+              "other_error": 0
+            },
+            "unknown_tool_names": {}
+          },
+          "anomalies": [],
+          "cases": {
+            "correct_placement_wrong_verdict": [
+              "a138f1c5d7110037-vision"
+            ],
+            "wrong_placement_submitted": [
+              "02bc0acba9a332f6-vision",
+              "0f7e5e5aab94b3ac-vision",
+              "26a4525cefbf5987-vision",
+              "2bc6c45520456b49-vision",
+              "42768843b3f30c90-vision",
+              "4b7e34ab07c0d851-vision",
+              "71cd9ba4638707bc-vision",
+              "8a499faa73274668-vision",
+              "9496dc39453b26ab-vision",
+              "95f9692100b74b2c-vision",
+              "97965322527e041e-vision",
+              "a6257ee4203f551e-vision",
+              "b933d4ab67a0f92c-vision",
+              "bd8a75b1efb6a2d4-vision",
+              "c25fb873eb516ffa-vision",
+              "d1c54aa531910792-vision",
+              "f4d40bbc46e5e8c1-vision",
+              "f9f76cc3f503a611-vision"
+            ],
+            "turn_limit_other": [
+              "0a77ca3141da1134-vision",
+              "51e398aec57012eb-vision",
+              "57b76878ab3edb29-vision",
+              "992c206c4bf740b7-vision",
+              "9bdd15ad2f890b11-vision",
+              "a5f10572ef13a2a7-vision",
+              "b6819134b483a755-vision",
+              "bcc4042276fef833-vision",
+              "c74ccc10054b5b3c-vision",
+              "d1cd6ecf864a00a3-vision",
+              "d94b23ca63d6bf6f-vision",
+              "f8ea10b4e35893b0-vision"
+            ]
+          }
+        },
+        "VT": {
+          "n": 106,
+          "failed": 4,
+          "strict_solved": 102,
+          "placements_all_correct": 104,
+          "verdict_correct": 104,
+          "verdict_matches_own_placement": 102,
+          "primary": {
+            "solved": 102,
+            "infrastructure": 0,
+            "correct_placement_verdict_unparsed": 2,
+            "correct_placement_wrong_verdict": 0,
+            "wrong_placement_submitted": 2,
+            "episode_timeout": 0,
+            "generation_or_context_limit": 0,
+            "turn_limit_tool_protocol": 0,
+            "turn_limit_other": 0,
+            "unsubmitted_other": 0
+          },
+          "wrong_placement_subtypes": {
+            "incomplete_placement": 1,
+            "base_rule_violation": 0,
+            "clue_violation": 1,
+            "correct_verdict_wrong_grid": 0,
+            "wrong_complete_placement": 0
+          },
+          "flags_failed": {
+            "no_native_call": 1,
+            "unknown_tool": 0,
+            "arg_validation_harness": 3,
+            "arg_validation_other_tool": 4,
+            "python_exception": 0,
+            "python_timeout": 0,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 0,
+            "answer_is_coordinate": 1,
+            "answer_is_json_blob": 1
+          },
+          "flags_all": {
+            "no_native_call": 1,
+            "unknown_tool": 0,
+            "arg_validation_harness": 88,
+            "arg_validation_other_tool": 92,
+            "python_exception": 18,
+            "python_timeout": 13,
+            "truncated_turn": 0,
+            "cannot_stand_feedback": 0,
+            "answer_is_coordinate": 1,
+            "answer_is_json_blob": 1
+          },
+          "totals": {
+            "turns": 1342,
+            "protocol_error_turns": 1,
+            "cannot_stand_checks": 0,
+            "length_turns": 0,
+            "turns_without_tool_calls": 1,
+            "solved_with_cannot_stand_feedback": 0,
+            "vision_validation_errors": 96,
+            "frames": 98,
+            "error_observations": {
+              "no_native_call": 1,
+              "unknown_tool": 0,
+              "after_episode_end": 0,
+              "python_timeout": 13,
+              "python_memory": 0,
+              "python_exception": 30,
+              "arg_validation_harness": 96,
+              "arg_validation_other_tool": 128,
+              "other_error": 0
+            },
+            "unknown_tool_names": {}
+          },
+          "anomalies": [],
+          "cases": {
+            "correct_placement_verdict_unparsed": [
+              "3d3ffa3c24fdd94e-vision-vt",
+              "97965322527e041e-vision-vt"
+            ],
+            "wrong_placement_submitted": [
+              "9df83d031fa47758-vision-vt",
+              "f47b56032b5e2b5d-vision-vt"
+            ]
+          }
+        }
+      },
+      "images": {
+        "probe V-off": {
+          "n": 106,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3,
+            "1480x1801": 1
+          },
+          "scale": "published PNG, no resize",
+          "tokens": {
+            "median": 1122.0,
+            "min": 716,
+            "max": 2578,
+            "source": "processor (probe canary)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 2.6655
+            },
+            "tokens_per_megapixel": {
+              "min": 956.69,
+              "max": 1000.1
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 3.6006
+          },
+          "canary_measured_eq_expected": 106,
+          "join": null,
+          "tokens_equal_probe_v_off": null,
+          "frames": null,
+          "first_turn_prompt_tokens": null
+        },
+        "probe V2-off": {
+          "n": 106,
+          "png_sizes": {
+            "1360x2158": 2,
+            "1360x2314": 15,
+            "1360x2470": 8,
+            "1560x2358": 20,
+            "1560x2514": 4,
+            "1760x2558": 5,
+            "1760x2714": 24,
+            "1960x2758": 24,
+            "1960x2914": 3,
+            "2960x3602": 1
+          },
+          "scale": "2x nearest-neighbour upscale of the published PNG",
+          "tokens": {
+            "median": 4402.0,
+            "min": 2816,
+            "max": 10398,
+            "source": "processor (probe canary)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 2.9349,
+              "max": 10.6619
+            },
+            "tokens_per_megapixel": {
+              "min": 959.49,
+              "max": 987.55
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 3.6925
+          },
+          "canary_measured_eq_expected": 106,
+          "join": null,
+          "tokens_equal_probe_v_off": null,
+          "frames": null,
+          "first_turn_prompt_tokens": null
+        },
+        "probe V-on": {
+          "n": 106,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3,
+            "1480x1801": 1
+          },
+          "scale": "published PNG, no resize",
+          "tokens": {
+            "median": 1122.0,
+            "min": 716,
+            "max": 2578,
+            "source": "processor (probe canary)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 2.6655
+            },
+            "tokens_per_megapixel": {
+              "min": 956.69,
+              "max": 1000.1
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 3.6006
+          },
+          "canary_measured_eq_expected": null,
+          "join": null,
+          "tokens_equal_probe_v_off": null,
+          "frames": null,
+          "first_turn_prompt_tokens": null
+        },
+        "probe S-off": {
+          "n": 105,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3
+          },
+          "scale": "published PNG of another puzzle of the same size",
+          "tokens": {
+            "median": 1122,
+            "min": 716,
+            "max": 1428,
+            "source": "processor (probe canary)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 1.4279
+            },
+            "tokens_per_megapixel": {
+              "min": 956.69,
+              "max": 1000.1
+            },
+            "pixel_range_ratio": 1.9461,
+            "token_range_ratio": 1.9944
+          },
+          "canary_measured_eq_expected": 105,
+          "join": null,
+          "tokens_equal_probe_v_off": null,
+          "frames": null,
+          "first_turn_prompt_tokens": null
+        },
+        "V": {
+          "n": 106,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3,
+            "1480x1801": 1
+          },
+          "scale": "published PNG, no resize",
+          "tokens": {
+            "median": 1122.0,
+            "min": 716,
+            "max": 2578,
+            "source": "processor (vision preflight of the episode's own shard)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 2.6655
+            },
+            "tokens_per_megapixel": {
+              "min": 956.69,
+              "max": 1000.1
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 3.6006
+          },
+          "canary_measured_eq_expected": null,
+          "join": {
+            "no_probe_record": [],
+            "url_eq_probe_v_off_source": "106/106",
+            "sha_v_on_eq_v_off": "106/106",
+            "sha_receipt_eq_v_off": "106/106"
+          },
+          "tokens_equal_probe_v_off": 106,
+          "frames": {
+            "total": 130,
+            "episodes_with_frames": 104,
+            "missing_audits": []
+          },
+          "first_turn_prompt_tokens": {
+            "median": 3242.5,
+            "min": 2741,
+            "max": 4994
+          }
+        },
+        "VT": {
+          "n": 106,
+          "png_sizes": {
+            "680x1079": 2,
+            "680x1157": 15,
+            "680x1235": 8,
+            "780x1179": 20,
+            "780x1257": 4,
+            "880x1279": 5,
+            "880x1357": 24,
+            "980x1379": 24,
+            "980x1457": 3,
+            "1480x1801": 1
+          },
+          "scale": "published PNG, no resize",
+          "tokens": {
+            "median": 1122.0,
+            "min": 716,
+            "max": 2578,
+            "source": "processor (vision preflight of the episode's own shard)"
+          },
+          "observation": {
+            "megapixels": {
+              "min": 0.7337,
+              "max": 2.6655
+            },
+            "tokens_per_megapixel": {
+              "min": 956.69,
+              "max": 1000.1
+            },
+            "pixel_range_ratio": 3.6328,
+            "token_range_ratio": 3.6006
+          },
+          "canary_measured_eq_expected": null,
+          "join": {
+            "no_probe_record": [],
+            "url_eq_probe_v_off_source": "106/106",
+            "sha_v_on_eq_v_off": "106/106",
+            "sha_receipt_eq_v_off": "106/106"
+          },
+          "tokens_equal_probe_v_off": 106,
+          "frames": {
+            "total": 98,
+            "episodes_with_frames": 98,
+            "missing_audits": []
+          },
+          "first_turn_prompt_tokens": {
+            "median": 3922.5,
+            "min": 3166,
+            "max": 6921
+          }
+        }
+      },
+      "processor": {
+        "model": "Qwen/Qwen3.8-Flash-Next-FP8",
+        "revision": "236dfdf285828023ca3bcd3f37366c58a3469b13",
+        "processor_class": "Qwen2VLImageProcessor",
+        "transformers": "5.17.0",
+        "merge_size": 2,
+        "grids": {
+          "680x1079": [
+            1,
+            68,
+            42
+          ],
+          "680x1157": [
+            1,
+            72,
+            42
+          ],
+          "680x1235": [
+            1,
+            78,
+            42
+          ],
+          "780x1179": [
+            1,
+            74,
+            48
+          ],
+          "780x1257": [
+            1,
+            78,
+            48
+          ],
+          "880x1279": [
+            1,
+            80,
+            56
+          ],
+          "880x1357": [
+            1,
+            84,
+            56
+          ],
+          "980x1379": [
+            1,
+            86,
+            62
+          ],
+          "980x1457": [
+            1,
+            92,
+            62
+          ],
+          "1480x1801": [
+            1,
+            112,
+            92
+          ]
+        },
+        "formula_matches_processor": {
+          "qwen3.8-flash-next-think.native.vision106/validation.vision-6421178": true,
+          "qwen3.8-flash-next-think.native.vision106vt/validation.vision-vt-6421178": true
+        },
+        "expected_source": "processor",
+        "pixel_limits": null,
+        "pixel_limits_note": "min/max pixel limits not recorded in synced files",
+        "revision_matches_probe_manifest": true,
+        "source": "native vision_preflight.json of the episode shards (probe runs have no preflight)"
+      },
+      "versions": {
+        "probe": {
+          "agent_horizon": "1a6c18aec6996ebe34c200988748eefcac0511e8",
+          "murdoku_lab": "52f85f1b16d9cc99adbb6f6bd6392b16d02e71fd",
+          "torch": "2.13.0",
+          "vllm": "0.31.0"
+        },
+        "native": {
+          "agent_horizon": "1a6c18aec6996ebe34c200988748eefcac0511e8",
+          "murdoku_lab": "52f85f1b16d9cc99adbb6f6bd6392b16d02e71fd",
+          "torch": "2.13.0",
+          "vllm": "0.31.0"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+run,group,role,requested,skipped,http_error,n,parsed,truncated,at_cap,unparsed_not_truncated,content_empty,reasoning_nonempty,need,max_truncated,valid,na_reason,thinking,temperature,max_tokens,completion_tokens_median,board_exact,p_star,cells_all_layers_acc,parsed_only_k,parsed_only_board_exact,parsed_only_p_star,parsed_only_cells_all_layers_acc,parsed_only_comparable
+qwen3.5-4b-think.probe.vision106,V-off,primary perception measure,106,0,0,106,106,0,0,0,0,0,93,13,True,,False,0.0,4096,881.5,0,8,0.48338549911578876,106,0,8,0.48338549911578876,True
+qwen3.5-4b-think.probe.vision106,V2-off,scale-sensitivity arm,106,0,0,106,106,0,0,0,0,0,93,13,True,,False,0.0,4096,820.5,0,10,0.5249645914445445,106,0,10,0.5249645914445445,True
+qwen3.5-4b-think.probe.vision106,V-on,diagnostic arm,106,0,0,106,28,78,78,0,74,106,93,13,False,protocol_truncation,True,1.0,16384,16384.0,,,,28,0,9,0.6699012773098658,False
+qwen3.5-4b-think.probe.vision106,T-off,format control,106,0,0,106,106,0,0,0,0,0,93,13,True,,False,0.0,4096,763.0,55,67,0.9350280490428178,106,55,67,0.9350280490428178,True
+qwen3.5-4b-think.probe.vision106,S-off,image-dependence control,106,1,0,105,105,0,0,0,0,0,92,13,True,,False,0.0,4096,928,0,0,0.07282008482405306,105,0,0,0.07282008482405306,True
+qwen3.5-4b-think.probe.vision106,N-off,no-image control,106,0,0,106,71,27,27,8,0,0,93,13,False,protocol_truncation,False,0.0,4096,775.5,,,,71,0,0,0.05538333617223624,False

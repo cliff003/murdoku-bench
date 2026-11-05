@@ -1,5 +1,21 @@
 # Changelog
 
+## vision-v1 (unreleased)
+
+The screenshot track: the same 106 puzzles with the board as an image, under the *native* budget, for four models.
+
+### Added
+
+- `vision/`: input preparation, screenshot episodes with pinned frames and token audits, the perception probe and its
+  grading, reports with separate execution, coverage and measurement flags. `docs/vision.md`, `results/vision/`.
+- `scripts/plan_runs.py` plans screenshot jobs and refuses inputs that do not fit the set name, profile or module.
+  Text plans are unchanged, byte for byte.
+- `scripts/setup_env.sh` installs the rasterizer; `scripts/check_env.py --vision` checks it; `scripts/prepare_sets.sh`
+  builds and checks the screenshot inputs; `scripts/self_test.py` runs both tracks.
+- The DejaVu Sans files the frames were rendered with, in `vision/raster/fonts/`.
+- The code of MPP-1, a second screenshot protocol in pilot. It is not frozen and cannot be planned yet.
+- `docs/testing.md`, for trying a fresh checkout.
+
 ## text-v1 (unreleased)
 
 The text track: the 106 validation puzzles and the two large boards, under the *native* and *lab* budgets,

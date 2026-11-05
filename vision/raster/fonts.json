@@ -1,0 +1,12 @@
+{
+ "schema": "kit.fonts/1",
+ "comment": "Fonts the rasterizer loads (system fonts are off): DejaVu Sans 2.37, the files in fonts/ next to this manifest. kit_raster.py refuses to render when a file is missing or its sha256 differs. 'dir' may be absolute or relative to this file.",
+ "dir": "fonts",
+ "default_family": "DejaVu Sans",
+ "files": [
+  {"file": "DejaVuSans.ttf", "sha256": "66b8a8ee0a4d1d46ff40f3352b05dbaffb63669c0577096f4a513772d21290f1"},
+  {"file": "DejaVuSans-Bold.ttf", "sha256": "6e118ccd0d61f948ee8fe7674efd977e319929a81c0a92bd3081676cbd9e7d6e"},
+  {"file": "DejaVuSans-Oblique.ttf", "sha256": "b7f32088fac05f585418f7c6d93951f08968e987a877b4fba96384eb55211181"},
+  {"file": "DejaVuSans-BoldOblique.ttf", "sha256": "02eb8bf872f5d62748c2e5580378ea505f0bc64ebfc96ff1f2e1555a7081b09f"}
+ ]
+}

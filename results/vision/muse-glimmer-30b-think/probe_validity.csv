@@ -1,0 +1,7 @@
+run,group,role,requested,skipped,http_error,n,parsed,truncated,at_cap,unparsed_not_truncated,content_empty,reasoning_nonempty,need,max_truncated,valid,na_reason,thinking,temperature,max_tokens,completion_tokens_median,board_exact,p_star,cells_all_layers_acc,parsed_only_k,parsed_only_board_exact,parsed_only_p_star,parsed_only_cells_all_layers_acc,parsed_only_comparable
+muse-glimmer-30b-think.probe.vision106,V-off,primary perception measure,106,0,0,106,0,106,106,0,106,106,93,13,False,protocol_truncation,False,0.0,4096,4096.0,,,,,,,,
+muse-glimmer-30b-think.probe.vision106,V2-off,scale-sensitivity arm,106,0,0,106,0,106,106,0,106,106,93,13,False,protocol_truncation,False,0.0,4096,4096.0,,,,,,,,
+muse-glimmer-30b-think.probe.vision106,V-on,diagnostic arm,106,0,0,106,51,55,55,0,50,106,93,13,False,protocol_truncation,True,1.0,16384,16384.0,,,,51,3,26,0.8445039281144555,False
+muse-glimmer-30b-think.probe.vision106,T-off,format control,106,0,0,106,70,36,36,0,14,106,93,13,False,protocol_truncation,False,0.0,4096,3673.5,,,,70,70,70,1.0,False
+muse-glimmer-30b-think.probe.vision106,S-off,image-dependence control,106,1,0,105,0,105,105,0,105,105,92,13,False,protocol_truncation,False,0.0,4096,4096,,,,,,,,
+muse-glimmer-30b-think.probe.vision106,N-off,no-image control,106,0,0,106,97,6,6,3,4,106,93,13,True,,False,0.0,4096,2313.5,0,0,0.024354217154597613,97,0,0,0.024354217154597613,True

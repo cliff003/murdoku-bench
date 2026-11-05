@@ -172,6 +172,8 @@ def main(argv=None):
     if out.exists() and any(out.iterdir()):
         raise SystemExit(f"{out} is not empty; every run needs a fresh output directory")
     out.mkdir(parents=True, exist_ok=True)
+    # The screenshot track's modules (vision_bench, perception_probe, ...) live in vision/.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "vision"))
     bench = importlib.import_module(args.bench_module)
     request_filter = request_filters.selected()
     if request_filter:

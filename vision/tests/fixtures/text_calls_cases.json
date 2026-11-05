@@ -1,0 +1,1275 @@
+{
+ "schema": "kit.text-calls-cases/1",
+ "grammar": "schema-call-literal/1",
+ "schemas": "tool_schemas_52f85f1.json (text or vision list, by each case's view)",
+ "note": "Shapes taken from no-call turns of the baseline corpus (source names the run family); expectations are hand-written.",
+ "cases": [
+  {
+   "id": "fenced_multiline_submit",
+   "source": "ministral-3-3b-think.native: fenced multi-line submit after prose",
+   "view": "text",
+   "text": "I'll provide the final solution:\n\n```python\nmurdoku(\n    action=\"submit\",\n    placements={\n        \"Alice\": \"e3\",\n        \"Benjamin\": \"b1\",\n        \"Violet\": \"g2\"\n    },\n    murderer=\"Alice\"\n)\n```\n\nThis placement satisfies every clue.",
+   "expect": {
+    "calls": [
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "submit",
+       "placements": {
+        "Alice": "e3",
+        "Benjamin": "b1",
+        "Violet": "g2"
+       },
+       "murderer": "Alice"
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "fence_plain",
+   "source": "bare code fence",
+   "view": "text",
+   "text": "```\nmurdoku(action=\"board\")\n```",
+   "expect": {
+    "calls": [
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "board"
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "fence_tool_code",
+   "source": "tool_code fence (Gemma-style)",
+   "view": "text",
+   "text": "```tool_code\nmurdoku(action=\"check\")\n```",
+   "expect": {
+    "calls": [
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "check"
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "fence_json",
+   "source": "json fence around a call literal",
+   "view": "text",
+   "text": "```json\nmurdoku(action=\"board\")\n```",
+   "expect": {
+    "calls": [
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "board"
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "place_check_sequence",
+   "source": "ministral-3-3b-think.native: place/check sequence with positional check calls and a final submit",
+   "view": "text",
+   "text": "```python\n# Place each person and verify\nmurdoku(action=\"place\", person=\"Amelia\", cell=\"a1\")\nmurdoku(\"check\")\n\nmurdoku(action=\"place\", person=\"Clara\", cell=\"b7\")\n\n# Submit\nmurdoku(\n  action=\"submit\",\n  placements={\n    \"Amelia\": \"a1\",\n    \"Clara\": \"b7\"\n  },\n  murderer=\"Amelia\",\n  answer=\"c3\"\n)\n```",
+   "expect": {
+    "calls": [
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "place",
+       "person": "Amelia",
+       "cell": "a1"
+      }
+     },
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "place",
+       "person": "Clara",
+       "cell": "b7"
+      }
+     },
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "submit",
+       "placements": {
+        "Amelia": "a1",
+        "Clara": "b7"
+       },
+       "murderer": "Amelia",
+       "answer": "c3"
+      }
+     }
+    ],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "positional_args"
+     }
+    ],
+    "near_misses": {
+     "positional_args": 1
+    }
+   }
+  },
+  {
+   "id": "run_python_wraps_murdoku",
+   "source": "ministral-3-3b-think.native: run_python(code='murdoku(...)') - only the outer call is a call",
+   "view": "text",
+   "text": "```python\nrun_python(code='murdoku(action=\"submit\", placements={\"Amelia\":\"a1\",\"Violet\":\"d6\"}, murderer=\"Amelia\")')\n```",
+   "expect": {
+    "calls": [
+     {
+      "name": "run_python",
+      "arguments": {
+       "code": "murdoku(action=\"submit\", placements={\"Amelia\":\"a1\",\"Violet\":\"d6\"}, murderer=\"Amelia\")"
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "print_murdoku_string",
+   "source": "ministral-3-3b-think.native: print('murdoku(...)') is a string, not a call",
+   "view": "text",
+   "text": "```python\nprint('murdoku(action=\"submit\", placements={\"Alice\":\"c2\",\"Violet\":\"g3\"}, murderer=\"f2\")')\n```",
+   "expect": {
+    "calls": [],
+    "rejected": [],
+    "near_misses": {
+     "inside_string": 1
+    }
+   }
+  },
+  {
+   "id": "json_object_arg",
+   "source": "ministral-3-3b-think.native: one JSON object as the only argument",
+   "view": "text",
+   "text": "```python\nmurdoku({\"action\": \"submit\", \"placements\": {\"A\":\"b1\",\"V\":\"e4\"}, \"murderer\": \"D\"})\n```",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "positional_args"
+     }
+    ],
+    "near_misses": {
+     "json_object_arg": 1
+    }
+   }
+  },
+  {
+   "id": "positional_multiline",
+   "source": "ministral-3-3b-think.native: positional submit over several lines",
+   "view": "text",
+   "text": "```python\nmurdoku(\n  \"submit\",\n  {\"A\": \"b1\", \"V\": \"e4\"},\n  \"D\"\n)\n```",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "positional_args"
+     }
+    ],
+    "near_misses": {
+     "positional_args": 1
+    }
+   }
+  },
+  {
+   "id": "mistral_tool_calls_markup",
+   "source": "Mistral [TOOL_CALLS] markup left in content",
+   "view": "text",
+   "text": "[TOOL_CALLS]murdoku[ARGS]{\"action\": \"board\"}",
+   "expect": {
+    "calls": [],
+    "rejected": [],
+    "near_misses": {
+     "tool_call_markup": 1,
+     "json_block": 1
+    }
+   }
+  },
+  {
+   "id": "qwen_tool_call_markup",
+   "source": "qwen3-vl-4b-think.native: <tool_call> JSON the parser did not take",
+   "view": "text",
+   "text": "\n\n<tool_call>\n{\"name\": \"run_python\", \"arguments\": {\"code\": \"print(1)\"}}\n</tool_call>",
+   "expect": {
+    "calls": [],
+    "rejected": [],
+    "near_misses": {
+     "tool_call_markup": 1
+    }
+   }
+  },
+  {
+   "id": "muse_tool_call_markup",
+   "source": "muse-glimmer-30b-think: harmony-style markup in content",
+   "view": "text",
+   "text": "<|tool_call|><|eom|>",
+   "expect": {
+    "calls": [],
+    "rejected": [],
+    "near_misses": {
+     "tool_call_markup": 1
+    }
+   }
+  },
+  {
+   "id": "mid_line_prose",
+   "source": "muse-glimmer-30b-think: a call named inside a prose sentence",
+   "view": "text",
+   "text": "Now we need to submit via murdoku(action=\"submit\", placements={\"A\": \"c4\"}, murderer=\"A\").",
+   "expect": {
+    "calls": [],
+    "rejected": [],
+    "near_misses": {
+     "mid_line": 1
+    }
+   }
+  },
+  {
+   "id": "inline_backticks",
+   "source": "gemma-4-26b-a4b-think: inline code in prose",
+   "view": "text",
+   "text": "Let me convert these to the required format for `murdoku(action=\"submit\", ...)`.",
+   "expect": {
+    "calls": [],
+    "rejected": [],
+    "near_misses": {
+     "mid_line": 1
+    }
+   }
+  },
+  {
+   "id": "trailing_prose",
+   "source": "call followed by prose on the same line",
+   "view": "text",
+   "text": "murdoku(action=\"board\") to see the board again",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "trailing_text"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "trailing_comment",
+   "source": "ministral-3-3b-think.native: a Python comment after the call (not allowed by the grammar)",
+   "view": "text",
+   "text": "```python\nmurdoku(action=\"check\")  # Ensures unique row/column\n```",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "trailing_text"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "unterminated_string",
+   "source": "a string that never closes",
+   "view": "text",
+   "text": "murdoku(action=\"place\", person=\"Ann, cell=\"c4\")",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "unterminated"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "unterminated_call",
+   "source": "a call that never closes",
+   "view": "text",
+   "text": "murdoku(action=\"submit\", placements={\"A\": \"c4\", \"B\": \"a2\"\nThis is my answer.",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "unterminated"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "mismatched_brackets",
+   "source": "a brace closed by a parenthesis",
+   "view": "text",
+   "text": "murdoku(action=\"submit\", placements={\"A\": \"c4\"), murderer=\"A\")",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "syntax"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "triple_quoted_code",
+   "source": "triple-quoted multi-line code",
+   "view": "text",
+   "text": "run_python(code=\"\"\"\nimport itertools\nprint(next(itertools.permutations(range(3))))\n\"\"\")",
+   "expect": {
+    "calls": [
+     {
+      "name": "run_python",
+      "arguments": {
+       "code": "\nimport itertools\nprint(next(itertools.permutations(range(3))))\n"
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "triple_quoted_inner_murdoku",
+   "source": "ministral-3-3b-think.native: a murdoku literal inside run_python's triple-quoted code",
+   "view": "text",
+   "text": "```python\nrun_python(\n  code= \"\"\"\nmurdoku(\n  action=\"submit\",\n  placements={\"A\":\"b1\",\"V\":\"e4\"},\n  murderer=\"D\"\n)\n\"\"\"\n)\n```",
+   "expect": {
+    "calls": [
+     {
+      "name": "run_python",
+      "arguments": {
+       "code": "\nmurdoku(\n  action=\"submit\",\n  placements={\"A\":\"b1\",\"V\":\"e4\"},\n  murderer=\"D\"\n)\n"
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "several_calls",
+   "source": "several calls in one message",
+   "view": "text",
+   "text": "murdoku(action=\"place\", person=\"A\", cell=\"c4\")\nmurdoku(action=\"place\", person=\"B\", cell=\"a2\")\nmurdoku(action=\"mark\", person=\"C\", cell=\"b3\")\nmurdoku(action=\"check\")",
+   "expect": {
+    "calls": [
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "place",
+       "person": "A",
+       "cell": "c4"
+      }
+     },
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "place",
+       "person": "B",
+       "cell": "a2"
+      }
+     },
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "mark",
+       "person": "C",
+       "cell": "b3"
+      }
+     },
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "check"
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "semicolon_endings",
+   "source": "calls ending in ;",
+   "view": "text",
+   "text": "murdoku(action=\"board\");\nmurdoku(action=\"check\") ;",
+   "expect": {
+    "calls": [
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "board"
+      }
+     },
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "check"
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "murderer_cell_value",
+   "source": "submit with a cell as the murderer (schema-valid; the grader judges it)",
+   "view": "text",
+   "text": "murdoku(action=\"submit\", placements={\"Alice\": \"c2\", \"Violet\": \"g3\"}, murderer=\"f2\")",
+   "expect": {
+    "calls": [
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "submit",
+       "placements": {
+        "Alice": "c2",
+        "Violet": "g3"
+       },
+       "murderer": "f2"
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "fence_prefix",
+   "source": "ministral-3-3b-think.native: the call written right after the opening fence",
+   "view": "text",
+   "text": "```murdoku(action=\"submit\", placements={\"Adrian\":\"c8\",\"Vincent\":\"h1\"}, murderer=\"Gabriel\")\n```",
+   "expect": {
+    "calls": [],
+    "rejected": [],
+    "near_misses": {
+     "fence_prefix": 1
+    }
+   }
+  },
+  {
+   "id": "unknown_name_submit",
+   "source": "ministral-3-3b-think.lab: submit(...) is not a tool",
+   "view": "text",
+   "text": "```python\nsubmit(placements={\"A\":\"e4\", \"V\":\"d6\"}, murderer=\"C\")\n```",
+   "expect": {
+    "calls": [],
+    "rejected": [],
+    "near_misses": {
+     "unknown_name": 1
+    }
+   }
+  },
+  {
+   "id": "unknown_name_dotted",
+   "source": "functions.murdoku(...)",
+   "view": "text",
+   "text": "functions.murdoku(action=\"board\")",
+   "expect": {
+    "calls": [],
+    "rejected": [],
+    "near_misses": {
+     "unknown_name": 1
+    }
+   }
+  },
+  {
+   "id": "unknown_name_case",
+   "source": "Murdoku(...) with a capital M",
+   "view": "text",
+   "text": "Murdoku(action=\"board\")",
+   "expect": {
+    "calls": [],
+    "rejected": [],
+    "near_misses": {
+     "unknown_name": 1
+    }
+   }
+  },
+  {
+   "id": "action_lines",
+   "source": "team ACTION-line syntax",
+   "view": "text",
+   "text": "ACTION: place Ann c4\nACTION: solve\nAnn c4\nMURDERER: Ann",
+   "expect": {
+    "calls": [],
+    "rejected": [],
+    "near_misses": {
+     "action_line": 2
+    }
+   }
+  },
+  {
+   "id": "json_block",
+   "source": "ministral-3-3b-think.native: a fenced JSON object with an action key",
+   "view": "text",
+   "text": "```json\n{\"action\": \"submit\", \"placements\": {\"A\": \"c4\"}, \"murderer\": \"A\"}\n```",
+   "expect": {
+    "calls": [],
+    "rejected": [],
+    "near_misses": {
+     "json_block": 1
+    }
+   }
+  },
+  {
+   "id": "schema_enum",
+   "source": "an action the schema does not list",
+   "view": "text",
+   "text": "murdoku(action=\"solve\")",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "schema: action: \"solve\" is not one of board, place, unplace, mark, unmark, check, submit"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "schema_type",
+   "source": "a cell given as a number",
+   "view": "text",
+   "text": "murdoku(action=\"place\", person=\"A\", cell=4)",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "schema: cell: expected string, got integer"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "schema_required",
+   "source": "no action",
+   "view": "text",
+   "text": "murdoku(person=\"A\", cell=\"c4\")",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "schema: arguments: missing required 'action'"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "schema_placements_array",
+   "source": "ministral-3-3b-think.native: placements as a list",
+   "view": "text",
+   "text": "murdoku(action=\"submit\", placements=[\"A:c4\"], murderer=\"A\")",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "schema: placements: expected object, got array"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "schema_placements_value",
+   "source": "a placement value that is not a string",
+   "view": "text",
+   "text": "murdoku(action=\"submit\", placements={\"A\": 4}, murderer=\"A\")",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "schema: placements.A: expected string, got integer"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "case_note_additional_property",
+   "source": "case_note rejects unknown properties (additionalProperties false)",
+   "view": "vision",
+   "text": "case_note(summary=\"A did it\", mood=\"happy\")",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "case_note",
+      "reason": "schema: arguments: unexpected property 'mood'"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "case_note_valid",
+   "source": "case_note with clue ids",
+   "view": "vision",
+   "text": "case_note(summary=\"A was alone with V\", clue_ids=[\"c1\", \"c2\"])",
+   "expect": {
+    "calls": [
+     {
+      "name": "case_note",
+      "arguments": {
+       "summary": "A was alone with V",
+       "clue_ids": [
+        "c1",
+        "c2"
+       ]
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "case_note_on_text_row",
+   "source": "case_note is not a tool of a text row",
+   "view": "text",
+   "text": "case_note(summary=\"x\")",
+   "expect": {
+    "calls": [],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "unknown_property_allowed",
+   "source": "ministral-3-3b-think.native: an extra key on murdoku is allowed (no additionalProperties false)",
+   "view": "text",
+   "text": "murdoku(action=\"check\", action_=\"all\")",
+   "expect": {
+    "calls": [
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "check",
+       "action_": "all"
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "case_note_max_length",
+   "source": "summary longer than maxLength 1200",
+   "view": "vision",
+   "text": "case_note(summary=\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\")",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "case_note",
+      "reason": "schema: summary: longer than 1200 characters"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "non_literal_name",
+   "source": "a bare name as a value",
+   "view": "text",
+   "text": "murdoku(action=\"place\", person=Ann, cell=\"c4\")",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "non_literal"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "non_literal_fstring",
+   "source": "an f-string",
+   "view": "text",
+   "text": "run_python(code=f\"print({x})\")",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "run_python",
+      "reason": "non_literal"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "non_literal_set",
+   "source": "a set literal",
+   "view": "text",
+   "text": "murdoku(action=\"mark\", person=\"A\", cell={\"c4\"})",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "non_literal"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "non_literal_call",
+   "source": "a call as a value",
+   "view": "text",
+   "text": "run_python(code=open(\"x\").read())",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "run_python",
+      "reason": "non_literal"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "non_literal_operator",
+   "source": "an expression as a value",
+   "view": "text",
+   "text": "run_python(code=\"a\" + \"b\")",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "run_python",
+      "reason": "non_literal"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "non_literal_json_null",
+   "source": "ministral-3-3b-think.native: JSON null instead of None",
+   "view": "text",
+   "text": "murdoku(action=\"place\", person=null, cell=\"c4\")",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "non_literal"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "starred",
+   "source": "** unpacking",
+   "view": "text",
+   "text": "murdoku(**{\"action\": \"board\"})",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "starred"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "duplicate_keyword",
+   "source": "a repeated keyword",
+   "view": "text",
+   "text": "murdoku(action=\"board\", action=\"check\")",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "syntax"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "python_none_schema",
+   "source": "None where a string is required",
+   "view": "text",
+   "text": "murdoku(action=\"place\", person=None, cell=\"c4\")",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "schema: person: expected string, got null"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "timeout_bounds",
+   "source": "run_python timeout limits (exclusiveMinimum 0, maximum 300) and type",
+   "view": "text",
+   "text": "run_python(code=\"print(1)\", timeout=0)\nrun_python(code=\"print(1)\", timeout=301)\nrun_python(code=\"print(1)\", timeout=True)\nrun_python(code=\"print(1)\", timeout=-5)\nrun_python(code=\"print(1)\", timeout=2.5)",
+   "expect": {
+    "calls": [
+     {
+      "name": "run_python",
+      "arguments": {
+       "code": "print(1)",
+       "timeout": 2.5
+      }
+     }
+    ],
+    "rejected": [
+     {
+      "name": "run_python",
+      "reason": "schema: timeout: must be > 0"
+     },
+     {
+      "name": "run_python",
+      "reason": "schema: timeout: must be <= 300"
+     },
+     {
+      "name": "run_python",
+      "reason": "schema: timeout: expected number, got boolean"
+     },
+     {
+      "name": "run_python",
+      "reason": "schema: timeout: must be > 0"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "workspace_write",
+   "source": "ministral-3-3b-think.native: workspace write with an escaped newline",
+   "view": "text",
+   "text": "workspace(action=\"write\", path=\"solver.py\", content=\"print(1)\\n\")",
+   "expect": {
+    "calls": [
+     {
+      "name": "workspace",
+      "arguments": {
+       "action": "write",
+       "path": "solver.py",
+       "content": "print(1)\n"
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "memory_write_with_literal",
+   "source": "ministral-3-3b-think.native: memory content holding a call literal (a string, not a call)",
+   "view": "text",
+   "text": "memory(action=\"write\", title=\"solution\", content='murdoku(action=\"submit\", placements={\"A\":\"a1\"}, murderer=\"A\")')",
+   "expect": {
+    "calls": [
+     {
+      "name": "memory",
+      "arguments": {
+       "action": "write",
+       "title": "solution",
+       "content": "murdoku(action=\"submit\", placements={\"A\":\"a1\"}, murderer=\"A\")"
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "indented_call",
+   "source": "leading spaces",
+   "view": "text",
+   "text": "    murdoku(action=\"board\")",
+   "expect": {
+    "calls": [
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "board"
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "space_before_paren",
+   "source": "a space between name and parenthesis",
+   "view": "text",
+   "text": "murdoku (action=\"board\")",
+   "expect": {
+    "calls": [
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "board"
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "inside_triple_quoted_assignment",
+   "source": "a call literal inside a triple-quoted string that is not a call",
+   "view": "text",
+   "text": "notes = \"\"\"\nmurdoku(action=\"board\")\n\"\"\"",
+   "expect": {
+    "calls": [],
+    "rejected": [],
+    "near_misses": {
+     "inside_string": 1
+    }
+   }
+  },
+  {
+   "id": "bullet_line",
+   "source": "a markdown bullet before the call",
+   "view": "text",
+   "text": "- murdoku(action=\"board\")",
+   "expect": {
+    "calls": [],
+    "rejected": [],
+    "near_misses": {
+     "mid_line": 1
+    }
+   }
+  },
+  {
+   "id": "two_calls_one_line",
+   "source": "two calls on one line",
+   "view": "text",
+   "text": "murdoku(action=\"board\"); murdoku(action=\"check\")",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "trailing_text"
+     }
+    ],
+    "near_misses": {
+     "mid_line": 1
+    }
+   }
+  },
+  {
+   "id": "tuple_becomes_list",
+   "source": "a tuple value is sent as a JSON list",
+   "view": "vision",
+   "text": "case_note(summary=\"s\", clue_ids=(\"c1\", \"c2\"))",
+   "expect": {
+    "calls": [
+     {
+      "name": "case_note",
+      "arguments": {
+       "summary": "s",
+       "clue_ids": [
+        "c1",
+        "c2"
+       ]
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "unicode_value",
+   "source": "non-ASCII string values",
+   "view": "text",
+   "text": "murdoku(action=\"place\", person=\"Zoë\", cell=\"c4\")",
+   "expect": {
+    "calls": [
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "place",
+       "person": "Zoë",
+       "cell": "c4"
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "empty_text",
+   "source": "empty content",
+   "view": "text",
+   "text": "",
+   "expect": {
+    "calls": [],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "apostrophe_after_call",
+   "source": "prose with an apostrophe after a call",
+   "view": "text",
+   "text": "murdoku(action=\"board\")\nI don't know the answer yet.",
+   "expect": {
+    "calls": [
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "board"
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "extra_parenthesis",
+   "source": "an extra closing parenthesis",
+   "view": "text",
+   "text": "murdoku(action=\"board\"))",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "trailing_text"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "comment_inside_call",
+   "source": "ministral-3-3b-think.native: comments inside a multi-line call are fine",
+   "view": "text",
+   "text": "murdoku(\n  action=\"submit\",\n  placements={\n    \"A\": \"h9\",   # corner\n    \"V\": \"d3\",\n  },\n  murderer=\"A\"\n)",
+   "expect": {
+    "calls": [
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "submit",
+       "placements": {
+        "A": "h9",
+        "V": "d3"
+       },
+       "murderer": "A"
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "js_comment_inside_call",
+   "source": "ministral-3-3b-think.native: // comments inside a call are not Python",
+   "view": "text",
+   "text": "murdoku(action=\"submit\", placements={\n    \"A\": \"a2\",   // Killer position\n    \"V\": \"f6\"\n}, murderer=\"A\")",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "syntax"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "colon_keywords",
+   "source": "ministral-3-3b-think.native: key: value instead of key=value",
+   "view": "text",
+   "text": "murdoku(\n    action: \"submit\",\n    murderer: \"Alice\"\n)",
+   "expect": {
+    "calls": [],
+    "rejected": [
+     {
+      "name": "murdoku",
+      "reason": "syntax"
+     }
+    ],
+    "near_misses": {}
+   }
+  },
+  {
+   "id": "vision_board",
+   "source": "vision row: board request",
+   "view": "vision",
+   "text": "murdoku(action=\"board\")",
+   "expect": {
+    "calls": [
+     {
+      "name": "murdoku",
+      "arguments": {
+       "action": "board"
+      }
+     }
+    ],
+    "rejected": [],
+    "near_misses": {}
+   }
+  }
+ ],
+ "think_cases": [
+  {
+   "id": "closed",
+   "content": "<think>plan the grid</think>\n\nmurdoku(action=\"board\")",
+   "reasoning": null,
+   "expect": {
+    "content": "murdoku(action=\"board\")",
+    "reasoning": "plan the grid",
+    "kind": "closed"
+   }
+  },
+  {
+   "id": "closed_appends",
+   "content": "<think>more</think>answer",
+   "reasoning": "first",
+   "expect": {
+    "content": "answer",
+    "reasoning": "first\nmore",
+    "kind": "closed"
+   }
+  },
+  {
+   "id": "closing_tag_only",
+   "content": "the template opened the block\n</think>\n\n<tool_call>x</tool_call>",
+   "reasoning": "",
+   "expect": {
+    "content": "<tool_call>x</tool_call>",
+    "reasoning": "the template opened the block",
+    "kind": "closed"
+   }
+  },
+  {
+   "id": "last_closing_tag_wins",
+   "content": "<think>a</think>draft<think>b</think> final ",
+   "reasoning": null,
+   "expect": {
+    "content": "final",
+    "reasoning": "adraftb",
+    "kind": "closed"
+   }
+  },
+  {
+   "id": "unclosed",
+   "content": "<think>still thinking",
+   "reasoning": "",
+   "expect": {
+    "content": "",
+    "reasoning": "still thinking",
+    "kind": "unclosed"
+   }
+  },
+  {
+   "id": "unclosed_appends",
+   "content": "[THINK]half",
+   "reasoning": "r",
+   "expect": {
+    "content": "",
+    "reasoning": "r\nhalf",
+    "kind": "unclosed"
+   }
+  },
+  {
+   "id": "mistral_tags",
+   "content": "[THINK]x[/THINK]answer",
+   "reasoning": null,
+   "expect": {
+    "content": "answer",
+    "reasoning": "x",
+    "kind": "closed"
+   }
+  },
+  {
+   "id": "none",
+   "content": "plain answer ",
+   "reasoning": "r",
+   "expect": {
+    "content": "plain answer ",
+    "reasoning": "r",
+    "kind": "none"
+   }
+  },
+  {
+   "id": "none_null_content",
+   "content": null,
+   "reasoning": "only reasoning",
+   "expect": {
+    "content": "",
+    "reasoning": "only reasoning",
+    "kind": "none"
+   }
+  },
+  {
+   "id": "empty_after_close",
+   "content": "<think>x</think>",
+   "reasoning": null,
+   "expect": {
+    "content": "",
+    "reasoning": "x",
+    "kind": "closed"
+   }
+  }
+ ]
+}

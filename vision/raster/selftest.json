@@ -1,0 +1,49 @@
+{
+ "schema": "kit.raster-selftest/1",
+ "comment": "Pinned output of kit_raster.py --selftest for raster/selftest.svg (rewrite with --update). A sha256 mismatch on another host with the same size, resvg and font sha256s is reported as cross_host_sha_mismatch (information, not a failure).",
+ "svg": "selftest.svg",
+ "svg_sha256": "d562d389a975213864ebd2d5a67d6c1f0ab486d588b8f3573b03f2b3fcfc8e87",
+ "svg_size": [
+  400,
+  300
+ ],
+ "resvg": "2.6.2",
+ "fonts": [
+  {
+   "file": "DejaVuSans.ttf",
+   "sha256": "66b8a8ee0a4d1d46ff40f3352b05dbaffb63669c0577096f4a513772d21290f1"
+  },
+  {
+   "file": "DejaVuSans-Bold.ttf",
+   "sha256": "6e118ccd0d61f948ee8fe7674efd977e319929a81c0a92bd3081676cbd9e7d6e"
+  },
+  {
+   "file": "DejaVuSans-Oblique.ttf",
+   "sha256": "b7f32088fac05f585418f7c6d93951f08968e987a877b4fba96384eb55211181"
+  },
+  {
+   "file": "DejaVuSans-BoldOblique.ttf",
+   "sha256": "02eb8bf872f5d62748c2e5580378ea505f0bc64ebfc96ff1f2e1555a7081b09f"
+  }
+ ],
+ "node": "v24.14.1",
+ "host": {
+  "system": "Darwin",
+  "machine": "arm64"
+ },
+ "pinned_at": "2026-10-25T16:20:40+00:00",
+ "cases": [
+  {
+   "zoom": null,
+   "width": 400,
+   "height": 300,
+   "sha256": "291e7f67cbdb28bfd4d3ce7de8053a8c0ff8c4e952b1d36ff45da85261cf14a8"
+  },
+  {
+   "zoom": 1.3,
+   "width": 520,
+   "height": 390,
+   "sha256": "10eb65e52593aa0abb17629f339f52633759409b7af8f50f75698a6faf4cd0ef"
+  }
+ ]
+}

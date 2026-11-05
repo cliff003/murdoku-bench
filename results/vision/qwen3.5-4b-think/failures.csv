@@ -1,0 +1,4 @@
+model,cond,n,strict_solved,placements_all_correct,verdict_correct,verdict_matches_own_placement,solved,infrastructure,correct_placement_verdict_unparsed,correct_placement_wrong_verdict,wrong_placement_submitted,episode_timeout,generation_or_context_limit,turn_limit_tool_protocol,turn_limit_other,unsubmitted_other,incomplete_placement,base_rule_violation,clue_violation,correct_verdict_wrong_grid,wrong_complete_placement
+qwen3.5-4b-think,T,106,4,4,10,13,4,0,0,0,13,0,0,0,89,0,1,6,6,0,0
+qwen3.5-4b-think,V,106,0,0,4,6,0,0,0,0,18,0,0,0,88,0,2,12,4,0,0
+qwen3.5-4b-think,VT,106,0,0,4,7,0,0,0,0,22,0,0,0,84,0,3,13,6,0,0

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <!-- Fixed fixture of the kit_raster.py selftest: shapes, strokes, a gradient, opacity and text in
+       all four DejaVu Sans faces. Do not edit: raster/selftest.json pins its renders. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4efe4"/>
+      <stop offset="1" stop-color="#c9d8e8"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#g)"/>
+  <rect x="12.5" y="12.5" width="375" height="275" rx="14" fill="none" stroke="#2b3a4a" stroke-width="3"/>
+  <g stroke="#7a8794" stroke-width="1">
+    <line x1="40" y1="200" x2="360" y2="200"/>
+    <line x1="40" y1="240" x2="360" y2="240"/>
+    <line x1="120" y1="190" x2="120" y2="270"/>
+    <line x1="200" y1="190" x2="200" y2="270"/>
+    <line x1="280" y1="190" x2="280" y2="270"/>
+  </g>
+  <circle cx="80" cy="230" r="22" fill="#b23a48" fill-opacity="0.8"/>
+  <path d="M160 260 L180 210 L200 260 Z" fill="#3a7d44" stroke="#1d3f22" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="226" y="208" width="48" height="48" fill="#e0a93b" opacity="0.6" transform="rotate(12 250 232)"/>
+  <ellipse cx="320" cy="230" rx="30" ry="16" fill="none" stroke="#5b4b8a" stroke-width="4" stroke-dasharray="6 4"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#1b2430">
+    <text x="32" y="56" font-size="26">Regular: Ag b7 c4 e1</text>
+    <text x="32" y="96" font-size="26" font-weight="bold">Bold: Ann at c4 (9x9)</text>
+    <text x="32" y="136" font-size="26" font-style="italic">Oblique: murderer?</text>
+    <text x="32" y="176" font-size="26" font-weight="bold" font-style="italic">BoldOblique: 1.30</text>
+  </g>
+  <text x="368" y="282" font-size="11" text-anchor="end" font-family="serif" fill="#44505c">generic serif -&gt; DejaVu Sans</text>
+</svg>

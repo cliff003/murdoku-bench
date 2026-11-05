@@ -27,6 +27,14 @@ def uids(path):
     return out
 
 
+def content_digest(path, path_keys):
+    """The hash of a JSON file without the fields that hold absolute paths of the machine that wrote it."""
+    content = json.loads(path.read_text(encoding="utf-8"))
+    for key in path_keys:
+        content.pop(key, None)
+    return hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     data = Path(argv[0]) if argv else REPO / "data"
@@ -47,6 +55,16 @@ def main(argv=None):
             problems += 1
         else:
             print(f"DIFFERS  {rel}: other puzzles than the reported runs")
+            problems += 1
+    for rel, want in expected.get("other_files", {}).items():
+        path = data / rel
+        if not path.exists():
+            print(f"MISSING  {rel}")
+            problems += 1
+        elif content_digest(path, want["path_keys"]) == want["sha256_without_paths"]:
+            print(f"ok       {rel}")
+        else:
+            print(f"DIFFERS  {rel}")
             problems += 1
     if problems:
         raise SystemExit(f"{problems} file(s) differ from data/expected/sets.json")

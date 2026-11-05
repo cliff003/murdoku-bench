@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build everything the benchmark needs except model weights, at the versions of the reported runs.
 #
-#   bash scripts/setup_env.sh [--prefix DIR] [--no-vllm]
+#   bash scripts/setup_env.sh [--prefix DIR] [--no-vllm] [--no-vision]
 #
 # Creates under DIR (default: third_party/ in this repository):
 #   murdoku-lab/            Murdoku Lab at the commit in env/pins.env
@@ -10,9 +10,11 @@
 #   agent-horizon/          Agent Horizon at the commit in env/pins.env; Murdoku Lab depends on it
 #   vllm-env/               vLLM and its dependencies (env/vllm.txt), about 8 GB; --no-vllm skips it,
 #                           for machines that only analyse results or run the self-test
+#   node/, raster/          Node.js and resvg-js (vision/raster/package-lock.json), the screenshot track's
+#                           rasterizer; --no-vision skips them, for text runs only
 # Then it writes local.env if there is none and runs scripts/check_env.py.
 #
-# Needs git, curl, bubblewrap and uv, on Linux x86-64: the lock files are for that platform. uv's cache and
+# Needs git, curl, tar, bubblewrap and uv, on Linux x86-64: the lock files are for that platform. uv's cache and
 # Python installs follow UV_CACHE_DIR and UV_PYTHON_INSTALL_DIR. Running it again finishes what is missing
 # and changes nothing else; it stops rather than touch a checkout at another commit.
 set -euo pipefail
@@ -20,6 +22,7 @@ set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 PREFIX="$REPO/third_party"
 WITH_VLLM=1
+WITH_VISION=1
 while [ $# -gt 0 ]; do
     case "$1" in
         --prefix)
@@ -31,8 +34,12 @@ while [ $# -gt 0 ]; do
             WITH_VLLM=0
             shift
             ;;
+        --no-vision)
+            WITH_VISION=0
+            shift
+            ;;
         *)
-            echo "usage: bash scripts/setup_env.sh [--prefix DIR] [--no-vllm]" >&2
+            echo "usage: bash scripts/setup_env.sh [--prefix DIR] [--no-vllm] [--no-vision]" >&2
             exit 2
             ;;
     esac
@@ -47,7 +54,7 @@ die() {
 source "$REPO/env/pins.env"
 
 [ "$(uname -s)-$(uname -m)" = Linux-x86_64 ] || die "the lock files in env/ are for Linux x86-64, not $(uname -s)-$(uname -m)"
-for tool in git curl bwrap uv; do
+for tool in git curl tar bwrap uv; do
     command -v "$tool" >/dev/null || die "$tool not found; docs/running.md lists the requirements"
 done
 if ! uv --version | grep -q "^uv $UV_VERSION\b"; then
@@ -61,6 +68,8 @@ PREFIX=$(cd "$PREFIX" && pwd -P)
 LAB="$PREFIX/murdoku-lab"
 HORIZON="$PREFIX/agent-horizon"
 VLLM_ENV="$PREFIX/vllm-env"
+NODE_DIR="$PREFIX/node"
+RASTER="$PREFIX/raster"
 
 # A shallow fetch of one commit: nothing else in either repository is needed, and a branch that moves
 # later cannot change what is checked out. Servers that refuse it get a full fetch.
@@ -112,12 +121,37 @@ if [ "$WITH_VLLM" = 1 ]; then
     uv pip check -q --python "$VLLM_ENV/bin/python"
 fi
 
+# Screenshot frames must render to the same bytes everywhere: a pinned Node.js and resvg-js, with the fonts
+# that ship in vision/raster/fonts/ and system fonts off.
+if [ "$WITH_VISION" = 1 ]; then
+    echo "== screenshot rasterizer"
+    if [ ! -x "$NODE_DIR/bin/node" ]; then
+        tarball="node-v$NODE_VERSION-linux-x64.tar.gz"
+        rm -rf "$NODE_DIR.tmp"
+        mkdir -p "$NODE_DIR.tmp"
+        curl -fsSL "https://nodejs.org/dist/v$NODE_VERSION/$tarball" -o "$NODE_DIR.tmp/$tarball"
+        have=$(python3 -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$NODE_DIR.tmp/$tarball")
+        [ "$have" = "$NODE_SHA256" ] || die "$tarball has sha256 $have, not $NODE_SHA256"
+        tar -xzf "$NODE_DIR.tmp/$tarball" -C "$NODE_DIR.tmp" --strip-components=1
+        rm "$NODE_DIR.tmp/$tarball"
+        mv "$NODE_DIR.tmp" "$NODE_DIR"
+    fi
+    mkdir -p "$RASTER"
+    if ! cmp -s "$REPO/vision/raster/package-lock.json" "$RASTER/package-lock.json" \
+        || [ ! -d "$RASTER/node_modules/@resvg/resvg-js" ]; then
+        cp "$REPO/vision/raster/package.json" "$REPO/vision/raster/package-lock.json" "$RASTER/"
+        (cd "$RASTER" && PATH="$NODE_DIR/bin:$PATH" npm ci --silent --no-audit --no-fund)
+    fi
+fi
+
 echo "== local.env"
 if [ -e "$REPO/local.env" ]; then
     echo "keeping the existing local.env; it should point at:"
     echo "  MURDOKU_LAB=$LAB"
     echo "  AGENT_HORIZON=$HORIZON"
     [ "$WITH_VLLM" = 0 ] || echo "  VLLM=$VLLM_ENV/bin/vllm"
+    [ "$WITH_VISION" = 0 ] || echo "  KIT_NODE=$NODE_DIR/bin/node"
+    [ "$WITH_VISION" = 0 ] || echo "  KIT_RASTER_ROOT=$RASTER"
 else
     {
         echo "# Written by scripts/setup_env.sh; local.env.example describes every setting."
@@ -127,6 +161,10 @@ else
             echo "export VLLM=$VLLM_ENV/bin/vllm"
         else
             echo "# export VLLM=/path/to/vllm-env/bin/vllm"
+        fi
+        if [ "$WITH_VISION" = 1 ]; then
+            echo "export KIT_NODE=$NODE_DIR/bin/node"
+            echo "export KIT_RASTER_ROOT=$RASTER"
         fi
     } >"$REPO/local.env"
     echo "wrote $REPO/local.env"
@@ -139,5 +177,9 @@ if [ "$WITH_VLLM" = 1 ]; then
     export VLLM="$VLLM_ENV/bin/vllm"
 else
     checks+=(--no-vllm)
+fi
+if [ "$WITH_VISION" = 1 ]; then
+    export KIT_NODE="$NODE_DIR/bin/node" KIT_RASTER_ROOT="$RASTER"
+    checks+=(--vision)
 fi
 "$PYTHON" "$REPO/scripts/check_env.py" "${checks[@]}"

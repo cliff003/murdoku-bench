@@ -20,6 +20,16 @@ Examples:
     # the two large boards: four attempts per model, 600k-token cap, 12-hour jobs
     python scripts/plan_runs.py --input data/large/large.text.jsonl --set-name large \\
         --profile native --replicates 4 --gen-limit 600000 --hours 12 --runs qwen3.8-27b-think
+    # screenshot episodes (docs/vision.md): vision rows, native profile, vision_bench
+    python scripts/plan_runs.py --shards-dir data/validation-vision-s4 --set-name vision106 --profile native \\
+        --bench-module vision_bench --asset-root data/hf --runs qwen3.5-4b-think
+    # the perception probe of the same puzzles: probe profile, one request per group
+    python scripts/plan_runs.py --input data/validation.vision.jsonl --set-name vision106 --profile probe \\
+        --bench-module perception_probe --asset-root data/hf --runs qwen3.5-4b-think
+
+Screenshot sets are checked before anything is written: vision rows need --asset-root and a set name
+containing "vision" (and only vision rows may carry it), "vxt" sets hold only text rows ending in -vxt,
+vision_bench runs under the native profile and perception_probe exactly under the probe profile.
 """
 
 from __future__ import annotations
@@ -34,6 +44,10 @@ REPO = Path(__file__).resolve().parents[1]
 PROFILE_KEYS = ("context", "clear_trigger", "clear_target", "turns", "tokens", "temperature", "top_p",
                 "top_k", "min_p", "presence_penalty", "repetition_penalty", "preserve_thinking",
                 "context_feedback", "request_timeout", "episode_timeout")
+BENCH_MODULES = ("", "vision_bench", "perception_probe")
+# Perception-probe groups (docs/vision.md) and their short aliases.
+PROBE_GROUPS = ("V-off", "V2-off", "V-on", "T-off", "S-off", "N-off", "VF-off")
+PROBE_ALIASES = {"V": "V-off", "V2": "V2-off", "T": "T-off", "S": "S-off", "N": "N-off", "VF": "VF-off"}
 
 
 def load_spec(path):
@@ -74,7 +88,125 @@ def time_limit(run, profile_name, profile, smoke, override):
     return int(per_profile(run.get("hours"), profile_name, default))
 
 
-def env_values(run, profile_name, profile, args, run_name, shard, replicate):
+def input_rows(inputs):
+    """Every query of the selected input files, as query dicts (the "query" part of a row)."""
+    rows = []
+    for path in inputs:
+        with open(path, encoding="utf-8") as handle:
+            for line in handle:
+                if line.strip():
+                    row = json.loads(line)
+                    rows.append(row.get("query", row))
+    return rows
+
+
+def image_urls(query):
+    """The image references in a query's messages, data URLs included."""
+    urls = []
+    for message in query.get("messages") or []:
+        content = message.get("content")
+        if not isinstance(content, list):
+            continue
+        for part in content:
+            if isinstance(part, dict) and part.get("type") == "image_url":
+                image = part.get("image_url")
+                urls.append(image.get("url", "") if isinstance(image, dict) else str(image))
+    return urls
+
+
+def probe_groups(text, where):
+    """Canonical, de-duplicated group names of a comma-separated list; aliases such as V are accepted."""
+    groups = []
+    for name in (n.strip() for n in text.split(",")):
+        if not name:
+            continue
+        name = PROBE_ALIASES.get(name, name)
+        if name not in PROBE_GROUPS:
+            raise SystemExit(f"{where}: unknown probe group {name!r}; known: {', '.join(PROBE_GROUPS)} "
+                             f"(aliases {', '.join(PROBE_ALIASES)})")
+        if name not in groups:
+            groups.append(name)
+    if not groups:
+        raise SystemExit(f"{where}: no probe groups given")
+    return groups
+
+
+def check_inputs(args, rows, asset_root):
+    """Stop before writing anything when the rows do not fit the set name, profile or module.
+
+    A vision set named like a text run, or a vision row run without its images, would
+    produce results that look valid and are not.
+    """
+    def uids(selected):
+        listed = [q.get("prompt_uid") for q in selected]
+        return ", ".join(map(str, listed[:5])) + (f" and {len(listed) - 5} more" if len(listed) > 5 else "")
+
+    vision = [q for q in rows if q.get("murdoku_observation", "text") == "vision"]
+    set_name = args.set_name
+    # 1. Vision rows need the asset root, and every local image must be under it.
+    if vision and asset_root is None:
+        raise SystemExit(f"{len(vision)} vision rows (e.g. {uids(vision)}) need --asset-root, "
+                         "the directory that holds images/")
+    if vision:
+        missing = []
+        for query in vision:
+            for url in image_urls(query):
+                if url.startswith("data:"):
+                    continue
+                image = (asset_root / url).resolve()
+                if asset_root not in image.parents or not image.is_file():
+                    missing.append(url)
+        if missing:
+            raise SystemExit(f"{len(missing)} image references are missing under {asset_root}: {missing[:5]}")
+    # 2. Vision sets hold only vision rows, and vision rows only run under a vision set name.
+    if "vision" in set_name:
+        wrong = [q for q in rows if q.get("murdoku_observation", "text") != "vision"
+                 or "-vision" not in str(q.get("prompt_uid", ""))]
+        if wrong:
+            raise SystemExit(f"--set-name {set_name!r} contains 'vision', but {len(wrong)} rows are not vision rows "
+                             f"with '-vision' in the uid: {uids(wrong)} (make_shards.py --observation vision?)")
+    elif vision:
+        raise SystemExit(f"{len(vision)} vision rows (e.g. {uids(vision)}) need a --set-name containing 'vision', "
+                         "so their results are never named like text runs")
+    # 3. VX-T sets hold only image-free text rows whose uids end in -vxt, and only they carry -vxt rows.
+    vxt = [q for q in rows if str(q.get("prompt_uid", "")).endswith("-vxt")]
+    if "vxt" in set_name:
+        wrong = [q for q in rows if q.get("murdoku_observation", "text") != "text"
+                 or not str(q.get("prompt_uid", "")).endswith("-vxt") or image_urls(q)]
+        if wrong:
+            raise SystemExit(f"--set-name {set_name!r} contains 'vxt', but {len(wrong)} rows are not image-free "
+                             f"text rows ending in -vxt: {uids(wrong)}")
+    elif vxt:
+        raise SystemExit(f"{len(vxt)} rows end in -vxt (e.g. {uids(vxt)}); their --set-name must contain 'vxt'")
+    # 4. Full-observation (S2) sets are kept apart from board-only (S1) sets.
+    full = [q for q in rows if "-full" in str(q.get("prompt_uid", "")) or q.get("murdoku_view") == "full"]
+    if "full" in set_name:
+        wrong = [q for q in rows if "-vision-full" not in str(q.get("prompt_uid", ""))
+                 or q.get("murdoku_view") != "full"]
+        if wrong:
+            raise SystemExit(f"--set-name {set_name!r} contains 'full', but {len(wrong)} rows are not "
+                             f"-vision-full rows with murdoku_view 'full': {uids(wrong)}")
+    elif full:
+        raise SystemExit(f"{len(full)} full-observation rows (e.g. {uids(full)}) need a --set-name containing 'full'")
+    # 5. The kit modules run vision rows only, each under its own profile.
+    if args.bench_module == "vision_bench" and args.profile != "native":
+        raise SystemExit(f"--bench-module vision_bench runs under --profile native, not {args.profile}")
+    if (args.bench_module == "perception_probe") != (args.profile == "probe"):
+        raise SystemExit("--bench-module perception_probe and --profile probe go together "
+                         f"(got --bench-module {args.bench_module or '(none)'} with --profile {args.profile})")
+    if args.bench_module and len(vision) != len(rows):
+        text = [q for q in rows if q.get("murdoku_observation", "text") != "vision"]
+        raise SystemExit(f"--bench-module {args.bench_module} runs vision rows only; "
+                         f"{len(text)} rows are not: {uids(text)}")
+    # 6. ... and vision rows run only under a kit module: the plain harness would render art-style
+    # frames through the lab's node call, with no preflight, frame audit or /tokenize log.
+    if vision and not args.bench_module and not args.plain_harness:
+        raise SystemExit(f"{len(vision)} vision rows (e.g. {uids(vision)}) need --bench-module vision_bench "
+                         "(episodes) or perception_probe (probe); --plain-harness runs them through "
+                         "murdoku_lab.evaluation.tools on purpose")
+
+
+def env_values(run, profile_name, profile, args, run_name, shard, replicate, screenshot=None):
     """The environment of one job, as bench/run_shard.sh reads it."""
     values = {
         "RUN_NAME": run_name,
@@ -94,6 +226,7 @@ def env_values(run, profile_name, profile, args, run_name, shard, replicate):
     if args.smoke:
         values["TURNS"] = min(args.smoke_turns, int(profile["turns"]))
         values["GEN_LIMIT"] = min(args.smoke_gen_limit, args.gen_limit)
+    values.update(screenshot or {})  # added only when set, so text-run env files stay as they are
     return values
 
 
@@ -126,6 +259,22 @@ def main(argv=None):
     parser.add_argument("--gen-limit", type=int, default=300000, help="generated tokens per puzzle")
     parser.add_argument("--hours", type=int, default=0, help="override the job time limit")
     parser.add_argument("--jobs-dir", default="jobs", help="where env files are written")
+    parser.add_argument("--asset-root", default="",
+                        help="directory holding the images/ that vision rows reference (data/hf); required for them")
+    parser.add_argument("--bench-module", default="", choices=BENCH_MODULES,
+                        help="screenshot module run instead of the lab harness: vision_bench (episodes, "
+                             "--profile native) or perception_probe (--profile probe)")
+    parser.add_argument("--plain-harness", action="store_true",
+                        help="allow vision rows without --bench-module (murdoku_lab.evaluation.tools as is: "
+                             "no preflight, frame audit or token log)")
+    parser.add_argument("--probe-groups", default="",
+                        help="perception_probe only: comma-separated groups, e.g. V-off,T-off; default: the "
+                             "run's probe_groups, else the profile's, plus VF-off with --probe-full-dir")
+    parser.add_argument("--probe-permutation", default=None,
+                        help="perception_probe only: probe_permutation.json from vision_prep.py data, used by "
+                             "S-off (default: data/probe_permutation.json)")
+    parser.add_argument("--probe-full-dir", default="",
+                        help="perception_probe only: full-observation asset root; enables VF-off")
     parser.add_argument("--slurm", action="store_true", help="print sbatch commands instead of local ones")
     parser.add_argument("--sbatch-arg", action="append", default=[],
                         help="extra sbatch option for every job, e.g. --sbatch-arg=--partition=gpu (repeatable)")
@@ -156,6 +305,47 @@ def main(argv=None):
     if args.only_replicate and not 1 <= args.only_replicate <= args.replicates:
         raise SystemExit("--only-replicate must be between 1 and --replicates")
 
+    asset_root = None
+    if args.asset_root:
+        asset_root = Path(args.asset_root).resolve()
+        if not (asset_root / "images").is_dir():
+            raise SystemExit(f"--asset-root {asset_root} has no images/ directory")
+    check_inputs(args, input_rows(inputs), asset_root)
+    # Probe settings belong to probe runs.
+    probe_flags = [flag for flag, value in (("--probe-groups", args.probe_groups),
+                                            ("--probe-permutation", args.probe_permutation),
+                                            ("--probe-full-dir", args.probe_full_dir)) if value]
+    if probe_flags and args.bench_module != "perception_probe":
+        raise SystemExit(f"{', '.join(probe_flags)} only apply with --bench-module perception_probe")
+    full_dir = ""
+    if args.probe_full_dir:
+        full_dir = str(Path(args.probe_full_dir).resolve())
+        if not Path(full_dir).is_dir():
+            raise SystemExit(f"--probe-full-dir {full_dir} is not a directory")
+    permutation = Path(args.probe_permutation or REPO / "data" / "probe_permutation.json").resolve()
+    explicit_groups = probe_groups(args.probe_groups, "--probe-groups") if args.probe_groups else None
+
+    def groups_for(run):
+        """The run's PROBE_GROUPS value, checked; empty when the run is not a probe run."""
+        if args.bench_module != "perception_probe":
+            return ""
+        if explicit_groups:
+            groups = explicit_groups
+        else:
+            text = run.get("probe_groups") or profile.get("probe_groups") or ""
+            groups = probe_groups(text, f"{run['name']} probe_groups") if text else []
+            if full_dir and "VF-off" not in groups:
+                groups = groups + ["VF-off"]
+            if not groups:
+                raise SystemExit(f"{run['name']}: no probe groups; give --probe-groups or set probe_groups "
+                                 f"in models.json")
+        if "VF-off" in groups and not full_dir:
+            raise SystemExit(f"{run['name']}: probe group VF-off needs --probe-full-dir")
+        if "S-off" in groups and not permutation.is_file():
+            raise SystemExit(f"{run['name']}: probe group S-off needs {permutation}; run "
+                             "scripts/prepare_sets.sh first or pass --probe-permutation")
+        return ",".join(groups)
+
     jobs_dir = Path(args.jobs_dir).resolve()
     jobs_dir.mkdir(parents=True, exist_ok=True)
     commands, gpu_hours = [], 0
@@ -166,6 +356,15 @@ def main(argv=None):
         gpus = int(run.get("gpus", 1))
         memory = per_profile(run.get("gpu_memory_gb"), args.profile, 80)
         print(f"# {run['name']}: {gpus} GPU(s) with at least {memory} GB each")
+        groups = groups_for(run)
+        screenshot = {
+            "ASSET_ROOT": str(asset_root) if asset_root else "",
+            "BENCH_MODULE": args.bench_module,
+            "PROBE_GROUPS": groups,
+            "PROBE_PERMUTATION": str(permutation) if "S-off" in groups.split(",") else "",
+            "PROBE_FULL_DIR": full_dir if groups else "",
+        }
+        screenshot = {key: value for key, value in screenshot.items() if value}
         for replicate in range(1, args.replicates + 1):
             if args.only_replicate and replicate != args.only_replicate:
                 continue
@@ -175,7 +374,8 @@ def main(argv=None):
                 single = args.smoke or args.input
                 label = run_name if single else f"{run_name}-{shard.stem.split('-of-')[0]}"
                 env_file = jobs_dir / f"{label}.env"
-                env_file.write_text(env_lines(env_values(run, args.profile, profile, args, run_name, shard, replicate)),
+                env_file.write_text(env_lines(env_values(run, args.profile, profile, args, run_name, shard, replicate,
+                                                         screenshot)),
                                     encoding="utf-8")
                 limit = time_limit(run, args.profile, profile, args.smoke, args.hours)
                 gpu_hours += limit * gpus

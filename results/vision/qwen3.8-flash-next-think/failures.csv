@@ -1,0 +1,4 @@
+model,cond,n,strict_solved,placements_all_correct,verdict_correct,verdict_matches_own_placement,solved,infrastructure,correct_placement_verdict_unparsed,correct_placement_wrong_verdict,wrong_placement_submitted,episode_timeout,generation_or_context_limit,turn_limit_tool_protocol,turn_limit_other,unsubmitted_other,incomplete_placement,base_rule_violation,clue_violation,correct_verdict_wrong_grid,wrong_complete_placement
+qwen3.8-flash-next-think,T,106,103,104,105,104,103,0,0,1,2,0,0,0,0,0,1,0,1,0,0
+qwen3.8-flash-next-think,V,106,75,76,84,90,75,0,0,1,18,0,0,0,12,0,0,0,18,0,0
+qwen3.8-flash-next-think,VT,106,102,104,104,102,102,0,2,0,2,0,0,0,0,0,1,0,1,0,0

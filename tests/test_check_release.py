@@ -32,6 +32,13 @@ class ScanTextTest(unittest.TestCase):
         for sample in samples:
             self.assertEqual(self.labels(f"token = {sample}"), ["credential"], sample)
 
+    def test_cluster_names_and_job_ids_are_found(self):
+        for sample in ("on " + "PA" + "CE", "job " + "6396529", "-q " + "coc" + "-ice"):
+            self.assertEqual(self.labels(sample), ["cluster-specific text"], sample)
+
+    def test_ordinary_words_are_not_cluster_names(self):
+        self.assertEqual(self.labels("a space, the pace of runs, job 12, jobs 1-4"), [])
+
     def test_line_numbers_are_one_based(self):
         self.assertEqual(check_release.scan_text("ok\n\u4e2d\n")[0][0], 2)
 

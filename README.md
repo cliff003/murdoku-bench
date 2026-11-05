@@ -10,7 +10,7 @@ sources with the scripts in this repository.
 | Track | Inputs | Status |
 |---|---|---|
 | Text | the text view of the 106 puzzles of Murdoku Lab's released validation split, and two large casebook boards (16×16, 24×24) | Complete: 33 validation runs of 19 model configurations, large boards for 17 models; results in [`results/text/`](results/text/) |
-| Screenshot | the same puzzles shown as rendered images | Planned; see [`vision/`](vision/) |
+| Screenshot | the same 106 puzzles with the board drawn as an image; clues, people and rules stay in text | Four models complete: episodes with and without the true scene text, and a perception probe; results in [`results/vision/`](results/vision/). A second protocol, MPP-1, is a pilot and not frozen; see [`docs/vision.md`](docs/vision.md) |
 
 ## Results at a glance (text track)
 
@@ -44,32 +44,46 @@ sensitivity, paired tests and behaviour: [`results/text/RESULTS.md`](results/tex
 | FrogNano-4B | Microsoft | 4.7B | 33/106 (31.1% [23.1, 40.5]) | 44/106 (41.5% [32.6, 51.0]) |
 <!-- results:end -->
 
+## Results at a glance (screenshot track)
+
+Strict solves out of 106, *native* budget. `T` is the text view, `V` the board as an image, and `VT` the image plus the true scene
+as text. `P*` counts the puzzles whose board, as transcribed by the model in one request without thinking, still proves the
+solution with the true clues. Tables and definitions: [`results/vision/RESULTS.md`](results/vision/RESULTS.md).
+
+| Model | T | V | VT | P* (`V-off`) |
+|---|---:|---:|---:|---:|
+| Qwen3.5-4B | 4 | 0 | 0 | 8 |
+| Qwen3.8-27B | 105 | 55 | 102 | 37 |
+| Muse-Glimmer-30B | 104 | 41 | 101 | N/A: responses truncated, so its perception is unmeasured |
+| Qwen3.8-Flash-Next (four GPUs, a reference) | 103 | 75 | 102 | 38 |
+
 ## What is in this repository
 
 | Path | Contents |
 |---|---|
-| [`bench/`](bench/) | The harness wrapper. `models.json` (run matrix: pinned model revisions, vLLM parsers, interaction profiles), `make_shards.py` (stratified shards and the smoke subset), `run_shard.sh` (serve one model, evaluate one shard, write a provenance manifest), `run_episodes.py` (one puzzle per harness call, with a wall-clock limit), `request_filters.py` (the one model that needs its requests adapted), `summarize.py` (merge shards, metrics, LaTeX table, paired tests, rerun lists) |
+| [`bench/`](bench/) | The harness wrapper. `models.json` (run matrix: pinned model revisions, vLLM parsers, interaction profiles), `make_shards.py` (stratified shards and the smoke subset), `run_shard.sh` (serve one model, evaluate one shard, write a provenance manifest), `run_episodes.py` (one puzzle per harness call, with a wall-clock limit), `request_filters.py` (the one model that needs its requests adapted), `summarize.py` (merge shards, metrics, LaTeX table, paired tests, rerun lists). Shared by both tracks |
 | [`env/`](env/) | The exact versions behind the reported runs: `pins.env` (commits, dataset revision, Python versions) and one lock file per Python environment |
-| [`scripts/`](scripts/) | `setup_env.sh` (build the environments from `env/`), `check_env.py` (compare a machine with `env/`, probe the sandbox), `self_test.py` (the whole path without a GPU), `check_release.py` (scan for what must not be published), `prepare_sets.sh` (build the inputs with `extract_validation.py` and check them with `check_sets.py`), `plan_runs.py` (one env file per job, local or Slurm commands), `run_local.sh` (run one job on this machine), `slurm/run_shard.sbatch` (the same as a Slurm job), `select_episodes.py` (inputs of control reruns) |
+| [`scripts/`](scripts/) | `setup_env.sh` (build the environments from `env/`), `check_env.py` (compare a machine with `env/`, probe the sandbox), `self_test.py` (the whole path of both tracks without a GPU), `check_release.py` (scan for what must not be published), `prepare_sets.sh` (build the inputs with `extract_validation.py` and check them with `check_sets.py`), `plan_runs.py` (one env file per job, local or Slurm commands), `run_local.sh` (run one job on this machine), `slurm/run_shard.sbatch` (the same as a Slurm job), `select_episodes.py` (inputs of control reruns) |
 | [`analysis/`](analysis/) | `study.py` (which runs form each table and test family), `rescore.py` (strict versus format-tolerant replay), `behavior.py` (tool-use features), `build_tables.py` (all result tables), `render_results.py` (Markdown views of them) |
 | [`data/expected/`](data/expected/) | SHA-256 hashes and puzzle ids of the evaluation inputs |
-| [`results/text/`](results/text/) | The result tables of the text track (CSV), the summarizer's reports and `RESULTS.md` |
-| [`docs/`](docs/) | [`protocol.md`](docs/protocol.md), [`models.md`](docs/models.md), [`metrics.md`](docs/metrics.md), [`running.md`](docs/running.md), [`report.md`](docs/report.md) |
-| [`vision/`](vision/) | The screenshot track (planned) |
-| [`tests/`](tests/) | Unit tests, `python -m unittest discover -s tests`, and the scripted model server of the self-test |
+| [`results/text/`](results/text/), [`results/vision/`](results/vision/) | The result tables of each track (CSV) and its `RESULTS.md` |
+| [`docs/`](docs/) | [`protocol.md`](docs/protocol.md), [`models.md`](docs/models.md), [`metrics.md`](docs/metrics.md), [`running.md`](docs/running.md), [`report.md`](docs/report.md), [`vision.md`](docs/vision.md) (the screenshot track), [`testing.md`](docs/testing.md) (trying a fresh checkout) |
+| [`vision/`](vision/) | The screenshot track's code: input preparation, the episode and probe modules, grading and reports, the pinned rasterizer and its fonts, and its tests |
+| [`tests/`](tests/) | Unit tests, `python3 -m unittest discover -s tests`, and the scripted model server of the self-test |
 
 The scripts use only the Python standard library (Python 3.9 or newer). Running models needs the environments
-`scripts/setup_env.sh` builds and a GPU; the analysis of existing results needs neither.
+`scripts/setup_env.sh` builds and a GPU; the analysis of existing results needs neither. First time here?
+[`docs/testing.md`](docs/testing.md) walks through a fresh checkout, with what each step should print.
 
 ## Quick start
 
 You need Linux x86-64 with an NVIDIA GPU (80 GB for most models; [`docs/models.md`](docs/models.md) lists what
-each needs), `git`, `curl`, `bubblewrap` and [uv](https://docs.astral.sh/uv/).
+each needs), `git`, `curl`, `tar`, `bubblewrap` and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 bash scripts/setup_env.sh                   # pinned checkouts and environments (about 8 GB); writes local.env
 bash scripts/prepare_sets.sh                # download the dataset at the pinned revision, build and check the inputs
-python3 scripts/self_test.py                # the whole path without a GPU, against a scripted model server
+python3 scripts/self_test.py                # both tracks without a GPU, against scripted model servers
 python3 scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --runs qwen3.5-4b-think --smoke
 ENV_FILE=jobs/qwen3.5-4b-think.native-smoke.env bash scripts/run_local.sh
 python3 scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --runs qwen3.5-4b-think
@@ -77,6 +91,7 @@ python3 scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --
 python3 bench/summarize.py runs/qwen3.5-4b-think.native/* --queries data/validation.text.jsonl --out summary
 ```
 
+The screenshot track uses the same steps with its own flags; [`docs/vision.md`](docs/vision.md) has the commands.
 [`docs/running.md`](docs/running.md) covers the full matrix, the large boards, reruns of infrastructure
 failures, Slurm clusters and the analysis pipeline that rebuilds every table in `results/`.
 
@@ -84,14 +99,15 @@ failures, Slurm clusters and the analysis pipeline that rebuilds every table in 
 
 - **Inputs.** The puzzles come from Murdoku Lab's public dataset (revision `3fc8b23`) and its casebook
   (commit `52f85f1`). `scripts/prepare_sets.sh` rebuilds byte-identical input files and checks them against
-  [`data/expected/sets.json`](data/expected/sets.json).
+  [`data/expected/sets.json`](data/expected/sets.json), for both tracks.
 - **Software.** Every model is pinned to a Hugging Face revision in `bench/models.json`. [`env/`](env/) records
   the commits of Murdoku Lab (v0.2.0) and Agent Horizon and every package version of the reported runs, including
   vLLM 0.31.0 and torch 2.13.0; `scripts/setup_env.sh` builds them and `scripts/check_env.py` compares a machine
-  with them at the start of every job.
+  with them at the start of every job. Screenshot frames come from a pinned Node.js and resvg-js with the fonts in
+  this repository, so they do not depend on what a machine has installed.
 - **Provenance.** Every shard writes a `manifest.json` with every protocol value, the software versions, the
   exact vLLM and harness commands, the host and the GPU. `scripts/plan_runs.py` reproduces the settings of all
-  237 shard manifests of the reported runs.
+  237 shard manifests of the text track's reported runs.
 - **Variance.** vLLM batches the parallel episodes, so a rerun with the same seed does not reproduce the same
   tokens; results reproduce in distribution. Compare runs with the intervals and the paired tests, not with
   single puzzles.
@@ -113,4 +129,4 @@ The *native* profile mirrors the RL-checkpoint evaluation of Agent Horizon. Mode
 
 Inspired by [Murdoku](https://murdoku.com/), by Manuel Garand. This is an independent, unofficial project.
 
-License: not chosen yet; decide before the repository is shared.
+License: not chosen yet; decide before the repository goes public. The fonts in `vision/raster/fonts/` keep their own license.

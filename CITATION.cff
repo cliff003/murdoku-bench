@@ -5,7 +5,8 @@ type: software
 abstract: >-
   A reproducible benchmark of language-model agents on Murdoku, a logic-deduction puzzle, played through
   Murdoku Lab's tool harness. Text track: the 106 puzzles of the released validation split and two large
-  boards, with every input, setting and result table rebuilt from public sources.
+  boards. Screenshot track: the same 106 puzzles with the board as an image. Every input and setting can be
+  rebuilt from public sources.
 authors:
   - given-names: Xinjie
     family-names: Shen

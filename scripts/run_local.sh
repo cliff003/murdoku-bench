@@ -12,6 +12,7 @@
 #   TOOL_RUNTIME   the tool runtime (default: $MURDOKU_LAB/.tool-env)
 #   RUNS_DIR       where shard results go (default: runs/ in this repository)
 #   AGENT_HORIZON  optional Agent Horizon checkout, recorded in each manifest
+#   KIT_NODE, KIT_RASTER_ROOT  the screenshot track's rasterizer; scripts/setup_env.sh builds it
 # OUT and PORT may also be set; by default OUT is RUNS_DIR/<run name>/<input>-<job id or time>.
 set -euo pipefail
 
@@ -35,7 +36,17 @@ if [ ! -x "$PYTHON" ]; then
 fi
 # Stops the job before it loads a model if the run would be wasted. Above all, a tool runtime that fails
 # in the sandbox does not crash anything: every run_python call errors and the model just scores lower.
-"$PYTHON" "$REPO/scripts/check_env.py"
+if [ -n "${BENCH_MODULE:-}" ]; then
+    "$PYTHON" "$REPO/scripts/check_env.py" --vision
+else
+    "$PYTHON" "$REPO/scripts/check_env.py"
+fi
+# Screenshot inputs: each image the shard references (and the probe's S-off partners) must exist and match
+# the dataset's receipt.json. check_assets.py is self-contained, hence -I.
+if [ -n "${ASSET_ROOT:-}" ]; then
+    "$PYTHON" -I "$REPO/vision/check_assets.py" --input "$INPUT" --asset-root "$ASSET_ROOT" \
+        ${PROBE_PERMUTATION:+--permutation "$PROBE_PERMUTATION"} ${PROBE_FULL_DIR:+--full-dir "$PROBE_FULL_DIR"}
+fi
 
 # The vLLM environment need not be activated: put its bin/ (ninja for kernel builds) on PATH.
 # vLLM's FlashInfer sampler would need a JIT build at start-up; the reported runs used PyTorch's.

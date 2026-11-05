@@ -1,0 +1,280 @@
+{
+ "schema": "kit.tool-schemas-fixture/1",
+ "lab_commit": "52f85f1b16d9cc99adbb6f6bd6392b16d02e71fd",
+ "source": "murdoku_lab.environment.queries.make_record(case, theme, view=...)['tool_schemas'] (default simplify_record: workspace on, python timeout 120); first row of --rows",
+ "generated_by": "PYTHONPATH=<lab export> <lab python> -B pace/bench_v2/p0b_replay.py export-schemas --lab <lab export> --rows <rows.jsonl> --stamp <lab_stamp.json> --out <this file>",
+ "text": [
+  {
+   "name": "memory",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "write",
+       "read",
+       "list",
+       "delete"
+      ]
+     },
+     "title": {
+      "type": "string"
+     },
+     "content": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "action"
+    ]
+   }
+  },
+  {
+   "name": "murdoku",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "board",
+       "place",
+       "unplace",
+       "mark",
+       "unmark",
+       "check",
+       "submit"
+      ]
+     },
+     "person": {
+      "type": "string"
+     },
+     "cell": {
+      "type": "string"
+     },
+     "placements": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "murderer": {
+      "type": "string"
+     },
+     "answer": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "action"
+    ]
+   }
+  },
+  {
+   "name": "run_python",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "path": {
+      "type": "string"
+     },
+     "timeout": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 300
+     }
+    }
+   }
+  },
+  {
+   "name": "workspace",
+   "description": "Manage persistent files in this episode's /workspace.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "write",
+       "replace",
+       "read",
+       "list",
+       "delete"
+      ]
+     },
+     "path": {
+      "type": "string",
+      "description": "Relative path, e.g. solver.py"
+     },
+     "content": {
+      "type": "string"
+     },
+     "old_text": {
+      "type": "string",
+      "description": "Unique text to replace"
+     }
+    },
+    "required": [
+     "action"
+    ]
+   }
+  }
+ ],
+ "vision": [
+  {
+   "name": "memory",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "write",
+       "read",
+       "list",
+       "delete"
+      ]
+     },
+     "title": {
+      "type": "string"
+     },
+     "content": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "action"
+    ]
+   }
+  },
+  {
+   "name": "murdoku",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "board",
+       "place",
+       "unplace",
+       "mark",
+       "unmark",
+       "check",
+       "submit"
+      ]
+     },
+     "person": {
+      "type": "string"
+     },
+     "cell": {
+      "type": "string"
+     },
+     "placements": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "murderer": {
+      "type": "string"
+     },
+     "answer": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "action"
+    ]
+   }
+  },
+  {
+   "name": "run_python",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "path": {
+      "type": "string"
+     },
+     "timeout": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 300
+     }
+    }
+   }
+  },
+  {
+   "name": "workspace",
+   "description": "Manage persistent files in this episode's /workspace.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "write",
+       "replace",
+       "read",
+       "list",
+       "delete"
+      ]
+     },
+     "path": {
+      "type": "string",
+      "description": "Relative path, e.g. solver.py"
+     },
+     "content": {
+      "type": "string"
+     },
+     "old_text": {
+      "type": "string",
+      "description": "Unique text to replace"
+     }
+    },
+    "required": [
+     "action"
+    ]
+   }
+  },
+  {
+   "name": "case_note",
+   "description": "Record a concise public explanation and visible references for a later demo. Does not test deductions or change puzzle state.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "summary": {
+      "type": "string",
+      "maxLength": 1200
+     },
+     "clue_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "focus_person": {
+      "type": "string"
+     },
+     "focus_cells": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "summary"
+    ],
+    "additionalProperties": false
+   }
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 {
-  "comment": "Run matrix of the text benchmark. One entry per model and mode, with the pinned Hugging Face revision, the vLLM tool and reasoning parsers and any extra serve flags. Tier A is the Qwen family: the base model of our trained checkpoint (Qwen3.5-4B) in both modes, its own size curve (9B, 27B) and the teacher of our distillation data (Qwen3.8-27B). Tier B adds open models of other families. Tier opt holds the optional additions. 'role' says why a model is in the matrix; 'hours' is a job time limit that fit our runs on H100/H200 GPUs (one shard of about 27 puzzles); 'gpu_memory_gb' is the GPU memory a run needs per GPU (default 80) and 'gpus' the GPU count (default 1). 'profiles' are the interaction budgets (docs/protocol.md). 'excluded' lists models we tried and dropped, with the reason; scripts/plan_runs.py does not read it.",
+  "comment": "Run matrix of the benchmark. One entry per model and mode, with the pinned Hugging Face revision, the vLLM tool and reasoning parsers and any extra serve flags. Tier A is the Qwen family: the base model of our trained checkpoint (Qwen3.5-4B) in both modes, its own size curve (9B, 27B) and the teacher of our distillation data (Qwen3.8-27B). Tier B adds open models of other families. Tier opt holds the optional additions. 'role' says why a model is in the matrix; 'hours' is a job time limit that fit our runs on H100/H200 GPUs (one shard of about 27 puzzles); 'gpu_memory_gb' is the GPU memory a run needs per GPU (default 80) and 'gpus' the GPU count (default 1). 'profiles' are the interaction budgets (docs/protocol.md). 'excluded' lists models we tried and dropped, with the reason; scripts/plan_runs.py does not read it.",
   "defaults": {
     "parallel": 8,
     "gpus": 1,
@@ -65,6 +65,26 @@
       "context_feedback": true,
       "request_timeout": 3600,
       "episode_timeout": 7200
+    },
+    "probe": {
+      "description": "Not a budget: it labels runs of the single-request perception probe (vision/perception_probe.py), so their names carry .probe. The module sets each group's sampling itself and ignores the sampling values here.",
+      "hours": 1,
+      "probe_groups": "V-off,V2-off,V-on,T-off,S-off,N-off",
+      "context": 65536,
+      "clear_trigger": 49152,
+      "clear_target": 32768,
+      "turns": 1,
+      "tokens": 16384,
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 20,
+      "min_p": 0,
+      "presence_penalty": 0,
+      "repetition_penalty": 1,
+      "preserve_thinking": false,
+      "context_feedback": false,
+      "request_timeout": 1800,
+      "episode_timeout": 0
     }
   },
   "runs": [

@@ -12,6 +12,11 @@ except this file and `expected/`.
 | `validation-s4/smoke.jsonl` | One puzzle per board size (6×6 to 9×9) and band | 8 |
 | `validation-s4/manifest.json` | The split: every shard's puzzle ids and composition | |
 | `large/large.text.jsonl` | The casebook's `estate` (16×16) and `museum` (24×24) cases, exported with `murdoku_lab.setter.export_queries --views text` at Murdoku Lab commit `52f85f1` | 2 |
+| `validation.vision.jsonl` | The screenshot-view rows of the validation split (`vision/vision_prep.py data`); the images are in `hf/images/` | 106 |
+| `probe_permutation.json` | Which other puzzle's image the perception probe's `S-off` group shows (`vision/vision_prep.py data`) | |
+| `validation.vision-vt.jsonl` | The same rows with the true scene text added (`vision/vision_prep.py vt`) | 106 |
+| `validation-vision-s4/`, `validation-vision-vt-s4/` | Their shards and smoke subsets: `bench/make_shards.py --observation vision --shards 4` | 27, 27, 26, 26; 8 |
+| `comparison_queries.jsonl` | The text, screenshot and scene-text rows together, for reports that pair them by puzzle | 318 |
 
 `expected/sets.json` records the SHA-256 hash and the puzzle ids of every file above, and
 `expected/validation-s4.manifest.json` is the split the reported runs used. With the pinned dataset

@@ -22,6 +22,9 @@ RULES = (
     ("machine-specific path", re.compile(r"(?<![\w./-])/(?:home|Users|storage|scratch|nethome|gpfs|lustre|mnt|data)/[\w.-]+/")),
     ("credential", re.compile(r"\b(?:hf_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16})\b")),
     ("credential", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
+    # The repository is for any machine: no names of one cluster, and no ids of its jobs.
+    ("cluster-specific text", re.compile(r"\b(?:P[A]CE|co[c]-ice|ic[e]-gpu|ic[e]-bw-gpu|logi[n]-ice[\w-]*|at[l]1-\d[\w-]*|kya[n]66)\b")),
+    ("cluster-specific text", re.compile(r"\bjobs? \d{7}\b")),
 )
 
 

@@ -24,6 +24,16 @@ A description of the text track, to adapt:
 The exact values, models and revisions are in [`protocol.md`](protocol.md) and [`models.md`](models.md);
 the repository itself can be cited as the source of the inputs, settings and tables.
 
+For the screenshot track, add:
+
+> The screenshot track uses the same 106 puzzles and the *native* budget, with the board shown as an image while
+> clues, people and rules stay in text. We compare each model on the text view (T), the image (V) and the image plus
+> the true scene as text (VT), and separately ask it to transcribe the board without tools. A transcription counts
+> toward P* when, with the true clues, it still proves the recorded solution and verdict.
+
+[`vision.md`](vision.md) has the details. State next to those numbers that a probe group failing the 7/8 parse gate
+measured nothing: Muse-Glimmer-30B's perception is unmeasured, not zero.
+
 ## Limitations to state next to the numbers
 
 - Each validation puzzle is attempted once, so differences of a few points between runs are within noise;

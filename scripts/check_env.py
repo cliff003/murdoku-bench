@@ -5,10 +5,11 @@ Compares the Murdoku Lab and Agent Horizon checkouts and the three Python enviro
 and runs a probe in the real sandbox through Murdoku Lab's own tool class, so a tool runtime that
 would fail every run_python call stops the job here instead of quietly lowering a model's score.
 
-    python3 scripts/check_env.py [--strict] [--no-vllm]
+    python3 scripts/check_env.py [--strict] [--no-vllm] [--vision]
 
 Settings come from the environment, then local.env at the repository root: MURDOKU_LAB, PYTHON,
-TOOL_RUNTIME and VLLM, with the defaults of scripts/run_local.sh.
+TOOL_RUNTIME and VLLM, with the defaults of scripts/run_local.sh. --vision also checks the screenshot
+track's rasterizer (KIT_NODE, KIT_RASTER_ROOT): it must render a fixture to the pinned size and fonts.
 
 FAIL means runs would be wasted; WARN means they would run, but on other versions than the reported
 runs, so the results may not be comparable. The exit status is 1 on any FAIL, or on any WARN with --strict.
@@ -197,10 +198,23 @@ def check_sandbox(report, python, lab, runtime):
         report.fail(f"tool runtime: the probe failed in the sandbox: {str(outcome)[:800]}")
 
 
+def check_rasterizer(report, settings):
+    env = dict(os.environ)
+    env.update({key: settings[key] for key in ("KIT_NODE", "KIT_RASTER_ROOT") if settings.get(key)})
+    result = run([sys.executable, str(REPO / "vision" / "kit_raster.py"), "--selftest"], env=env)
+    if result.returncode != 0:
+        report.fail(f"rasterizer: {result.stderr.strip()[-500:]}; run scripts/setup_env.sh or set KIT_NODE and KIT_RASTER_ROOT")
+    elif "cross_host_sha_mismatch" in result.stdout:
+        report.ok("rasterizer: sizes, resvg and fonts match; the PNG bytes differ by platform only")
+    else:
+        report.ok("rasterizer: renders the fixture to the pinned bytes")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--strict", action="store_true", help="fail on version differences too")
     parser.add_argument("--no-vllm", action="store_true", help="skip the model server, for machines without one")
+    parser.add_argument("--vision", action="store_true", help="also check the screenshot track's rasterizer")
     args = parser.parse_args(argv)
 
     settings = load_settings()
@@ -248,6 +262,9 @@ def main(argv=None):
                 report.packages("vLLM environment", server_python, ENV_DIR / "vllm.txt")
             else:
                 report.warn(f"vLLM: no Python beside {vllm}, so its version is unknown")
+
+    if args.vision:
+        check_rasterizer(report, settings)
 
     print(f"{report.failed} failed, {report.warned} warnings")
     return 1 if report.failed or (args.strict and report.warned) else 0
