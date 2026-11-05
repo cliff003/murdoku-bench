@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this benchmark or its results, please cite it as below."
+title: "Murdoku Bench"
+type: software
+abstract: >-
+  A reproducible benchmark of language-model agents on Murdoku, a logic-deduction puzzle, played through
+  Murdoku Lab's tool harness. Text track: the 106 puzzles of the released validation split and two large
+  boards, with every input, setting and result table rebuilt from public sources.
+authors:
+  - given-names: Xinjie
+    family-names: Shen
+  - given-names: Ziyi
+    family-names: Yang
+  - given-names: Hanlong
+    family-names: Liu
+  - given-names: Kefei
+    family-names: Yan
+version: text-v1
+keywords:
+  - benchmark
+  - language models
+  - agents
+  - logic puzzles

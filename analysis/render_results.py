@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import study  # noqa: E402
-from common import REPO, RESULTS  # noqa: E402
+from common import REPO, RESULTS, S  # noqa: E402
 
 START, END = "<!-- results:start -->", "<!-- results:end -->"
 
@@ -25,14 +25,23 @@ def read(name):
         return list(csv.DictReader(handle))
 
 
-def pct(x):
-    return f"{100 * float(x):.1f}"
+def pct(numerator, denominator):
+    """A percentage from counts. The CSV rates are rounded to four decimals; rounding them again misprints values."""
+    return f"{100 * int(numerator) / int(denominator):.1f}"
+
+
+def share(row, field):
+    """A share of the valid episodes as a percentage, recomputed from the count behind the rounded CSV value."""
+    valid = int(row["valid"])
+    return pct(round(float(row[field]) * valid), valid)
 
 
 def cell(row):
     if row is None:
         return "—"
-    return f"{row['solved']}/{row['valid']} ({pct(row['solve_rate'])}% [{pct(row['ci_low'])}, {pct(row['ci_high'])}])"
+    solved, valid = int(row["solved"]), int(row["valid"])
+    low, high = S.wilson(solved, valid)
+    return f"{solved}/{valid} ({pct(solved, valid)}% [{100 * low:.1f}, {100 * high:.1f}])"
 
 
 def p_text(p):
@@ -84,11 +93,11 @@ def behavior_table(runs):
     for r in runs:
         if r["role"] != "main":
             continue
-        precision = pct(r["precision"]) + "%" if r["precision"] else "—"
-        lines.append(f"| {r['run']} | {pct(r['submit_rate'])}% | {precision} | {r['mean_turns']} | {r['mean_tokens_k']} | "
+        precision = pct(r["solved"], r["submitted"]) + "%" if int(r["submitted"]) else "—"
+        lines.append(f"| {r['run']} | {pct(r['submitted'], r['valid'])}% | {precision} | {r['mean_turns']} | {r['mean_tokens_k']} | "
                      f"{r['mean_minutes']} | {r['end_submitted']} / {r['end_turn_limit']} / {r['end_generation_limit']} / "
-                     f"{r['end_episode_timeout']} | {pct(r['solver_share'])}% | {pct(r['bruteforce_share'])}% | "
-                     f"{pct(r['python_timeout_share'])}% | {r['failure_mode']} |")
+                     f"{r['end_episode_timeout']} | {share(r, 'solver_share')}% | {share(r, 'bruteforce_share')}% | "
+                     f"{share(r, 'python_timeout_share')}% | {r['failure_mode']} |")
     return lines
 
 

@@ -9,16 +9,16 @@ Strict scoring throughout: an episode is solved when the submitted arrangement a
 |---|---|---:|---|---|
 | Qwen3.5-4B (non-thinking) | Qwen | 4.7B | — | 3/106 (2.8% [1.0, 8.0]) |
 | Qwen3.5-4B | Qwen | 4.7B | 4/106 (3.8% [1.5, 9.3]) | 10/106 (9.4% [5.2, 16.5]) |
-| Qwen3.5-9B | Qwen | 9.7B | 15/106 (14.1% [8.8, 22.0]) | 28/106 (26.4% [18.9, 35.5]) |
+| Qwen3.5-9B | Qwen | 9.7B | 15/106 (14.2% [8.8, 22.0]) | 28/106 (26.4% [19.0, 35.5]) |
 | Qwen3.5-27B | Qwen | 27.8B | 64/106 (60.4% [50.9, 69.2]) | 76/106 (71.7% [62.5, 79.4]) |
 | Qwen3.8-27B (non-thinking) | Qwen | 27.8B | — | 66/106 (62.3% [52.8, 70.9]) |
 | Qwen3.8-27B | Qwen | 27.8B | 105/106 (99.1% [94.8, 99.8]) | 94/106 (88.7% [81.2, 93.4]) |
 | Gemma-4-E4B | Google | 4.5B | 5/106 (4.7% [2.0, 10.6]) | 6/106 (5.7% [2.6, 11.8]) |
-| Nemotron-3-Nano-4B | NVIDIA | 4B | 1/106 (0.9% [0.2, 5.1]) | 0/106 (0.0% [0.0, 3.5]) |
+| Nemotron-3-Nano-4B | NVIDIA | 4B | 1/106 (0.9% [0.2, 5.2]) | 0/106 (0.0% [0.0, 3.5]) |
 | Gemma-4-26B-A4B | Google | 25.8B | 64/106 (60.4% [50.9, 69.2]) | 69/106 (65.1% [55.6, 73.5]) |
 | Muse-Glimmer-30B | Meta | 29.6B | 104/106 (98.1% [93.4, 99.5]) | 106/106 (100.0% [96.5, 100.0]) |
 | K2-Horizon-7B | MBZUAI | 9B | 42/106 (39.6% [30.8, 49.1]) | 74/106 (69.8% [60.5, 77.7]) |
-| K2-Horizon-3.7B | MBZUAI | 5.1B | 18/106 (17.0% [11.0, 25.2]) | 59/106 (55.7% [46.2, 64.8]) |
+| K2-Horizon-3.7B | MBZUAI | 5.1B | 18/106 (17.0% [11.0, 25.3]) | 59/106 (55.7% [46.2, 64.8]) |
 | Granite-4.2-3B | IBM | 3.7B | 22/106 (20.8% [14.1, 29.4]) | — |
 | MiniCPM5-2B | OpenBMB | 2.5B | 7/106 (6.6% [3.2, 13.0]) | — |
 | Ling-3.0-tiny | Ant Group | 7.9B | 4/106 (3.8% [1.5, 9.3]) | — |
@@ -177,7 +177,7 @@ Shares are of valid episodes. Solver code: the episode's tool calls mention OR-T
 | qwen3.5-4b-think.native | 16.0% | 23.5% | 47.8 | 68.8 | 11.7 | 17 / 89 / 0 / 0 | 0.0% | 73.6% | 58.5% | rarely submits |
 | qwen3.5-9b-think.lab | 67.9% | 38.9% | 54 | 139.3 | 23.1 | 72 / 20 / 14 / 0 | 1.9% | 65.1% | 55.7% | partly solves |
 | qwen3.5-9b-think.native | 43.4% | 32.6% | 39.8 | 55.4 | 10.1 | 46 / 60 / 0 / 0 | 0.0% | 65.1% | 55.7% | rarely submits |
-| qwen3.5-27b-think.lab | 92.5% | 77.5% | 19.9 | 45.7 | 18.5 | 98 / 5 / 3 / 0 | 0.0% | 43.4% | 23.6% | partly solves |
+| qwen3.5-27b-think.lab | 92.5% | 77.6% | 19.9 | 45.7 | 18.5 | 98 / 5 / 3 / 0 | 0.0% | 43.4% | 23.6% | partly solves |
 | qwen3.5-27b-think.native | 87.7% | 68.8% | 20.5 | 31.9 | 17.5 | 93 / 13 / 0 / 0 | 0.0% | 47.2% | 30.2% | partly solves |
 | qwen3.8-27b.lab | 83.0% | 75.0% | 32 | 25.3 | 12.4 | 88 / 18 / 0 / 0 | 0.0% | 49.1% | 31.1% | partly solves |
 | qwen3.8-27b-think.lab | 88.7% | 100.0% | 14.7 | 78.7 | 22.7 | 94 / 0 / 12 / 0 | 0.0% | 34.0% | 12.3% | partly solves |
@@ -186,22 +186,22 @@ Shares are of valid episodes. Solver code: the episode's tool calls mention OR-T
 | gemma-4-e4b-think.native | 93.4% | 5.1% | 5.9 | 15.7 | 3.5 | 99 / 7 / 0 / 0 | 0.0% | 7.5% | 7.5% | submits mostly wrong |
 | nemotron-3-nano-4b-think.lab | 94.3% | 0.0% | 16.8 | 44.3 | 3.9 | 100 / 6 / 0 / 0 | 0.0% | 49.1% | 10.4% | submits mostly wrong |
 | nemotron-3-nano-4b-think.native | 97.2% | 1.0% | 13.9 | 16.6 | 1.6 | 103 / 3 / 0 / 0 | 0.0% | 53.8% | 10.4% | submits mostly wrong |
-| gemma-4-26b-a4b-think.lab | 95.3% | 68.3% | 13.5 | 69.1 | 20.8 | 101 / 1 / 4 / 0 | 0.0% | 42.4% | 1.9% | partly solves |
-| gemma-4-26b-a4b-think.native | 78.3% | 77.1% | 12.4 | 91.9 | 46.3 | 83 / 0 / 0 / 23 | 0.0% | 35.9% | 7.5% | partly solves |
+| gemma-4-26b-a4b-think.lab | 95.3% | 68.3% | 13.5 | 69.1 | 20.8 | 101 / 1 / 4 / 0 | 0.0% | 42.5% | 1.9% | partly solves |
+| gemma-4-26b-a4b-think.native | 78.3% | 77.1% | 12.4 | 91.9 | 46.3 | 83 / 0 / 0 / 23 | 0.0% | 35.8% | 7.5% | partly solves |
 | muse-glimmer-30b-think.lab | 100.0% | 100.0% | 5.3 | 14.7 | 5.5 | 106 / 0 / 0 / 0 | 0.9% | 24.5% | 0.0% | solves reliably |
-| muse-glimmer-30b-think.native | 99.1% | 99.1% | 6.1 | 15 | 5.7 | 105 / 1 / 0 / 0 | 0.9% | 18.9% | 0.0% | solves reliably |
+| muse-glimmer-30b-think.native | 99.1% | 99.0% | 6.1 | 15 | 5.7 | 105 / 1 / 0 / 0 | 0.9% | 18.9% | 0.0% | solves reliably |
 | k2-horizon-3.7b-think.native | 21.7% | 78.3% | 46 | 61.2 | 18.4 | 23 / 83 / 0 / 0 | 0.0% | 46.2% | 27.4% | rarely submits |
 | k2-horizon-7b-think.native | 50.9% | 77.8% | 37.9 | 47.8 | 15 | 54 / 52 / 0 / 0 | 0.0% | 48.1% | 17.9% | partly solves |
 | ling-3.0-tiny-think.native | 34.0% | 11.1% | 12.1 | 238 | 24.4 | 36 / 9 / 61 / 0 | 0.0% | 34.0% | 0.9% | rarely submits |
 | minicpm5-2b-think.native | 30.2% | 21.9% | 44.3 | 70.5 | 9.4 | 32 / 74 / 0 / 0 | 0.9% | 59.4% | 27.4% | rarely submits |
 | granite-4.2-3b-think.native | 41.5% | 50.0% | 37.9 | 177.8 | 42.2 | 44 / 49 / 13 / 0 | 0.9% | 54.7% | 50.0% | rarely submits |
-| k2-horizon-3.7b-think.lab | 80.2% | 69.4% | 49.7 | 106.7 | 33.6 | 85 / 20 / 1 / 0 | 0.0% | 58.5% | 57.6% | partly solves |
-| k2-horizon-7b-think.lab | 85.9% | 81.3% | 33.5 | 90.2 | 29.6 | 91 / 4 / 11 / 0 | 0.0% | 49.1% | 46.2% | partly solves |
+| k2-horizon-3.7b-think.lab | 80.2% | 69.4% | 49.7 | 106.7 | 33.6 | 85 / 20 / 1 / 0 | 0.0% | 58.5% | 57.5% | partly solves |
+| k2-horizon-7b-think.lab | 85.8% | 81.3% | 33.5 | 90.2 | 29.6 | 91 / 4 / 11 / 0 | 0.0% | 49.1% | 46.2% | partly solves |
 | qwen3-vl-4b-think.lab | 0.0% | — | 30 | 300 | 38.6 | 0 / 0 / 106 / 0 | 0.0% | 0.0% | 0.0% | rarely submits |
 | qwen3-vl-4b-think.native | 96.2% | 4.9% | 8.5 | 48.4 | 10.5 | 102 / 4 / 0 / 0 | 0.0% | 13.2% | 0.0% | submits mostly wrong |
 | ministral-3-3b-think.lab | 0.9% | 0.0% | 63.7 | 224.4 | 50.1 | 1 / 48 / 57 / 0 | 0.0% | 0.0% | 0.0% | rarely submits |
 | ministral-3-3b-think.native | 0.9% | 0.0% | 49.6 | 58.8 | 11.3 | 1 / 105 / 0 / 0 | 0.0% | 0.0% | 0.0% | rarely submits |
 | qwen3.5-2b-think.lab | 1.9% | 0.0% | 96.5 | 172.3 | 10.1 | 2 / 93 / 11 / 0 | 0.9% | 47.2% | 0.0% | rarely submits |
 | qwen3.5-2b-think.native | 2.8% | 0.0% | 49.8 | 54.8 | 4 | 3 / 103 / 0 / 0 | 0.0% | 51.9% | 1.9% | rarely submits |
-| frognano-4b-think.lab | 81.1% | 51.2% | 52.2 | 91.2 | 16 | 86 / 20 / 0 / 0 | 1.9% | 83.0% | 85.9% | partly solves |
+| frognano-4b-think.lab | 81.1% | 51.2% | 52.2 | 91.2 | 16 | 86 / 20 / 0 / 0 | 1.9% | 83.0% | 85.8% | partly solves |
 | frognano-4b-think.native | 52.8% | 58.9% | 37.4 | 59.3 | 10.4 | 56 / 50 / 0 / 0 | 1.9% | 87.7% | 83.0% | partly solves |

@@ -1,0 +1,12 @@
+# Python runtime of the model's run_python tool in the reported runs: Python 3.11.14, Linux x86-64.
+# Installed with --no-deps into a copy of a standalone CPython, not a virtual environment (docs/running.md).
+absl-py==2.5.1
+immutabledict==4.3.1
+numpy==2.4.6
+ortools==9.15.6755
+pandas==3.0.6
+protobuf==6.33.6
+python-dateutil==2.9.0.post0
+scipy==1.17.1
+six==1.17.0
+typing-extensions==4.16.0

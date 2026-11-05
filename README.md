@@ -25,16 +25,16 @@ sensitivity, paired tests and behaviour: [`results/text/RESULTS.md`](results/tex
 |---|---|---:|---|---|
 | Qwen3.5-4B (non-thinking) | Qwen | 4.7B | — | 3/106 (2.8% [1.0, 8.0]) |
 | Qwen3.5-4B | Qwen | 4.7B | 4/106 (3.8% [1.5, 9.3]) | 10/106 (9.4% [5.2, 16.5]) |
-| Qwen3.5-9B | Qwen | 9.7B | 15/106 (14.1% [8.8, 22.0]) | 28/106 (26.4% [18.9, 35.5]) |
+| Qwen3.5-9B | Qwen | 9.7B | 15/106 (14.2% [8.8, 22.0]) | 28/106 (26.4% [19.0, 35.5]) |
 | Qwen3.5-27B | Qwen | 27.8B | 64/106 (60.4% [50.9, 69.2]) | 76/106 (71.7% [62.5, 79.4]) |
 | Qwen3.8-27B (non-thinking) | Qwen | 27.8B | — | 66/106 (62.3% [52.8, 70.9]) |
 | Qwen3.8-27B | Qwen | 27.8B | 105/106 (99.1% [94.8, 99.8]) | 94/106 (88.7% [81.2, 93.4]) |
 | Gemma-4-E4B | Google | 4.5B | 5/106 (4.7% [2.0, 10.6]) | 6/106 (5.7% [2.6, 11.8]) |
-| Nemotron-3-Nano-4B | NVIDIA | 4B | 1/106 (0.9% [0.2, 5.1]) | 0/106 (0.0% [0.0, 3.5]) |
+| Nemotron-3-Nano-4B | NVIDIA | 4B | 1/106 (0.9% [0.2, 5.2]) | 0/106 (0.0% [0.0, 3.5]) |
 | Gemma-4-26B-A4B | Google | 25.8B | 64/106 (60.4% [50.9, 69.2]) | 69/106 (65.1% [55.6, 73.5]) |
 | Muse-Glimmer-30B | Meta | 29.6B | 104/106 (98.1% [93.4, 99.5]) | 106/106 (100.0% [96.5, 100.0]) |
 | K2-Horizon-7B | MBZUAI | 9B | 42/106 (39.6% [30.8, 49.1]) | 74/106 (69.8% [60.5, 77.7]) |
-| K2-Horizon-3.7B | MBZUAI | 5.1B | 18/106 (17.0% [11.0, 25.2]) | 59/106 (55.7% [46.2, 64.8]) |
+| K2-Horizon-3.7B | MBZUAI | 5.1B | 18/106 (17.0% [11.0, 25.3]) | 59/106 (55.7% [46.2, 64.8]) |
 | Granite-4.2-3B | IBM | 3.7B | 22/106 (20.8% [14.1, 29.4]) | — |
 | MiniCPM5-2B | OpenBMB | 2.5B | 7/106 (6.6% [3.2, 13.0]) | — |
 | Ling-3.0-tiny | Ant Group | 7.9B | 4/106 (3.8% [1.5, 9.3]) | — |
@@ -49,31 +49,32 @@ sensitivity, paired tests and behaviour: [`results/text/RESULTS.md`](results/tex
 | Path | Contents |
 |---|---|
 | [`bench/`](bench/) | The harness wrapper. `models.json` (run matrix: pinned model revisions, vLLM parsers, interaction profiles), `make_shards.py` (stratified shards and the smoke subset), `run_shard.sh` (serve one model, evaluate one shard, write a provenance manifest), `run_episodes.py` (one puzzle per harness call, with a wall-clock limit), `request_filters.py` (the one model that needs its requests adapted), `summarize.py` (merge shards, metrics, LaTeX table, paired tests, rerun lists) |
-| [`scripts/`](scripts/) | `prepare_sets.sh` (build the inputs with `extract_validation.py` and check them with `check_sets.py`), `plan_runs.py` (one env file per job, local or Slurm commands), `run_local.sh` (run one job on this machine), `slurm/run_shard.sbatch` (the same as a Slurm job), `select_episodes.py` (inputs of control reruns) |
+| [`env/`](env/) | The exact versions behind the reported runs: `pins.env` (commits, dataset revision, Python versions) and one lock file per Python environment |
+| [`scripts/`](scripts/) | `setup_env.sh` (build the environments from `env/`), `check_env.py` (compare a machine with `env/`, probe the sandbox), `self_test.py` (the whole path without a GPU), `check_release.py` (scan for what must not be published), `prepare_sets.sh` (build the inputs with `extract_validation.py` and check them with `check_sets.py`), `plan_runs.py` (one env file per job, local or Slurm commands), `run_local.sh` (run one job on this machine), `slurm/run_shard.sbatch` (the same as a Slurm job), `select_episodes.py` (inputs of control reruns) |
 | [`analysis/`](analysis/) | `study.py` (which runs form each table and test family), `rescore.py` (strict versus format-tolerant replay), `behavior.py` (tool-use features), `build_tables.py` (all result tables), `render_results.py` (Markdown views of them) |
 | [`data/expected/`](data/expected/) | SHA-256 hashes and puzzle ids of the evaluation inputs |
 | [`results/text/`](results/text/) | The result tables of the text track (CSV), the summarizer's reports and `RESULTS.md` |
 | [`docs/`](docs/) | [`protocol.md`](docs/protocol.md), [`models.md`](docs/models.md), [`metrics.md`](docs/metrics.md), [`running.md`](docs/running.md), [`report.md`](docs/report.md) |
 | [`vision/`](vision/) | The screenshot track (planned) |
-| [`tests/`](tests/) | Unit tests: `python -m unittest discover -s tests` |
+| [`tests/`](tests/) | Unit tests, `python -m unittest discover -s tests`, and the scripted model server of the self-test |
 
-The scripts use only the Python standard library (Python 3.9 or newer). Running models needs a Murdoku Lab
-checkout, vLLM and a GPU; the analysis of existing results needs neither GPU nor vLLM.
+The scripts use only the Python standard library (Python 3.9 or newer). Running models needs the environments
+`scripts/setup_env.sh` builds and a GPU; the analysis of existing results needs neither.
 
 ## Quick start
 
-You need Linux with an NVIDIA GPU (80 GB for most models; [`docs/models.md`](docs/models.md) lists what each
-needs), vLLM 0.31.0, `bubblewrap`, and a checkout of Murdoku Lab v0.2.0 (commit `52f85f1`) with its grader
-environment (`.venv`) and tool runtime (`.tool-env`), set up as its own documentation describes.
+You need Linux x86-64 with an NVIDIA GPU (80 GB for most models; [`docs/models.md`](docs/models.md) lists what
+each needs), `git`, `curl`, `bubblewrap` and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-cp local.env.example local.env              # set MURDOKU_LAB and VLLM
+bash scripts/setup_env.sh                   # pinned checkouts and environments (about 8 GB); writes local.env
 bash scripts/prepare_sets.sh                # download the dataset at the pinned revision, build and check the inputs
-python scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --runs qwen3.5-4b-think --smoke
+python3 scripts/self_test.py                # the whole path without a GPU, against a scripted model server
+python3 scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --runs qwen3.5-4b-think --smoke
 ENV_FILE=jobs/qwen3.5-4b-think.native-smoke.env bash scripts/run_local.sh
-python scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --runs qwen3.5-4b-think
+python3 scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --runs qwen3.5-4b-think
 # run the four printed commands, one per shard (or add --slurm to get sbatch commands), then:
-python bench/summarize.py runs/qwen3.5-4b-think.native/* --queries data/validation.text.jsonl --out summary
+python3 bench/summarize.py runs/qwen3.5-4b-think.native/* --queries data/validation.text.jsonl --out summary
 ```
 
 [`docs/running.md`](docs/running.md) covers the full matrix, the large boards, reruns of infrastructure
@@ -84,8 +85,10 @@ failures, Slurm clusters and the analysis pipeline that rebuilds every table in 
 - **Inputs.** The puzzles come from Murdoku Lab's public dataset (revision `3fc8b23`) and its casebook
   (commit `52f85f1`). `scripts/prepare_sets.sh` rebuilds byte-identical input files and checks them against
   [`data/expected/sets.json`](data/expected/sets.json).
-- **Software.** Every model is pinned to a Hugging Face revision in `bench/models.json`. The reported runs used
-  vLLM 0.31.0 (torch 2.13.0) and Murdoku Lab v0.2.0.
+- **Software.** Every model is pinned to a Hugging Face revision in `bench/models.json`. [`env/`](env/) records
+  the commits of Murdoku Lab (v0.2.0) and Agent Horizon and every package version of the reported runs, including
+  vLLM 0.31.0 and torch 2.13.0; `scripts/setup_env.sh` builds them and `scripts/check_env.py` compares a machine
+  with them at the start of every job.
 - **Provenance.** Every shard writes a `manifest.json` with every protocol value, the software versions, the
   exact vLLM and harness commands, the host and the GPU. `scripts/plan_runs.py` reproduces the settings of all
   237 shard manifests of the reported runs.
@@ -107,5 +110,7 @@ numbers, and the file behind each table.
 The environment, harness, grader and puzzles are [Murdoku Lab](https://github.com/EverywhereSafety/murdoku-lab)'s.
 The *native* profile mirrors the RL-checkpoint evaluation of Agent Horizon. Models are served with
 [vLLM](https://github.com/vllm-project/vllm).
+
+Inspired by [Murdoku](https://murdoku.com/), by Manuel Garand. This is an independent, unofficial project.
 
 License: not chosen yet; decide before the repository is shared.

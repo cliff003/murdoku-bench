@@ -1,0 +1,9 @@
+# Project metadata only. This repository is a set of scripts, not an installable package; they use the
+# standard library. scripts/setup_env.sh builds the environments that run models, from env/.
+[project]
+name = "murdoku-bench"
+version = "1.0.0"
+description = "A reproducible benchmark of language-model agents on the Murdoku logic-deduction puzzle"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []

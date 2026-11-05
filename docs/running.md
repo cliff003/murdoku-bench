@@ -2,21 +2,52 @@
 
 ## Requirements
 
-- Linux with NVIDIA GPUs: one per job, with the memory [`models.md`](models.md) lists for the model and
+- Linux x86-64 with NVIDIA GPUs: one per job, with the memory [`models.md`](models.md) lists for the model and
   profile.
-- vLLM 0.31.0 in its own environment (the reported runs used torch 2.13.0).
-- A checkout of [Murdoku Lab](https://github.com/EverywhereSafety/murdoku-lab) v0.2.0 (commit `52f85f1`)
-  with its grader environment (`.venv`) and the scientific Python runtime for the model's tool calls
-  (`.tool-env`), set up as Murdoku Lab's `docs/guides/tools.md` describes.
+- `git`, `curl`, [uv](https://docs.astral.sh/uv/) (the reported environments were built with 0.9.29) and
+  Python 3.9 or newer for this repository's scripts, which use only the standard library.
 - `bubblewrap` on every GPU host: the model's Python tool runs in its sandbox.
 - About 1.5 CPU cores per parallel episode (12 for the default 8) and about 96 GB of memory per job: the
   models' Python often runs CP-SAT, which is multi-threaded.
-- Disk for model weights in the Hugging Face cache (`HF_HOME`); the 26B to 35B models take about 50 to 70 GB
-  each.
-- Python 3.9 or newer for this repository's scripts, which use only the standard library.
+- About 8 GB for the environments, and disk for model weights in the Hugging Face cache (`HF_HOME`); the 26B to
+  35B models take about 50 to 70 GB each.
 
-Machine-specific paths go into `local.env` (copy `local.env.example`): `MURDOKU_LAB`, `VLLM`, and
-optionally `AGENT_HORIZON` (its commit is recorded in each manifest), `RUNS_DIR` and `HF_HOME`.
+## Set up
+
+```bash
+bash scripts/setup_env.sh        # --prefix DIR to build elsewhere than third_party/; --no-vllm to skip the server
+```
+
+This builds the versions in [`env/`](../env/):
+
+| What | Version | Purpose |
+|---|---|---|
+| Murdoku Lab | v0.2.0, commit `52f85f1` (not a tag) | The harness, the grader and the large boards |
+| Agent Horizon | commit `1a6c18a` | Murdoku Lab imports its `long_horizon_rl` package, installed from this checkout |
+| `.venv` in the Murdoku Lab checkout | Python 3.11.14, `env/lab.txt` | The grader |
+| `.tool-env` in the Murdoku Lab checkout | Python 3.11.14, `env/tool.txt` | The model's `run_python` tool |
+| `vllm-env/` | Python 3.12.12, `env/vllm.txt`: vLLM 0.31.0, torch 2.13.0 | The model server |
+
+`.tool-env` is a complete copy of a standalone CPython, not a virtual environment. The sandbox mounts only `/usr`,
+`/lib`, `/lib64` and this directory, so the `python` of a virtual environment built on an interpreter anywhere else
+cannot start. Murdoku Lab's guide uses `python3 -m venv`, which works only when that Python lives under `/usr`. Nothing
+crashes when it fails: every `run_python` call returns an error, and the model just scores lower.
+
+The script then writes `local.env` with the machine's paths: `MURDOKU_LAB`, `AGENT_HORIZON` and `VLLM`, and
+optionally `RUNS_DIR` and `HF_HOME` (see `local.env.example`).
+
+Two checks use these environments:
+
+```bash
+python3 scripts/check_env.py     # versions compared with env/, and a probe in the real sandbox
+python3 scripts/self_test.py     # after step 1: the whole path without a GPU
+```
+
+`scripts/run_local.sh` runs the first at the start of every job. `FAIL` stops the job before it loads a model;
+`WARN` means other versions than the reported runs, whose results may not be comparable. The second plans a job
+for the 8 smoke puzzles and runs it with a scripted model server in place of vLLM (`tests/fake_vllm.py`), so
+everything except the model does its real work. It passes when the tool ran in the sandbox on every puzzle, the
+correct submissions were graded as solved and two deliberately wrong ones were not. No model's weights are involved.
 
 ## 1. Prepare the inputs
 
@@ -37,12 +68,12 @@ Murdoku Lab commit; [`data/README.md`](../data/README.md) explains the files.
 
 ```bash
 # smoke test: 8 puzzles, at most 15 turns and 60k generated tokens per puzzle
-python scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --tier A --smoke
+python3 scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --tier A --smoke
 # validation set under both profiles (the native profile skips non-thinking runs)
-python scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --tier A,B
-python scripts/plan_runs.py --shards-dir data/validation-s4 --profile lab --runs qwen3.5-4b,qwen3.5-4b-think
+python3 scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --tier A,B
+python3 scripts/plan_runs.py --shards-dir data/validation-s4 --profile lab --runs qwen3.5-4b,qwen3.5-4b-think
 # large boards: four attempts per model, 600k-token cap, 12-hour jobs
-python scripts/plan_runs.py --input data/large/large.text.jsonl --set-name large --profile native \
+python3 scripts/plan_runs.py --input data/large/large.text.jsonl --set-name large --profile native \
     --replicates 4 --gen-limit 600000 --hours 12 --tier A
 ```
 
@@ -66,7 +97,7 @@ four-GPU model (Qwen3.8-Flash-Next) needs four GPUs in `CUDA_VISIBLE_DEVICES`.
 pass your cluster's options with `--sbatch-arg`; submit from the repository root, or add `--submit`:
 
 ```bash
-python scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --tier A --slurm \
+python3 scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --tier A --slurm \
     --sbatch-arg=--partition=gpu --sbatch-arg=--account=myproject --sbatch-arg=--constraint=h100
 ```
 
@@ -76,8 +107,8 @@ runtime of our shards) unless `--hours` overrides it. Multi-GPU runs get `--gres
 ## 4. Check, summarize and rerun
 
 ```bash
-python bench/summarize.py runs/qwen3.5-4b-think.native/* --queries data/validation.text.jsonl --out summary/native
-python bench/summarize.py runs/*.native.large-r*/* --queries data/large/large.text.jsonl --sizes 16x16,24x24 \
+python3 bench/summarize.py runs/qwen3.5-4b-think.native/* --queries data/validation.text.jsonl --out summary/native
+python3 bench/summarize.py runs/*.native.large-r*/* --queries data/large/large.text.jsonl --sizes 16x16,24x24 \
     --out summary/large
 ```
 
@@ -89,10 +120,10 @@ writes `summary.csv` and `summary.md` (overall, per board size and per band, wit
 Rerun those puzzles under the same run name and summarize again; the latest valid attempt counts:
 
 ```bash
-python scripts/plan_runs.py --input summary/native/reruns/qwen3.5-4b-think.native.jsonl --profile native \
+python3 scripts/plan_runs.py --input summary/native/reruns/qwen3.5-4b-think.native.jsonl --profile native \
     --runs qwen3.5-4b-think
 # for one replicate of the large boards
-python scripts/plan_runs.py --input summary/large/reruns/qwen3.5-4b-think.native.large-r2.jsonl \
+python3 scripts/plan_runs.py --input summary/large/reruns/qwen3.5-4b-think.native.large-r2.jsonl \
     --set-name large --profile native --replicates 4 --only-replicate 2 --gen-limit 600000 --runs qwen3.5-4b-think
 ```
 
@@ -100,9 +131,9 @@ python scripts/plan_runs.py --input summary/large/reruns/qwen3.5-4b-think.native
 under a run name of its own:
 
 ```bash
-python scripts/select_episodes.py runs/qwen3.8-27b-think.lab --termination generation_limit \
+python3 scripts/select_episodes.py runs/qwen3.8-27b-think.lab --termination generation_limit \
     --queries data/validation.text.jsonl --out data/controls/qwen3.8-27b-think.lab.capped.jsonl
-python scripts/plan_runs.py --input data/controls/qwen3.8-27b-think.lab.capped.jsonl --set-name nocap \
+python3 scripts/plan_runs.py --input data/controls/qwen3.8-27b-think.lab.capped.jsonl --set-name nocap \
     --profile lab --gen-limit 0 --runs qwen3.8-27b-think
 ```
 
@@ -111,10 +142,10 @@ python scripts/plan_runs.py --input data/controls/qwen3.8-27b-think.lab.capped.j
 With every run of the study in `runs/` (the run lists are in `analysis/study.py`):
 
 ```bash
-python analysis/rescore.py --murdoku-lab "$MURDOKU_LAB" > rescore.txt   # strict replay check and tolerant scoring
-python analysis/behavior.py                                             # tool-use features
-python analysis/build_tables.py                                         # every table in results/text/
-python analysis/render_results.py                                       # results/text/RESULTS.md and the README table
+python3 analysis/rescore.py --murdoku-lab "$MURDOKU_LAB" > rescore.txt   # strict replay check and tolerant scoring
+python3 analysis/behavior.py                                             # tool-use features
+python3 analysis/build_tables.py                                         # every table in results/text/
+python3 analysis/render_results.py                                       # results/text/RESULTS.md and the README table
 ```
 
 `rescore.py` imports Murdoku Lab's scoring code at the pinned commit from the checkout with `git archive`,

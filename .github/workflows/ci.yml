@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit tests
+        run: python -m unittest discover -s tests
+      - name: The published tables match the committed CSV files
+        run: |
+          python analysis/render_results.py
+          git diff --exit-code README.md results/text/RESULTS.md
+      - name: Shell syntax
+        run: |
+          for script in bench/*.sh scripts/*.sh scripts/slurm/*.sbatch; do
+            bash -n "$script"
+          done
+      - name: Release scan
+        run: python scripts/check_release.py

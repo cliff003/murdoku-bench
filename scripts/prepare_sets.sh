@@ -9,7 +9,7 @@
 #   validation-s4/          four stratified shards, smoke.jsonl (8 puzzles) and manifest.json
 #   large/large.text.jsonl  the two large casebook boards (16x16 and 24x24), exported as text queries
 # and ends with scripts/check_sets.py, which compares every file with data/expected/sets.json.
-# MURDOKU_LAB must be a checkout of Murdoku Lab v0.2.0 (commit 52f85f1) with its .venv.
+# MURDOKU_LAB must be a checkout of Murdoku Lab v0.2.0 with its .venv; scripts/setup_env.sh builds one.
 set -euo pipefail
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -17,15 +17,15 @@ if [ -f "$REPO/local.env" ]; then
     # shellcheck disable=SC1091
     source "$REPO/local.env"
 fi
-: "${MURDOKU_LAB:?set MURDOKU_LAB to a Murdoku Lab checkout (v0.2.0, commit 52f85f1)}"
+# shellcheck disable=SC1091
+source "$REPO/env/pins.env"
+: "${MURDOKU_LAB:?set MURDOKU_LAB in local.env; scripts/setup_env.sh builds a checkout and writes the file}"
 DATA=$(mkdir -p "${1:-$REPO/data}" && cd "${1:-$REPO/data}" && pwd)
 PY="${PYTHON:-$MURDOKU_LAB/.venv/bin/python}"
-DATASET_REVISION=3fc8b232c65573cb04e6cf06a3ac984402b64460
-LAB_COMMIT=52f85f1b16d9cc99adbb6f6bd6392b16d02e71fd
 
 commit=$(git -C "$MURDOKU_LAB" rev-parse HEAD 2>/dev/null || echo unknown)
-if [ "$commit" != "$LAB_COMMIT" ]; then
-    echo "warning: $MURDOKU_LAB is at $commit, not $LAB_COMMIT (v0.2.0); the large-board prompts may differ" >&2
+if [ "$commit" != "$MURDOKU_LAB_COMMIT" ]; then
+    echo "warning: $MURDOKU_LAB is at $commit, not $MURDOKU_LAB_COMMIT (v0.2.0); the large-board prompts may differ" >&2
 fi
 
 echo "== dataset EverywhereSafety/murdoku-lab @ $DATASET_REVISION"

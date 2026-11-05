@@ -1,5 +1,6 @@
-# machine-specific settings
+# machine-specific settings and what scripts/setup_env.sh builds
 local.env
+/third_party/
 
 # planned jobs, run outputs and job logs
 /jobs/
