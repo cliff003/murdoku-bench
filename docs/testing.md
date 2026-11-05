@@ -1,17 +1,36 @@
-# Testing a fresh checkout
+# Try it on your own machine
 
-For anyone trying this repository for the first time. Steps 1 to 4 need no GPU and take about 10 minutes. Steps 5 and 6
-need one GPU with at least 80 GB of memory and take up to 2 hours each, most of it the first download of the model.
+Follow the steps in order. Each one says what to run, how long it takes and what passing looks like, so you can tell for
+yourself whether everything works. There is nothing to send to anyone. Without a GPU, stop after step 4.
 
-The goal is to find what breaks on a machine other than the one the benchmark was built on, so **please report what you see,
-also when it passes**. A score is not the point of these tests: small models solve few puzzles, and that is a valid
-result. What matters is whether the run itself was sound.
+| Step | What it shows | GPU | Time |
+|---|---|---|---|
+| 1 | The pinned environments build on this machine | No | 3 minutes, plus the first download of about 8 GB |
+| 2 | The inputs rebuild to the same bytes as the reported runs | No | 1 minute |
+| 3 | The unit tests pass, and nothing machine-specific is in the repository | No | Under 1 minute |
+| 4 | Both tracks run end to end against scripted model servers | No | 5 minutes |
+| 5 | A real model plays the text track | One | 25 minutes, plus the first download of the model (9.3 GB) |
+| 6 | A real model plays the screenshot track | One | 20 minutes |
 
-## What you need
+Steps 5 and 6 test whether the run is sound, not how good the model is. Qwen3.5-4B solves few puzzles, and the 15-turn limit
+of these short runs ends most episodes early, so **the number solved does not count**.
 
-Linux x86-64, `git`, `curl`, `tar`, `bubblewrap`, [uv](https://docs.astral.sh/uv/) and Python 3.9 or newer. About 10 GB for the
-environments, and a few more for the dataset and the 4B model's weights. Point `HF_HOME` at a disk with space if your home
-directory is small. If your home directory or scratch space is reached through a symlink, nothing special is needed.
+Run every command from the repository root. Running a step again is safe: steps 1 and 2 finish what is missing and leave
+the rest alone. Everything these steps write is ignored by git.
+
+## Before you start
+
+- **For every step:** Linux x86-64, `git`, `curl`, `tar`, `bubblewrap` (the command is `bwrap`), Python 3.9 or newer, and
+  [uv](https://docs.astral.sh/uv/), which you can install with `curl -LsSf https://astral.sh/uv/install.sh | sh`.
+- **For steps 5 and 6:** one NVIDIA GPU with 80 GB of memory and a driver for CUDA 13, 12 CPU cores and 96 GB of memory. The
+  text run of step 5 has also passed on a 48 GB card.
+- **Disk:** about 9 GB and 85,000 files in `third_party/`, 0.3 GB in `data/`, as much again in uv's cache, and 9.3 GB for the model.
+
+If your home directory has a small quota, keep the repository on a larger disk and move the caches there before step 1:
+
+```bash
+export UV_CACHE_DIR=/large/disk/uv-cache UV_PYTHON_INSTALL_DIR=/large/disk/uv-python HF_HOME=/large/disk/hf-cache
+```
 
 ## 1. Build the environments
 
@@ -19,7 +38,15 @@ directory is small. If your home directory or scratch space is reached through a
 bash scripts/setup_env.sh
 ```
 
-It ends with a summary from `scripts/check_env.py`. **Pass:** `0 failed, 0 warnings`.
+Without a GPU, add `--no-vllm`: this skips the model server and its 8 GB, and steps 2 to 4 still work.
+
+**Pass:** the last line is `0 failed, 0 warnings`.
+
+If you set `HF_HOME` above, also keep it for later shells and jobs:
+
+```bash
+echo "export HF_HOME=$HF_HOME" >> local.env
+```
 
 ## 2. Build the inputs
 
@@ -37,7 +64,8 @@ python3 -m unittest discover -s vision/tests
 python3 scripts/check_release.py
 ```
 
-**Pass:** `OK` twice, with skipped tests allowed in the second, and `0 problems`.
+**Pass:** the first two end with `OK` (`skipped=` is fine: those tests need Murdoku Lab, and step 4 runs them), and the last
+line of the third ends with `0 problems`. Lines such as `1 to rerun` in between come from the tests' own data.
 
 ## 4. The whole path without a GPU
 
@@ -45,9 +73,16 @@ python3 scripts/check_release.py
 python3 scripts/self_test.py
 ```
 
-The text track takes under a minute and the vision track about 5 minutes, with scripted model servers in place of vLLM.
-**Pass:** it prints `self-test passed: 6 correct submissions solved, 2 wrong ones rejected, the sandbox ran on all 8 puzzles`,
-then `the commands of docs/testing.md gave complete execution and coverage, 8/8 solved`, and at the end `vision track passed`.
+**Pass:** these three lines appear, in this order, and the command exits without an error:
+
+```text
+self-test passed: 6 correct submissions solved, 2 wrong ones rejected, the sandbox ran on all 8 puzzles
+vision track: the commands of docs/testing.md gave complete execution and coverage, 8/8 solved
+vision track passed
+```
+
+It prints a lot along the way. Some of it looks wrong and is expected: `WARN vLLM: no Python beside ...`, because the model
+server is a stand-in, and errors such as `probe groups failed`, from runs that are meant to fail.
 
 ## 5. A real model, text track
 
@@ -57,19 +92,18 @@ ENV_FILE=jobs/qwen3.5-4b-think.native-smoke.env bash scripts/run_local.sh
 python3 bench/summarize.py runs/qwen3.5-4b-think.native-smoke/* --queries data/validation-s4/smoke.jsonl --out summary/smoke-text
 ```
 
-On a Slurm cluster, add `--slurm` and your cluster's options to the first command (`--sbatch-arg=--partition=...`), and submit
-what it prints from the repository root.
+On a cluster, see [Running on a Slurm cluster](#running-on-a-slurm-cluster).
 
-**Pass:** all of these hold.
+**Pass:** all three of these hold.
 
-- `bench/summarize.py` ends its line for the run with `0 to rerun`, so no episode was an infrastructure failure.
-- In `summary/smoke-text/summary.md`, the `all` row has `Valid` 8, and `Turns` and `Tokens (k)` well above 0, so the
-  model's tool calls are being parsed and the episodes are running.
-- `runs/qwen3.5-4b-think.native-smoke/*/manifest.json` records `vllm` 0.31.0 and `torch` 2.13.0.
-
-The number solved does not count. The 15-turn limit of a smoke test ends most episodes early.
+- The last command prints a line for the run that ends with `0 to rerun`: no episode was an infrastructure failure.
+- In `summary/smoke-text/summary.md`, the `all` row has `Valid` 8, and `Turns` and `Tokens (k)` are well above 0: the model's
+  tool calls are being parsed.
+- `runs/qwen3.5-4b-think.native-smoke/*/manifest.json` records `"vllm": "0.31.0"` and `"torch": "2.13.0"`.
 
 ## 6. A real model, screenshot track
+
+First the episodes, then the perception probe, then the report:
 
 ```bash
 python3 scripts/plan_runs.py --shards-dir data/validation-vision-s4 --set-name vision --profile native \
@@ -88,21 +122,44 @@ source local.env
     --grades summary/smoke-vision/grades/grades.jsonl --out summary/smoke-vision/check.json
 ```
 
-**Pass:** in `summary/smoke-vision/check.json`, `execution_complete` and `coverage_complete` are `true`, and the episode
-run's `attempts/vision_preflight.json` has `"ok": true`. `measurement_valid` and the exit status of `check` depend on
-how this model reads images on 8 puzzles, so they do not count here.
+**Pass:** the last command prints `execution_complete: true` and `coverage_complete: true`, and
+`runs/qwen3.5-4b-think.native.vision-smoke/*/attempts/vision_preflight.json` has `"ok": true`.
 
-## What to report
+`measurement_valid` and the exit status of that command depend on how well this model reads 8 images, so they do not count here.
 
-Copy this into your message or issue:
+## Running on a Slurm cluster
 
-```text
-Machine:       OS, GPU model and memory, cluster or own machine
-Commit:        output of: git rev-parse --short HEAD
-Steps passed:  1 2 3 4 5 6
-First failure: the step, the exact command, and the last 30 lines of its output
-For 5 and 6:   summary/smoke-text/summary.md and summary/smoke-vision/check.json
-Confusing:     anything in the docs that was wrong or unclear
+Add these options to each `plan_runs.py` command of steps 5 and 6, with your own account and partition:
+
+```bash
+--slurm --sbatch-arg=--account=YOUR_ACCOUNT --sbatch-arg=--partition=YOUR_GPU_PARTITION --submit
 ```
 
-Do not commit `runs/`, `data/`, `jobs/`, `third_party/` or `local.env`: git ignores them, and they hold paths from your machine.
+To limit the card types, add `'--sbatch-arg=--constraint=TYPE_A|TYPE_B'`, with the quotes. Each job asks for one GPU, 12 CPU cores,
+96 GB of memory and at most 2 hours, and writes its output to `logs/`. Skip the `run_local.sh` lines: the job runs them. When
+`squeue --me` no longer lists a job, run the commands that come after it.
+
+## If something goes wrong
+
+| What you see | What it means | What to do |
+|---|---|---|
+| `uv not found`, `bwrap not found` | A requirement is missing | Install it; see [Before you start](#before-you-start) |
+| Disk quota exceeded during step 1 or 2 | The caches filled your home directory | Move them as described above, then run the step again |
+| `note: uv ...; the reported environments were built with uv ...` | Another uv version; the lock files still pin every package | Nothing |
+| `... is at X, not Y; move it away or use --prefix` | `third_party/` holds another checkout, and setup will not touch it | Delete `third_party/` and `local.env`, then run step 1 again |
+| `WARN ... packages differ` or `WARN ... the reported runs used ...` | The environments are not the pinned ones, usually because `local.env` points at others | Delete `local.env` and run step 1 again; results from other versions may not be comparable |
+| `FAIL tool runtime` | The model's Python tool cannot run in the sandbox | Try `bwrap --ro-bind / / --dev /dev --proc /proc true`. If that fails too, this host does not allow it: use another host or ask its administrator. A job checks this again on its GPU host |
+| `FAIL rasterizer` | Node.js or resvg-js is missing | Run step 1 again, without `--no-vision` |
+| `DIFFERS` in step 2 | An input does not match, usually because `MURDOKU_LAB` in `local.env` points at another checkout | Delete `local.env` and run steps 1 and 2 again |
+| A job waits with `Resources` or `ReqNodeNotAvail` | The cards you asked for are busy | Wait, or allow more card types |
+| `vLLM exited during start-up` or `vLLM not healthy` | The server did not start | Read `vllm.log` in the shard's folder under `runs/`, then find the message in this table |
+| `CUDA-capable device(s) is/are busy or unavailable` | Something on that host is holding the GPU; not a model failure | Run the job again, on another host if it repeats |
+| The NVIDIA driver is too old | torch 2.13.0 needs a driver for CUDA 13 | Use a host with a newer driver |
+| Out of memory while the model loads | The card is too small or in use | Use a free card with more memory |
+| The model download fails | The GPU host may have no internet access | Download `Qwen/Qwen3.5-4B` into `HF_HOME` on a host that has it |
+| Step 5 does not end with `0 to rerun` | Some episodes were infrastructure failures, not model failures | Open `attempts/<puzzle>/<puzzle>.json` in the shard's folder: `result.termination` and the `error` entries in `events` say why |
+
+To repeat step 5 or 6 from a clean state, delete its folders under `runs/` first: each new run adds a folder, and the reports read
+them all together.
+
+Still stuck? Open an issue with the exact command and the last 30 lines of its output.

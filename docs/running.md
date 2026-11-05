@@ -1,9 +1,11 @@
 # Running the benchmark
 
+For a first try on a new machine, start with [`testing.md`](testing.md). This page covers full runs.
+
 ## Requirements
 
-- Linux x86-64 with NVIDIA GPUs: one per job, with the memory [`models.md`](models.md) lists for the model and
-  profile.
+- Linux x86-64 with NVIDIA GPUs: one per job, with a driver for CUDA 13 (torch 2.13.0 needs it) and the memory
+  [`models.md`](models.md) lists for the model and profile.
 - `git`, `curl`, `tar`, [uv](https://docs.astral.sh/uv/) (the reported environments were built with 0.9.29) and
   Python 3.9 or newer for this repository's scripts, which use only the standard library.
 - `bubblewrap` on every GPU host: the model's Python tool runs in its sandbox.

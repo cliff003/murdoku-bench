@@ -14,7 +14,8 @@ The screenshot track: the same 106 puzzles with the board as an image, under the
   builds and checks the screenshot inputs; `scripts/self_test.py` runs both tracks.
 - The DejaVu Sans files the frames were rendered with, in `vision/raster/fonts/`.
 - The code of MPP-1, a second screenshot protocol in pilot. It is not frozen and cannot be planned yet.
-- `docs/testing.md`, for trying a fresh checkout.
+- `docs/testing.md`, which walks through a fresh checkout on its own: commands, times, what passing looks like and
+  what to do when it does not.
 
 ## text-v1 (unreleased)
 

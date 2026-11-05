@@ -67,18 +67,18 @@ solution with the true clues. Tables and definitions: [`results/vision/RESULTS.m
 | [`analysis/`](analysis/) | `study.py` (which runs form each table and test family), `rescore.py` (strict versus format-tolerant replay), `behavior.py` (tool-use features), `build_tables.py` (all result tables), `render_results.py` (Markdown views of them) |
 | [`data/expected/`](data/expected/) | SHA-256 hashes and puzzle ids of the evaluation inputs |
 | [`results/text/`](results/text/), [`results/vision/`](results/vision/) | The result tables of each track (CSV) and its `RESULTS.md` |
-| [`docs/`](docs/) | [`protocol.md`](docs/protocol.md), [`models.md`](docs/models.md), [`metrics.md`](docs/metrics.md), [`running.md`](docs/running.md), [`report.md`](docs/report.md), [`vision.md`](docs/vision.md) (the screenshot track), [`testing.md`](docs/testing.md) (trying a fresh checkout) |
+| [`docs/`](docs/) | [`protocol.md`](docs/protocol.md), [`models.md`](docs/models.md), [`metrics.md`](docs/metrics.md), [`running.md`](docs/running.md), [`report.md`](docs/report.md), [`vision.md`](docs/vision.md) (the screenshot track), [`testing.md`](docs/testing.md) (try it on your own machine) |
 | [`vision/`](vision/) | The screenshot track's code: input preparation, the episode and probe modules, grading and reports, the pinned rasterizer and its fonts, and its tests |
 | [`tests/`](tests/) | Unit tests, `python3 -m unittest discover -s tests`, and the scripted model server of the self-test |
 
 The scripts use only the Python standard library (Python 3.9 or newer). Running models needs the environments
 `scripts/setup_env.sh` builds and a GPU; the analysis of existing results needs neither. First time here?
-[`docs/testing.md`](docs/testing.md) walks through a fresh checkout, with what each step should print.
+[`docs/testing.md`](docs/testing.md) walks through a fresh checkout: what to run, how long it takes, what passing looks like and what to do when it does not.
 
 ## Quick start
 
-You need Linux x86-64 with an NVIDIA GPU (80 GB for most models; [`docs/models.md`](docs/models.md) lists what
-each needs), `git`, `curl`, `tar`, `bubblewrap` and [uv](https://docs.astral.sh/uv/).
+You need Linux x86-64 with an NVIDIA GPU (a driver for CUDA 13, and 80 GB for most models; [`docs/models.md`](docs/models.md)
+lists what each needs), `git`, `curl`, `tar`, `bubblewrap` and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 bash scripts/setup_env.sh                   # pinned checkouts and environments (about 8 GB); writes local.env
