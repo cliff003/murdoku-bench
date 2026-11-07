@@ -139,6 +139,49 @@ thinking, context feedback, sampling and 2-hour episode limit. It differs in fou
   grader are the same;
 - our base seed is 42, the script's 0.
 
+## Murdoku Bench v2
+
+The v2 problem sets replace the validation set as the main test: the released validation puzzles come from the
+same pipeline that produced the training trajectories, so v2 adds problems that no model solved or was selected
+on. They are the dataset `EverywhereSafety/murdoku-bench` at tag v2.0 (`BENCH_V2_REPO` and `BENCH_V2_REVISION` in
+`env/pins.env`), in three bundles with the layout of the released dataset (`query_rollouts.jsonl`, `images/`,
+`receipt.json`):
+
+| Bundle | Rows | Theme |
+|---|---|---|
+| `main/` | text: test 1,060 (1,000 classic boards 6x6 to 9x9, and the course ladder: 10 boards each at 10x10, 12x12, 14x14, 16x16, 20x20 and 24x24), validation 46; fluent screenshots: test 1,000, validation 40 (classic boards) | written by a language model, the same step that themed the released dataset; the same theme for a case's text and screenshot rows |
+| `casebook/` | the lite subset (200 test cases, 20 per classic cell) as text and as casebook screenshots | setting packs |
+| `lite-preset/` | the lite subset as text | preset names |
+
+The system prompt, tool schemas and environment fields are those of the released rows; the prompts state no
+generation rule. `scripts/prepare_sets_v2.sh` turns the bundles into the input files and shards (docs/running.md).
+
+### The native-v2 profile
+
+All v2 runs use `native-v2`: the `native` budget above with three changes.
+
+1. **Sampling.** Each run samples with its model's official thinking-mode values: the model card at the pinned
+   revision, else the repository's `generation_config.json`, else temperature 1.0 and top-p 0.95 with no
+   penalties. The values and their source are the run's `sampling` entry in `bench/models.json` (table in
+   `docs/models.md`); a run without one is not planned. A model whose card gives other values for images (such as
+   Qwen3-VL-4B-Thinking) uses them on the screenshot track. For the Qwen3.5 models the values are those of
+   `native`; for the others they differ, so their v2 scores are not comparable with their `native` scores.
+2. **Episode time.** An episode may run for 4 hours instead of 2. The limit only guards against failures: an
+   episode that reaches it is investigated, rerun if the cause was the infrastructure and counted as a failure
+   otherwise.
+3. **Tool exits.** When the model's own code makes the isolated Python process exit (for example a brute-force
+   search that exhausts the memory), the error goes back to the model as the tool's result and the episode
+   continues, as the tool already does for timeouts and memory errors. Under `native` the harness ends such an
+   episode as `request_or_environment_failure`, an infrastructure failure that is rerun. `bench/run_episodes.py
+   --tool-exit observation` does this; `episodes.json` counts the exits per puzzle.
+
+Everything else is `native`: 131k context cleared from 49k to 32k, at most 50 turns of up to 81,920 tokens,
+300k generated tokens per puzzle (600k on the course ladder), thinking and context feedback on, earlier reasoning
+replayed, one attempt per puzzle with seed 42 plus the turn index, eight episodes per GPU.
+
+`native-v2-t100` is `native-v2` with at most 100 turns. It is only a sensitivity check of the turn limit, reported
+next to the main results, never instead of them.
+
 ## Smoke test
 
 Before running a model on the full set, run it on `smoke.jsonl` with at most 15 turns and 60k generated

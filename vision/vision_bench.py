@@ -5,9 +5,13 @@ p (murdoku_lab.evaluation.tools.p, which already has --asset-root) and a corouti
 runs one screenshot puzzle through murdoku_lab.evaluation.tools.main. The harness itself is not
 copied or changed; this module patches three names inside this process only:
 
-- IllustratedMurdokuEnvironment.render_png renders every in-episode frame in the fluent style (the
-  style of the published screenshots) with the kit's own pinned rasterizer (kit_raster: resvg-js
-  2.6.2, system fonts off, a sha-pinned DejaVu manifest). Text episodes never render images.
+- IllustratedMurdokuEnvironment.render_png renders every in-episode frame in the style of the rows'
+  published screenshots (casebook_frames.frame_style(): KIT_FRAME_STYLE, default fluent). Fluent frames go
+  through the kit's own pinned rasterizer (kit_raster: resvg-js 2.6.2, system fonts off, a sha-pinned DejaVu
+  manifest). Casebook frames (Murdoku Bench v2) are drawn by Murdoku Lab's art commit in a separate process
+  (casebook_frames.py, casebook_render.py) from the row's own case and theme and the scratchpad's placements
+  and marks, with the Lab's bundled fonts; the preflight then requires the revision-0 frame to be the
+  published image byte for byte. Text episodes never render images.
 - tools.frame_message (imported by name at tools.py:7, so the patch goes on the tools module)
   stores each frame as OUT/<uid>.frame-NNN.png and logs it in OUT/<uid>.frames.jsonl.
 - urllib.request.urlopen logs every /tokenize and /chat/completions call of an episode in
@@ -80,6 +84,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+import casebook_frames
 import image_tokens
 import kit_raster
 from lab_commit import assert_lab_commit
@@ -308,7 +313,7 @@ class _Audit:
                 "turn": self.chat_calls - 1,
                 "revision": image_request.get("revision", 0),
                 "scope": image_request.get("scope", "board"),
-                "style": FRAME_STYLE,
+                "style": render.get("style") or casebook_frames.frame_style(),
                 "svg_style": render.get("svg_style"),
                 "png": name,
                 "sha256": hashlib.sha256(data).hexdigest(),
@@ -341,13 +346,25 @@ class _Audit:
 # ----------------------------------------------------------------------------- patches
 
 def _render_png(self, *, scope="full", style="art"):
-    """Every frame in FRAME_STYLE through the kit rasterizer; the harness's style is ignored."""
+    """Every frame in the shard's frame style; the harness's style is ignored.
+
+    Fluent frames: the generator commit's SVG through the kit rasterizer. Casebook frames: the art commit's
+    renderer in its own process, from the row's case and theme and this environment's scratchpad, with the
+    arguments the environment's own observe() passes (revision, done, terminal, last event).
+    """
     del style
     start = time.monotonic()
+    if casebook_frames.frame_style() == "casebook":
+        data, info = casebook_frames.render(self.record, self.pad, revision=len(self.events), done=self.done,
+                                            terminal=self.visual_terminal,
+                                            last_event=self.events[-1] if self.events else None, scope=scope)
+        self._kit_last_render = {"style": "casebook", "svg_style": info.get("svg_style"),
+                                 "seconds": round(time.monotonic() - start, 3)}
+        return data
     svg = self.render_svg(scope=scope, style=FRAME_STYLE)
     data = _png(svg)
     match = _STYLE.search(svg)
-    self._kit_last_render = {"svg_style": match.group(1) if match else None,
+    self._kit_last_render = {"style": FRAME_STYLE, "svg_style": match.group(1) if match else None,
                              "seconds": round(time.monotonic() - start, 3)}
     return data
 
@@ -600,6 +617,8 @@ def shard_sizes(args, errors):
 
 
 def _revision0_png(record):
+    if casebook_frames.frame_style() == "casebook":
+        return casebook_frames.render(record)[0]
     case = Case.from_json(record["murdoku_case"])
     theme = Theme.from_json(record["murdoku_theme"]) if record.get("murdoku_theme") else canonical_theme(case)
     return _png(board_svg(public_observation(Scratchpad(case, theme)), style=FRAME_STYLE))
@@ -710,6 +729,15 @@ async def preflight(args, record):
                         "seconds": round(time.monotonic() - start, 3)}
     if tuple(r0_size) != reference:
         errors.append(f"revision-0 render is {_size_key(r0_size)}, expected {_size_key(reference)}")
+    report["render"]["frame_style"] = casebook_frames.frame_style()
+    # A casebook frame comes from the commit and fonts that drew the published image, so revision 0 must be that
+    # image exactly; a difference means another renderer, font set or theme, and frames would not match the row.
+    if casebook_frames.frame_style() == "casebook":
+        report["render"]["revision0_is_published"] = r0_png == pub_png
+        if r0_png != pub_png:
+            errors.append("casebook revision-0 render differs from the published image "
+                          f"(sha256 {report['render']['revision0_sha256'][:12]} vs "
+                          f"{report['render']['published_sha256'][:12]})")
     r0_url = "data:image/png;base64," + base64.b64encode(r0_png).decode("ascii")
 
     shard = await asyncio.to_thread(shard_sizes, args, errors)

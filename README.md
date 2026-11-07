@@ -11,6 +11,7 @@ sources with the scripts in this repository.
 |---|---|---|
 | Text | the text view of the 106 puzzles of Murdoku Lab's released validation split, and two large casebook boards (16×16, 24×24) | Complete: 33 validation runs of 19 model configurations, large boards for 17 models; results in [`results/text/`](results/text/) |
 | Screenshot | the same 106 puzzles with the board drawn as an image; clues, people and rules stay in text | Four models complete: episodes with and without the true scene text, and a perception probe; results in [`results/vision/`](results/vision/). A second protocol, MPP-1, is a pilot and not frozen; see [`docs/vision.md`](docs/vision.md) |
+| v2 | new problems no model solved or was selected on ([`EverywhereSafety/murdoku-bench`](https://huggingface.co/datasets/EverywhereSafety/murdoku-bench) v2.0): 1,000 classic boards, a course ladder from 10×10 to 24×24, and a lite subset in three themes; text, fluent and casebook screenshots | Inputs and the `native-v2` profile are in place ([`docs/protocol.md`](docs/protocol.md#murdoku-bench-v2)); runs in progress |
 
 ## Results at a glance (text track)
 

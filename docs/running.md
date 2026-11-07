@@ -86,6 +86,37 @@ Run names have the form `<run>.<profile>[.<set>][-smoke][-r<replicate>]`, for ex
 `qwen3.5-4b-think.native` or `qwen3.8-27b-think.native.large-r2`. Replicate *k* is seeded with
 42 + 1000 (*k* − 1). Select runs with `--tier` (A, B, opt) and `--runs` (names from `models.json`).
 
+### Murdoku Bench v2
+
+```bash
+# the v2.0 sets: download (private dataset; the token needs read access) or point at a local copy
+BENCH_V2_SOURCE=/path/to/murdoku-bench-v2.0 bash scripts/prepare_sets_v2.sh
+# smoke test on the validation rows
+python3 scripts/plan_runs.py --shards-dir data/v2/v2dev.text-s1 --set-name v2dev --profile native-v2 \
+    --runs qwen3.5-4b-think --smoke
+# the main test as text in 16 shards, the course ladder with the 600k cap
+python3 scripts/plan_runs.py --shards-dir data/v2/v2test.text-s16 --set-name v2test --profile native-v2 \
+    --runs qwen3.5-4b-think
+python3 scripts/plan_runs.py --shards-dir data/v2/v2ladder.text-s2 --set-name v2ladder --profile native-v2 \
+    --gen-limit 600000 --runs qwen3.5-4b-think
+# fluent screenshots of the main test, casebook screenshots of the lite subset
+python3 scripts/plan_runs.py --shards-dir data/v2/v2test.vision-fluent-s12 --set-name v2test-vision-fluent \
+    --profile native-v2 --bench-module vision_bench --frame-style fluent --asset-root data/v2/release/main \
+    --runs qwen3.5-4b-think
+python3 scripts/plan_runs.py --shards-dir data/v2/v2lite.vision-casebook-s4 --set-name v2lite-vision-casebook \
+    --profile native-v2 --bench-module vision_bench --frame-style casebook --asset-root data/v2/release/casebook \
+    --runs qwen3.5-4b-think
+# the theme comparison on the lite subset, and the turn-limit check
+python3 scripts/plan_runs.py --shards-dir data/v2/v2lite-themeA.text-s4 --set-name v2lite-themeA \
+    --profile native-v2 --runs qwen3.5-4b-think
+python3 scripts/plan_runs.py --shards-dir data/v2/v2lite.text-s4 --set-name v2lite --profile native-v2-t100 \
+    --runs qwen3.5-4b-think
+```
+
+`prepare_sets_v2.sh` checks the sets against their `SHA256SUMS` and every file it writes against
+`data/expected/sets-v2.json`. The shards come in several counts (`-s8` to `-s24` for the main test) so that each job
+of a slow or fast model takes about the same time; the count changes only how puzzles are grouped into jobs.
+
 ## 3. Run jobs
 
 **On one machine.** Run the printed commands, one job per GPU:

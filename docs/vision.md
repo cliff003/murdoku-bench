@@ -42,6 +42,24 @@ patches that commit's harness and renderer.
 Rows of `V` and `VT` are checked before a job starts (`vision/check_assets.py`): every image must exist and match the
 dataset's `receipt.json`.
 
+### Casebook frames (Murdoku Bench v2)
+
+The v2 sets (docs/protocol.md) have screenshots in two styles: fluent, as above, and casebook, the illustrated style of
+Murdoku Lab's art commit (`MURDOKU_LAB_ART_COMMIT` in `env/pins.env`). Frames are drawn in the style of the rows'
+published images; `scripts/plan_runs.py --frame-style casebook` sets it for a casebook set and refuses a style that does
+not match the image names (`images/<case>-<style>.png`).
+
+The episode harness runs at the generator commit, which has no casebook style, and one process cannot import two
+versions of Murdoku Lab. So each casebook frame is drawn by `vision/casebook_render.py` in a second checkout at the
+art commit (`scripts/setup_env.sh` builds it and writes `KIT_CASEBOOK_LAB` and `KIT_CASEBOOK_PYTHON` into
+`local.env`), called through `vision/casebook_frames.py` with the row's own case and theme and the scratchpad's
+placements and marks. The recipe is the published images' (`board_svg(public_observation(...), style="casebook",
+theme="day")`, rasterized with the Lab's bundled fonts), so the preflight requires the revision-0 frame to equal the
+published image byte for byte. The theme is taken from the row as it is: the generator commit drops the setting
+pack's casebook fields (`setting_id`, `visual`) when it reads a theme.
+
+Under the `native-v2` profile the episode budget, sampling and tool-exit rule are those of the text track.
+
 ## Perception probe
 
 The probe asks the model to transcribe a board into JSON: one request per group, with no tools and no episode.

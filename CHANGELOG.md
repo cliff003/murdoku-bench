@@ -1,5 +1,27 @@
 # Changelog
 
+## v2 (unreleased)
+
+Murdoku Bench v2: new problem sets that no model solved or was selected on, and the `native-v2` profile.
+
+### Added
+
+- `scripts/prepare_sets_v2.sh` builds the inputs from the v2.0 sets (`EverywhereSafety/murdoku-bench`, tag v2.0):
+  the main test (1,000 classic boards), the course ladder (60 boards from 10x10 to 24x24), the lite subset with three
+  themes, fluent and casebook screenshots, and their shards; `data/expected/sets-v2.json` pins every file.
+- The `native-v2` and `native-v2-t100` profiles (docs/protocol.md): official per-model sampling (`sampling` entries in
+  `bench/models.json`, with sources), 4-hour episodes, and Python tool exits returned to the model
+  (`bench/run_episodes.py --tool-exit observation`).
+- Casebook frames for screenshot runs (`vision/casebook_frames.py`, `vision/casebook_render.py`), drawn by Murdoku
+  Lab's art commit in a second checkout that `scripts/setup_env.sh` builds; `scripts/plan_runs.py --frame-style`.
+- `scripts/extract_validation.py` selects rows by split, view, variant, board size and case list.
+- `scripts/check_sets.py --expected` and `--write`.
+
+### Changed
+
+- `scripts/slurm/run_shard.sbatch` asks for 8 CPUs instead of 12: with 8 parallel episodes no thread waited for a CPU
+  at 8, and the model's tool code runs single-threaded. The v1 inputs, profiles and their job files are unchanged.
+
 ## vision-v1 (unreleased)
 
 The screenshot track: the same 106 puzzles with the board as an image, under the *native* budget, for four models.

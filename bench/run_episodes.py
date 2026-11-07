@@ -22,6 +22,14 @@ Each puzzle gets its own directory, OUT/<prompt_uid>/, holding the harness outpu
 A run whose models.json entry names a "request_filter" (request_filters.py) gets it installed
 before the harness starts; episodes.json records which one ran.
 
+--tool-exit observation (the native-v2 profiles): when the model's own code makes the isolated Python
+process exit (Agent Horizon's python_tool raises RuntimeError("isolated Python tool exited: ...")), the
+harness would end the episode as request_or_environment_failure, an infrastructure failure. With this
+option the error goes back to the model as the tool's result ({"error": ..., "output": "", "done": False},
+the shape of the tool's own timeout and memory-error results) and the episode continues; every
+run_python call starts a new process anyway. Only this exception is caught; episodes.json counts the
+exits per puzzle.
+
 Usage, from the Murdoku Lab checkout:
     python /path/to/murdoku-bench/bench/run_episodes.py --input shard.jsonl --out OUT/attempts \\
         --parallel 8 --episode-timeout 7200 -- --endpoint OUT/endpoint.json --turns 50 --tokens 81920 ...
@@ -33,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextvars
 import importlib
 import json
 import sys
@@ -42,6 +51,35 @@ from pathlib import Path
 import request_filters
 
 RESERVED = ("--input", "--out", "--parallel")
+TOOL_EXIT_PREFIX = "isolated Python tool exited"
+TOOL_EXIT_MODES = ("", "observation")
+_PUZZLE = contextvars.ContextVar("run_episodes_puzzle", default=None)
+TOOL_EXITS = {}
+
+
+def tool_exit_as_observation():
+    """Return a Python tool exit to the model as the tool's result instead of ending the episode.
+
+    Patches the name murdoku_lab.environment.tools.run_python (the environment calls it by that name),
+    in this process only; idempotent.
+    """
+    import murdoku_lab.environment.tools as environment_tools
+
+    original = getattr(environment_tools.run_python, "_bench_original", environment_tools.run_python)
+
+    async def run_python(*args, **kwargs):
+        try:
+            return await original(*args, **kwargs)
+        except RuntimeError as exc:
+            if not str(exc).startswith(TOOL_EXIT_PREFIX):
+                raise
+            uid = _PUZZLE.get()
+            TOOL_EXITS[uid] = TOOL_EXITS.get(uid, 0) + 1
+            return {"error": str(exc), "output": "", "done": False}
+
+    run_python._bench_original = original
+    environment_tools.run_python = run_python
+    return original
 
 
 def load_records(path):
@@ -127,6 +165,7 @@ async def run_all(bench, records, out, parallel, episode_timeout, bench_args, lo
             )
             if episode_timeout:
                 namespace.request_timeout = max(1, min(int(namespace.request_timeout), int(episode_timeout)))
+            _PUZZLE.set(uid)  # each worker is its own task, so this names the puzzle for the tool-exit counter
             start = time.monotonic()
             try:
                 await asyncio.wait_for(bench.main(namespace), timeout=episode_timeout or None)
@@ -163,6 +202,9 @@ def main(argv=None):
     parser.add_argument("--episode-timeout", type=float, default=0, help="seconds per puzzle; 0 means no limit")
     parser.add_argument("--bench-module", default="murdoku_lab.evaluation.tools",
                         help="module providing the harness parser p and coroutine main(args)")
+    parser.add_argument("--tool-exit", default="", choices=TOOL_EXIT_MODES,
+                        help="observation: a Python tool exit is returned to the model and the episode goes on "
+                             "(default: the harness ends the episode as an infrastructure failure)")
     args = parser.parse_args(own)
     clash = [flag for flag in bench_args if flag.split("=")[0] in RESERVED]
     if clash:
@@ -180,6 +222,9 @@ def main(argv=None):
         request_filters.install(request_filter)
         print(f"[run_episodes] request filter {request_filter}: "
               + request_filters.FILTERS[request_filter].__doc__.splitlines()[0])
+    if args.tool_exit == "observation":
+        tool_exit_as_observation()
+        print("[run_episodes] Python tool exits are returned to the model as tool results")
     records = load_records(args.input)
     started = time.time()
     counts = asyncio.run(run_all(bench, records, out, args.parallel, args.episode_timeout, bench_args))
@@ -192,6 +237,9 @@ def main(argv=None):
     }
     if request_filter:
         summary["request_filter"] = request_filter
+    if args.tool_exit:
+        summary["tool_exit"] = args.tool_exit
+        summary["tool_exits"] = dict(sorted((uid, n) for uid, n in TOOL_EXITS.items() if uid))
     write_json(out / "episodes.json", summary)
     print("[run_episodes] " + json.dumps(summary))
 

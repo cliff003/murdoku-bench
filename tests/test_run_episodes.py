@@ -115,5 +115,106 @@ class RunEpisodesTest(unittest.TestCase):
             self.run_wrapper()
 
 
+# A stand-in for murdoku_lab.environment.tools: run_python as Agent Horizon's tool behaves when the model's code
+# makes the isolated process exit, and a bench whose episode makes one such call.
+FAKE_TOOLS = textwrap.dedent(
+    """
+    async def run_python(code=None, timeout=30, workspace=None, path=None):
+        if code == "exit":
+            raise RuntimeError("isolated Python tool exited: Killed")
+        if code == "other":
+            raise RuntimeError("something else")
+        return {"output": "ok", "done": False}
+    """
+)
+TOOL_BENCH = textwrap.dedent(
+    """
+    import argparse, json
+    from pathlib import Path
+    import murdoku_lab.environment.tools as tools
+
+    p = argparse.ArgumentParser()
+    p.add_argument("--input")
+    p.add_argument("--out")
+    p.add_argument("--parallel", type=int)
+    p.add_argument("--request-timeout", type=int, default=600)
+
+    async def main(args):
+        query = json.loads(Path(args.input).read_text().splitlines()[0])["query"]
+        uid, out = query["prompt_uid"], Path(args.out)
+        observation = await tools.run_python(code=query["code"])
+        result = {"case_id": uid, "reward": 0.0, "termination": "turn_limit", "turns": 1, "generated_tokens": 1,
+                  "seconds": 0.0, "submit_turn": None, "score": None}
+        (out / f"{uid}.json").write_text(json.dumps({"result": result, "events": [{"observation": observation}]}))
+    """
+)
+
+
+class ToolExitTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        package = self.root / "murdoku_lab" / "environment"
+        package.mkdir(parents=True)
+        (self.root / "murdoku_lab" / "__init__.py").write_text("")
+        (package / "__init__.py").write_text("")
+        (package / "tools.py").write_text(FAKE_TOOLS)
+        (self.root / "toolbench.py").write_text(TOOL_BENCH)
+        self.saved = {name: module for name, module in sys.modules.items() if name.startswith("murdoku_lab")}
+        for name in list(self.saved) + ["toolbench"]:
+            sys.modules.pop(name, None)
+        sys.path.insert(0, str(self.root))
+        run_episodes.TOOL_EXITS.clear()
+
+    def tearDown(self):
+        sys.path.remove(str(self.root))
+        for name in [n for n in sys.modules if n.startswith("murdoku_lab") or n == "toolbench"]:
+            sys.modules.pop(name)
+        sys.modules.update(self.saved)
+        self.tmp.cleanup()
+
+    def episodes(self, *extra):
+        rows = [{"query": {"prompt_uid": "a", "code": "exit"}}, {"query": {"prompt_uid": "b", "code": "fine"}}]
+        shard = self.root / "shard.jsonl"
+        shard.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        out = self.root / "run" / "attempts"
+        run_episodes.main(["--input", str(shard), "--out", str(out), "--parallel", "2", "--bench-module", "toolbench",
+                           *extra, "--"])
+        return out
+
+    def test_an_exit_becomes_the_tools_result(self):
+        import murdoku_lab.environment.tools as tools
+
+        run_episodes.tool_exit_as_observation()
+        run_episodes.tool_exit_as_observation()  # idempotent: the original stays the one wrapped
+        self.assertEqual(asyncio_run(tools.run_python(code="exit")),
+                         {"error": "isolated Python tool exited: Killed", "output": "", "done": False})
+        self.assertEqual(asyncio_run(tools.run_python(code="fine"))["output"], "ok")
+        with self.assertRaises(RuntimeError):
+            asyncio_run(tools.run_python(code="other"))
+
+    def test_with_the_option_the_episode_goes_on_and_exits_are_counted(self):
+        out = self.episodes("--tool-exit", "observation")
+        record = json.loads((out / "a" / "a.json").read_text())
+        self.assertEqual(record["result"]["termination"], "turn_limit")
+        self.assertTrue(record["events"][0]["observation"]["error"].startswith("isolated Python tool exited"))
+        episodes = json.loads((out / "episodes.json").read_text())
+        self.assertEqual((episodes["tool_exit"], episodes["tool_exits"], episodes["error"]), ("observation", {"a": 1}, 0))
+
+    def test_without_it_an_exit_is_an_infrastructure_failure(self):
+        out = self.episodes()
+        record = json.loads((out / "a" / "a.json").read_text())
+        self.assertEqual(record["result"]["termination"], "request_or_environment_failure")
+        episodes = json.loads((out / "episodes.json").read_text())
+        self.assertNotIn("tool_exit", episodes)
+        self.assertEqual(episodes["error"], 1)
+
+
+def asyncio_run(coroutine):
+    import asyncio
+
+    return asyncio.run(coroutine)
+
+
 if __name__ == "__main__":
     unittest.main()

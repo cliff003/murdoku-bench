@@ -188,6 +188,33 @@ class GuardTest(SubmitTestCase):
         self.rejects("runs under --profile native", "--input", self.vision_input(), "--set-name", "vision",
                      "--bench-module", "vision_bench", "--asset-root", self.assets, "--runs", "qwen3.5-4b-think")
 
+    def test_native_v2_screenshots_with_the_vision_sampling(self):
+        self.submit("--input", self.vision_input(), "--set-name", "vision", "--profile", "native-v2",
+                    "--bench-module", "vision_bench", "--asset-root", self.assets, "--runs", "qwen3-vl-4b-think")
+        env = self.env("qwen3-vl-4b-think.native-v2.vision")
+        self.assertEqual((env["PRESENCE_PENALTY"], env["TOP_K"], env["TOOL_EXIT"]), ("0.0", "20", "observation"))
+        self.assertIn("VL", env["SAMPLING_SOURCE"])
+        self.assertNotIn("KIT_FRAME_STYLE", env)
+
+    def test_frame_style_follows_the_published_images(self):
+        casebook = self.write("casebook.jsonl", [vision_row("aaa-vision", image="images/aaa-casebook.png")])
+        (self.assets / "images" / "aaa-casebook.png").write_bytes(b"\x89PNG fake")
+        common = ("--input", casebook, "--set-name", "vision-casebook", "--profile", "native-v2",
+                  "--bench-module", "vision_bench", "--asset-root", self.assets, "--runs", "qwen3.5-4b-think")
+        self.rejects("plan them with --frame-style casebook", *common)
+        self.rejects("have no fluent image", *common, "--frame-style", "fluent")
+        self.submit(*common, "--frame-style", "casebook")
+        self.assertEqual(self.env("qwen3.5-4b-think.native-v2.vision-casebook")["KIT_FRAME_STYLE"], "casebook")
+        self.clear_jobs()
+        self.rejects("have no casebook image", "--input", self.vision_input(), "--set-name", "vision",
+                     "--profile", "native-v2", "--bench-module", "vision_bench", "--asset-root", self.assets,
+                     "--frame-style", "casebook", "--runs", "qwen3.5-4b-think")
+
+    def test_frame_style_needs_vision_bench(self):
+        text = self.write("text.jsonl", [text_row("aaa")])
+        self.rejects("only applies with --bench-module vision_bench", "--input", text, "--frame-style", "casebook",
+                     "--runs", "qwen3.5-4b-think")
+
     def test_bench_modules_run_vision_rows_only(self):
         text = self.write("text.jsonl", [text_row("aaa")])
         self.rejects("runs vision rows only", "--input", text, "--profile", "native",

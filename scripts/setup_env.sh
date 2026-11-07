@@ -12,6 +12,9 @@
 #                           for machines that only analyse results or run the self-test
 #   node/, raster/          Node.js and resvg-js (vision/raster/package-lock.json), the screenshot track's
 #                           rasterizer; --no-vision skips them, for text runs only
+#   murdoku-lab-art/        Murdoku Lab at the art commit (MURDOKU_LAB_ART_COMMIT) with its own .venv and the
+#                           rasterizer's node_modules linked in: it draws the casebook frames of Murdoku Bench v2
+#                           (vision/casebook_render.py); skipped with --no-vision
 # Then it writes local.env if there is none and runs scripts/check_env.py.
 #
 # Needs git, curl, tar, bubblewrap and uv, on Linux x86-64: the lock files are for that platform. uv's cache and
@@ -70,6 +73,7 @@ HORIZON="$PREFIX/agent-horizon"
 VLLM_ENV="$PREFIX/vllm-env"
 NODE_DIR="$PREFIX/node"
 RASTER="$PREFIX/raster"
+ART="$PREFIX/murdoku-lab-art"
 
 # A shallow fetch of one commit: nothing else in either repository is needed, and a branch that moves
 # later cannot change what is checked out. Servers that refuse it get a full fetch.
@@ -142,6 +146,15 @@ if [ "$WITH_VISION" = 1 ]; then
         cp "$REPO/vision/raster/package.json" "$REPO/vision/raster/package-lock.json" "$RASTER/"
         (cd "$RASTER" && PATH="$NODE_DIR/bin:$PATH" npm ci --silent --no-audit --no-fund)
     fi
+
+    # Casebook frames (Murdoku Bench v2) come from the Lab commit that drew the published casebook images. Its
+    # rasterizer runs node from the checkout root, so the pinned resvg-js is linked in as node_modules.
+    echo "== casebook renderer"
+    pinned_checkout "$MURDOKU_LAB_REPO" "$MURDOKU_LAB_ART_COMMIT" "$ART"
+    [ -x "$ART/.venv/bin/python" ] || uv venv -q --managed-python --python "$LAB_PYTHON" "$ART/.venv"
+    uv pip install -q --python "$ART/.venv/bin/python" --no-deps -r "$REPO/env/lab.txt" -e "$HORIZON" -e "$ART"
+    uv pip check -q --python "$ART/.venv/bin/python"
+    ln -sfn "$RASTER/node_modules" "$ART/node_modules"
 fi
 
 echo "== local.env"
@@ -152,6 +165,8 @@ if [ -e "$REPO/local.env" ]; then
     [ "$WITH_VLLM" = 0 ] || echo "  VLLM=$VLLM_ENV/bin/vllm"
     [ "$WITH_VISION" = 0 ] || echo "  KIT_NODE=$NODE_DIR/bin/node"
     [ "$WITH_VISION" = 0 ] || echo "  KIT_RASTER_ROOT=$RASTER"
+    [ "$WITH_VISION" = 0 ] || echo "  KIT_CASEBOOK_LAB=$ART"
+    [ "$WITH_VISION" = 0 ] || echo "  KIT_CASEBOOK_PYTHON=$ART/.venv/bin/python"
 else
     {
         echo "# Written by scripts/setup_env.sh; local.env.example describes every setting."
@@ -165,6 +180,8 @@ else
         if [ "$WITH_VISION" = 1 ]; then
             echo "export KIT_NODE=$NODE_DIR/bin/node"
             echo "export KIT_RASTER_ROOT=$RASTER"
+            echo "export KIT_CASEBOOK_LAB=$ART"
+            echo "export KIT_CASEBOOK_PYTHON=$ART/.venv/bin/python"
         fi
     } >"$REPO/local.env"
     echo "wrote $REPO/local.env"
@@ -180,6 +197,7 @@ else
 fi
 if [ "$WITH_VISION" = 1 ]; then
     export KIT_NODE="$NODE_DIR/bin/node" KIT_RASTER_ROOT="$RASTER"
+    export KIT_CASEBOOK_LAB="$ART" KIT_CASEBOOK_PYTHON="$ART/.venv/bin/python"
     checks+=(--vision)
 fi
 "$PYTHON" "$REPO/scripts/check_env.py" "${checks[@]}"

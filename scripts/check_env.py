@@ -9,7 +9,8 @@ would fail every run_python call stops the job here instead of quietly lowering 
 
 Settings come from the environment, then local.env at the repository root: MURDOKU_LAB, PYTHON,
 TOOL_RUNTIME and VLLM, with the defaults of scripts/run_local.sh. --vision also checks the screenshot
-track's rasterizer (KIT_NODE, KIT_RASTER_ROOT): it must render a fixture to the pinned size and fonts.
+track's rasterizer (KIT_NODE, KIT_RASTER_ROOT): it must render a fixture to the pinned size and fonts; and the
+casebook renderer (KIT_CASEBOOK_LAB, KIT_CASEBOOK_PYTHON), which a job with KIT_FRAME_STYLE=casebook needs.
 
 FAIL means runs would be wasted; WARN means they would run, but on other versions than the reported
 runs, so the results may not be comparable. The exit status is 1 on any FAIL, or on any WARN with --strict.
@@ -210,6 +211,30 @@ def check_rasterizer(report, settings):
         report.ok("rasterizer: renders the fixture to the pinned bytes")
 
 
+def check_casebook(report, settings, pins, required):
+    """The second Murdoku Lab checkout that draws casebook frames (vision/casebook_frames.py).
+
+    Required when the job draws casebook frames (KIT_FRAME_STYLE=casebook); otherwise checked only if set up.
+    """
+    lab = settings.get("KIT_CASEBOOK_LAB")
+    if not lab:
+        if required:
+            report.fail("casebook renderer: KIT_CASEBOOK_LAB is not set, and this job draws casebook frames; "
+                        "run scripts/setup_env.sh")
+        return
+    if not Path(lab).is_dir():
+        report.fail(f"casebook renderer: KIT_CASEBOOK_LAB {lab} is not a directory")
+        return
+    report.commit("Murdoku Lab (casebook art)", lab, pins["MURDOKU_LAB_ART_COMMIT"])
+    python = Path(settings.get("KIT_CASEBOOK_PYTHON") or Path(lab) / ".venv" / "bin" / "python")
+    if not os.access(python, os.X_OK):
+        report.fail(f"casebook renderer: {python} is not executable; run scripts/setup_env.sh")
+    if not (Path(lab) / "node_modules" / "@resvg" / "resvg-js").is_dir():
+        report.fail(f"casebook renderer: {lab}/node_modules has no @resvg/resvg-js; run scripts/setup_env.sh")
+    elif os.access(python, os.X_OK):
+        report.ok("casebook renderer: checkout, Python and resvg-js found")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--strict", action="store_true", help="fail on version differences too")
@@ -265,6 +290,7 @@ def main(argv=None):
 
     if args.vision:
         check_rasterizer(report, settings)
+        check_casebook(report, settings, pins, required=settings.get("KIT_FRAME_STYLE") == "casebook")
 
     print(f"{report.failed} failed, {report.warned} warnings")
     return 1 if report.failed or (args.strict and report.warned) else 0
