@@ -89,8 +89,8 @@ Run names have the form `<run>.<profile>[.<set>][-smoke][-r<replicate>]`, for ex
 ### Murdoku Bench v2
 
 ```bash
-# the v2.0 sets: download (private dataset; the token needs read access) or point at a local copy
-BENCH_V2_SOURCE=/path/to/murdoku-bench-v2.0 bash scripts/prepare_sets_v2.sh
+# the v2.1 sets: download (private dataset; the token needs read access) or point at a local copy
+BENCH_V2_SOURCE=/path/to/murdoku-bench-v2.1 bash scripts/prepare_sets_v2.sh
 # smoke test on the validation rows
 python3 scripts/plan_runs.py --shards-dir data/v2/v2dev.text-s1 --set-name v2dev --profile native-v2 \
     --runs qwen3.5-4b-think --smoke

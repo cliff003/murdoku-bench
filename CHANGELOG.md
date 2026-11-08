@@ -6,7 +6,8 @@ Murdoku Bench v2: new problem sets that no model solved or was selected on, and 
 
 ### Added
 
-- `scripts/prepare_sets_v2.sh` builds the inputs from the v2.0 sets (`EverywhereSafety/murdoku-bench`, tag v2.0):
+- `scripts/prepare_sets_v2.sh` builds the inputs from the v2.1 sets (`EverywhereSafety/murdoku-bench`, tag v2.1, which
+  is v2.0 with 43 casebook images corrected: vertical vehicles had been drawn on only one of their two squares):
   the main test (1,000 classic boards), the course ladder (60 boards from 10x10 to 24x24), the lite subset with three
   themes, fluent and casebook screenshots, and their shards; `data/expected/sets-v2.json` pins every file.
 - The `native-v2` and `native-v2-t100` profiles (docs/protocol.md): official per-model sampling (`sampling` entries in

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Build the Murdoku Bench v2 evaluation inputs from the v2.0 problem sets and check them (docs/running.md).
+# Build the Murdoku Bench v2 evaluation inputs from the v2.1 problem sets and check them (docs/running.md).
 #
 #   bash scripts/prepare_sets_v2.sh [DATA_DIR]
 #
-# The sets are the dataset BENCH_V2_REPO at BENCH_V2_REVISION (env/pins.env, tag v2.0), downloaded with Murdoku
+# The sets are the dataset BENCH_V2_REPO at BENCH_V2_REVISION (env/pins.env, tag v2.1), downloaded with Murdoku
 # Lab's downloader (MURDOKU_LAB from local.env; the dataset is private, so the Hugging Face token needs read
 # access). Set BENCH_V2_SOURCE to a local copy (a folder with SHA256SUMS, main/, casebook/ and lite-preset/) to
 # skip the download. Either way every file is checked against SHA256SUMS before anything is written.
@@ -38,7 +38,7 @@ mkdir -p "$DATA"
 
 if [ -n "${BENCH_V2_SOURCE:-}" ]; then
     SRC=$(cd "$BENCH_V2_SOURCE" && pwd -P)
-    echo "== the v2.0 sets from $SRC"
+    echo "== the v2.1 sets from $SRC"
     ln -s "$SRC" "$DATA/release"
 else
     : "${MURDOKU_LAB:?set MURDOKU_LAB in local.env (scripts/setup_env.sh), or BENCH_V2_SOURCE to a local copy}"

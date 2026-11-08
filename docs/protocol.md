@@ -143,7 +143,7 @@ thinking, context feedback, sampling and 2-hour episode limit. It differs in fou
 
 The v2 problem sets replace the validation set as the main test: the released validation puzzles come from the
 same pipeline that produced the training trajectories, so v2 adds problems that no model solved or was selected
-on. They are the dataset `EverywhereSafety/murdoku-bench` at tag v2.0 (`BENCH_V2_REPO` and `BENCH_V2_REVISION` in
+on. They are the dataset `EverywhereSafety/murdoku-bench` at tag v2.1 (`BENCH_V2_REPO` and `BENCH_V2_REVISION` in
 `env/pins.env`), in three bundles with the layout of the released dataset (`query_rollouts.jsonl`, `images/`,
 `receipt.json`):
 
