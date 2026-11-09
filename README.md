@@ -11,9 +11,30 @@ sources with the scripts in this repository.
 |---|---|---|
 | Text | the text view of the 106 puzzles of Murdoku Lab's released validation split, and two large casebook boards (16×16, 24×24) | Complete: 33 validation runs of 19 model configurations, large boards for 17 models; results in [`results/text/`](results/text/) |
 | Screenshot | the same 106 puzzles with the board drawn as an image; clues, people and rules stay in text | Four models complete: episodes with and without the true scene text, and a perception probe; results in [`results/vision/`](results/vision/). A second protocol, MPP-1, is a pilot and not frozen; see [`docs/vision.md`](docs/vision.md) |
-| v2 | new problems no model solved or was selected on ([`EverywhereSafety/murdoku-bench`](https://huggingface.co/datasets/EverywhereSafety/murdoku-bench) v2.1): 1,000 classic boards, a course ladder from 10×10 to 24×24, and a lite subset in three themes; text, fluent and casebook screenshots | Inputs and the `native-v2` profile are in place ([`docs/protocol.md`](docs/protocol.md#murdoku-bench-v2)); runs in progress |
+| v2 | new problems no model solved or was selected on ([`EverywhereSafety/murdoku-bench`](https://huggingface.co/datasets/EverywhereSafety/murdoku-bench) v2.1): 1,000 classic boards, a course ladder from 10×10 to 24×24, and a lite subset in three themes; text, fluent and casebook screenshots | Runs in progress under the `native-v2` profile ([`docs/protocol.md`](docs/protocol.md#murdoku-bench-v2)): three models so far, [snapshot below](#results-at-a-glance-v2) |
 
-## Results at a glance (text track)
+## Results at a glance (v2)
+
+Strict solve rate on the v2 problem sets under the `native-v2` profile, as of 2026-11-09: an episode counts as solved
+when the submitted arrangement and the named murderer both match the answer key. One attempt per puzzle, Wilson 95%
+intervals. Runs are still going and more models are queued, so this is a snapshot: unlike the v1 tables below, it is
+not yet built by [`analysis/`](analysis/) or stored in [`results/`](results/).
+
+| Track | Puzzles | Qwen3.5-4B | Qwen3.8-27B | Claude Opus 5.5† |
+|---|---:|---|---|---|
+| Text: classic boards (6×6 to 9×9) | 1,000 | 41/1000 (4.1% [3.0, 5.5]) | 987/1000 (98.7% [97.8, 99.2]) | 999/1000 (99.9% [99.4, 100.0]) |
+| Text: course ladder (10×10 to 24×24) | 60 | 0/60 (0.0% [0.0, 6.0]) | 16/30 (53.3% [36.1, 69.8])* | 60/60 (100.0% [94.0, 100.0]) |
+| Text: lite subset, preset names | 200 | 7/150 (4.7% [2.3, 9.3])* | 200/200 (100.0% [98.1, 100.0]) | 199/200 (99.5% [97.2, 99.9]) |
+| Text: lite subset, setting packs | 200 | queued | 199/200 (99.5% [97.2, 99.9]) | 198/200 (99.0% [96.4, 99.7]) |
+| Screenshots: fluent, classic boards | 1,000 | 4/1000 (0.4% [0.2, 1.0]) | 348/546 (63.7% [59.6, 67.7])* | 993/1000 (99.3% [98.6, 99.7]) |
+| Screenshots: casebook, lite subset | 200 | 0/200 (0.0% [0.0, 1.9]) | 16/45 (35.6% [23.2, 50.2])* | 198/200 (99.0% [96.4, 99.7]) |
+
+\* Still running: the denominator is the number of puzzles finished so far, so the rate can still change.
+
+† Effort high, through the Anthropic API with an adapter that is not part of this repository yet; same puzzles, tools
+and limits. The other two models are served with vLLM.
+
+## v1 results at a glance (text track)
 
 Strict solve rate on the 106 validation puzzles: an episode counts as solved when the submitted arrangement
 and the named murderer both match the answer key. One attempt per puzzle, Wilson 95% intervals. *native* is
@@ -45,7 +66,7 @@ sensitivity, paired tests and behaviour: [`results/text/RESULTS.md`](results/tex
 | FrogNano-4B | Microsoft | 4.7B | 33/106 (31.1% [23.1, 40.5]) | 44/106 (41.5% [32.6, 51.0]) |
 <!-- results:end -->
 
-## Results at a glance (screenshot track)
+## v1 results at a glance (screenshot track)
 
 Strict solves out of 106, *native* budget. `T` is the text view, `V` the board as an image, and `VT` the image plus the true scene
 as text. `P*` counts the puzzles whose board, as transcribed by the model in one request without thinking, still proves the
