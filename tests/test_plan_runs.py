@@ -4,6 +4,7 @@ import json
 import shlex
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 
@@ -101,6 +102,17 @@ class PlanRunsTest(unittest.TestCase):
         self.assertTrue(env["SAMPLING_URL"].startswith("https://huggingface.co/Qwen/Qwen3.8-27B/blob/1d4bf0f2"))
         qwen = self.plan_env("native-v2", "qwen3.5-4b-think")
         self.assertEqual((qwen["TOP_K"], qwen["PRESENCE_PENALTY"]), ("20", "1.5"))
+
+    def test_gemma_image_budget_is_only_in_screenshot_runs(self):
+        runs, profiles = plan_runs.load_spec(str(REPO / "bench" / "models.json"))
+        gemma = next(run for run in runs if run["name"] == "gemma-4-e4b-think")
+
+        def serve_flags(bench_module):
+            args = types.SimpleNamespace(bench_module=bench_module, gen_limit=300000, smoke=False)
+            return plan_runs.env_values(gemma, "native-v2", profiles["native-v2"], args, "x", Path("s.jsonl"), 1)["VLLM_ARGS"]
+
+        self.assertEqual(serve_flags(""), "")
+        self.assertEqual(serve_flags("vision_bench"), '--mm-processor-kwargs {"max_soft_tokens":1120}')
 
     def plan_env(self, profile, run):
         self.plan("--shards-dir", str(self.root / "validation-s4"), "--profile", profile, "--runs", run)

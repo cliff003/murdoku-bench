@@ -34,7 +34,9 @@ per episode. The harness is Murdoku Lab's, run through `vision/vision_bench.py`,
   measured by counting the same request with and without it.
 - **Preflight.** Before the first episode, the first puzzle's prompt is sent with 0, 1, 2 and 4 images to both endpoints.
   The two counts must agree, every request must return 200, and each step must add exactly the tokens the model's
-  own image processor predicts. A failure ends the job before any episode runs.
+  own image processor predicts. The processor runs with the serve flags' `--mm-processor-kwargs`, so a setting the
+  server ignored fails here. Qwen-VL-family processors report `image_grid_thw` and Gemma 4's report
+  `num_soft_tokens_per_image`; any other processor is refused. A failure ends the job before any episode runs.
 
 `vision_bench.py` also refuses to start unless Murdoku Lab is at the pinned commit with no local changes, because it
 patches that commit's harness and renderer.

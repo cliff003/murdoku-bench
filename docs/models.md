@@ -106,6 +106,12 @@ All entries have min-p 0 and repetition penalty 1.0. Runs without an entry (the 
 Granite, MiniCPM5, Nemotron, Qwen3.5-2B and the non-thinking runs) cannot be planned under `native-v2` until one
 is added.
 
+Screenshot runs of `gemma-4-e4b-think` are served with `--mm-processor-kwargs {"max_soft_tokens":1120}` (`vision_vllm_args`).
+Gemma 4 scales every image to fill a budget of soft tokens: 70, 140, 280, 560 or 1120, default 280. Its model card
+recommends the high budgets for reading small text, and the boards have small coordinates and names. At 1120 one token
+covers 26 to 38 pixels of a benchmark screenshot, close to the 32 pixels of a Qwen token; at 280 it covers 51 to 77.
+The other models use their processor's defaults.
+
 ## Adding a model or a trained checkpoint
 
 1. Add an entry to `bench/models.json` with the Hugging Face id or a local path, and the revision.

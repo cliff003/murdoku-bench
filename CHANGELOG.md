@@ -17,6 +17,9 @@ Murdoku Bench v2: new problem sets that no model solved or was selected on, and 
   Lab's art commit in a second checkout that `scripts/setup_env.sh` builds; `scripts/plan_runs.py --frame-style`.
 - `scripts/extract_validation.py` selects rows by split, view, variant, board size and case list.
 - `scripts/check_sets.py --expected` and `--write`.
+- Screenshot runs of Gemma 4: `vision/image_tokens.py` reads the processor's `num_soft_tokens_per_image` and runs the
+  processor with the serve flags' `--mm-processor-kwargs`. `gemma-4-e4b-think` is served with the image budget 1120 in
+  screenshot runs (`vision_vllm_args` in `bench/models.json`, docs/models.md); its text runs are unchanged.
 
 ### Changed
 

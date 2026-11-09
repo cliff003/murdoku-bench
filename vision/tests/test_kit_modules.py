@@ -162,11 +162,21 @@ class _Processor:
             h, w = math.ceil(height * beta / f) * f, math.ceil(width * beta / f) * f
         return {"image_grid_thw": _Grid([[1, h // 16, w // 16]]), "return_tensors": return_tensors}
 
+class _SoftProcessor:
+    # Gemma 4: no merge_size; the image fills the budget, in steps of 48 pixels, and the count comes back per image.
+    def __call__(self, images, return_tensors=None, max_soft_tokens=280):
+        height, width = images[0].shape[:2]
+        scale = math.sqrt(max_soft_tokens * 9 * 16 * 16 / (height * width))
+        h, w = math.floor(height * scale / 48) * 48, math.floor(width * scale / 48) * 48
+        return {"num_soft_tokens_per_image": _Grid([h * w // (48 * 48)]), "return_tensors": return_tensors}
+
 class AutoImageProcessor:
     @staticmethod
     def from_pretrained(model, revision=None):
         if model == "broken":
             raise OSError("no preprocessor_config.json")
+        if model == "gemma-like":
+            return _SoftProcessor()
         return _Processor(0 if model == "no-merge" else 2)
 '''
 FAKE_NUMPY = '''
@@ -198,7 +208,7 @@ class ImageTokensTest(unittest.TestCase):
         self.python.chmod(0o755)
         self.env = mock.patch.dict(os.environ)
         self.env.start()
-        for key in ("KIT_IMAGE_TOKENS_SOURCE", "MODEL", "REVISION", "KIT_VLLM_PYTHON"):
+        for key in ("KIT_IMAGE_TOKENS_SOURCE", "MODEL", "REVISION", "KIT_VLLM_PYTHON", "VLLM_ARGS"):
             os.environ.pop(key, None)
 
     def tearDown(self):
@@ -219,6 +229,32 @@ class ImageTokensTest(unittest.TestCase):
         self.assertEqual((image_tokens.LAST_INFO["model"], image_tokens.LAST_INFO["revision"]),
                          ("Qwen/Qwen3.5-4B", "851bf6e"))
         self.assertEqual(image_tokens.LAST_INFO["grids"]["880x1357"], [1, 84, 56])
+
+    def test_soft_token_processor_uses_the_servers_budget(self):
+        # Gemma-4-E4B's numbers at ee0ef60 (transformers 5.17): tokens + 2 boundary tokens, at most the budget.
+        os.environ.update(MODEL="gemma-like", KIT_VLLM_PYTHON=str(self.python),
+                          VLLM_ARGS='--dtype auto --mm-processor-kwargs {"max_soft_tokens":1120}')
+        table, source = image_tokens.expected_tokens([(880, 1357), (980, 1580), (680, 1079)])
+        self.assertEqual(source, "processor")
+        self.assertEqual(table, {(680, 1079): 1094, (880, 1357): 1068, (980, 1580): 1094})
+        self.assertEqual(image_tokens.LAST_INFO["mm_processor_kwargs"], {"max_soft_tokens": 1120})
+        self.assertIsNone(image_tokens.LAST_INFO["merge_size"])
+        self.assertEqual(image_tokens.LAST_INFO["grids"]["880x1357"], [1066])
+        del os.environ["VLLM_ARGS"]  # served without the flag: the processor's default budget
+        table, _ = image_tokens.expected_tokens([(980, 1580)])
+        self.assertEqual(table, {(980, 1580): 275})
+        self.assertIsNone(image_tokens.LAST_INFO["mm_processor_kwargs"])
+
+    def test_serve_flag_parsing(self):
+        self.assertEqual(image_tokens.mm_processor_kwargs(""), {})
+        self.assertEqual(image_tokens.mm_processor_kwargs("--dtype auto"), {})
+        self.assertEqual(image_tokens.mm_processor_kwargs('--a b --mm-processor-kwargs {"x":1} --c d'), {"x": 1})
+        self.assertEqual(image_tokens.mm_processor_kwargs('--mm-processor-kwargs={"x":1}'), {"x": 1})
+        os.environ["VLLM_ARGS"] = '--mm-processor-kwargs {"y":2}'
+        self.assertEqual(image_tokens.mm_processor_kwargs(), {"y": 2})
+        for bad in ("--mm-processor-kwargs", "--mm-processor-kwargs {oops", "--mm-processor-kwargs [1]"):
+            with self.subTest(bad=bad), self.assertRaises(image_tokens.ImageTokenError):
+                image_tokens.mm_processor_kwargs(bad)
 
     def test_processor_errors(self):
         for model, fragment in (("no-merge", "no merge_size"), ("broken", "no preprocessor_config")):

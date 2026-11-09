@@ -288,6 +288,7 @@
         "source": "model card, Sampling Parameters (standardized for all use cases); generation_config.json agrees; min_p and the penalties are the neutral default",
         "url": "https://huggingface.co/google/gemma-4-E4B-it/blob/ee0ef6023621cff504d758262d4e04895a5af4a2/README.md"
       },
+      "vision_vllm_args": "--mm-processor-kwargs {\"max_soft_tokens\":1120}",
       "params": "4.5B effective, 8B with embeddings",
       "license": "Apache-2.0",
       "hours": {

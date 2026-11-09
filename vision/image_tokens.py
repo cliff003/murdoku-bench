@@ -6,12 +6,16 @@ expected_tokens(sizes) -> ({(w, h): tokens}, source) is the source of truth for 
 - source "processor" (the default, and the only one vision_report.py check accepts without
   --allow-formula-tokens): the model's own Hugging Face image processor, run in the vLLM
   environment (KIT_VLLM_PYTHON, exported by run_shard.sh; transformers 5.17 in env/vllm.txt) for MODEL at
-  REVISION (also exported by run_shard.sh). One subprocess covers all sizes: it loads
-  AutoImageProcessor, feeds one blank w x h RGB image per size and reads image_grid_thw. Tokens =
-  prod(image_grid_thw) / merge_size**2 + BOUNDARY_TOKENS, where the 2 boundary tokens are
-  <|vision_start|> and <|vision_end|> (Qwen chat_template.jinja:18). Example (plan section 4 A):
-  880 x 1357 is resized to 896 x 1344, 28 x 42 merged patches = 1176, + 2 = 1178.
-  A processor without image_grid_thw / merge_size (not a Qwen-VL family model) is an error.
+  REVISION (also exported by run_shard.sh), with the --mm-processor-kwargs of VLLM_ARGS, the settings the
+  server was started with. One subprocess covers all sizes: it loads AutoImageProcessor, feeds one blank
+  w x h RGB image per size and reads the count the processor returns:
+  * Qwen-VL family: image_grid_thw. Tokens = prod(image_grid_thw) / merge_size**2 + BOUNDARY_TOKENS, where the
+    2 boundary tokens are <|vision_start|> and <|vision_end|> (Qwen chat_template.jinja:18). Example (plan
+    section 4 A): 880 x 1357 is resized to 896 x 1344, 28 x 42 merged patches = 1176, + 2 = 1178.
+  * Gemma 4: num_soft_tokens_per_image. Tokens = that number + BOUNDARY_TOKENS (begin and end of image). The
+    image is scaled to fill the budget max_soft_tokens and rounded down to multiples of 48 pixels, so the
+    number is at most the budget. Example: 880 x 1357 at budget 1120 becomes 1248 x 1968, 26 x 41 = 1066, + 2 = 1068.
+  Any other processor is an error.
 - source "formula": only when KIT_IMAGE_TOKENS_SOURCE=formula (local tests against the mock
   server, which counts with the same formula). formula_tokens re-implements Qwen's smart_resize
   (patch 16, merge 2, 65,536..16,777,216 pixels, Python round = banker's rounding: 880/32 = 27.5
@@ -24,7 +28,7 @@ expected_tokens(sizes) -> ({(w, h): tokens}, source) is the source of truth for 
 Standard library only (Python 3.9+); the processor helper below runs inside the vLLM Python.
 
 Helper (what expected_tokens runs; sizes as a JSON list of [w, h] in argv):
-    $KIT_VLLM_PYTHON -I -B image_tokens.py --processor MODEL [--revision REV] '[[880, 1357]]'
+    $KIT_VLLM_PYTHON -I -B image_tokens.py --processor MODEL [--revision REV] [--mm-kwargs JSON] '[[880, 1357]]'
 """
 
 from __future__ import annotations
@@ -40,11 +44,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve()
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
-BOUNDARY_TOKENS = 2  # <|vision_start|> and <|vision_end|> around every image's pad tokens
+BOUNDARY_TOKENS = 2  # around every image's tokens: <|vision_start|> and <|vision_end|> (Qwen), begin and end of image (Gemma 4)
 SOURCE_ENV = "KIT_IMAGE_TOKENS_SOURCE"
 TABLE_ENV = "KIT_IMAGE_TOKENS_TABLE"
 TABLE_SCHEMA = "kit.image-tokens-by-size/1"
 PYTHON_ENV = "KIT_VLLM_PYTHON"
+VLLM_ARGS_ENV = "VLLM_ARGS"
+MM_KWARGS_FLAG = "--mm-processor-kwargs"
 HELPER_TIMEOUT = 900
 # Qwen3.5 / Qwen3.8 preprocessor_config.json (pinned revisions): patch_size 16, merge_size 2,
 # size.shortest_edge 65536 and size.longest_edge 16777216 (pixels).
@@ -126,6 +132,28 @@ def source() -> str:
     return value
 
 
+def mm_processor_kwargs(vllm_args=None) -> dict:
+    """The --mm-processor-kwargs of the serve flags (VLLM_ARGS, split on whitespace as run_shard.sh does); {} without."""
+    parts = (os.environ.get(VLLM_ARGS_ENV, "") if vllm_args is None else vllm_args).split()
+    value = None
+    for index, part in enumerate(parts):
+        if part == MM_KWARGS_FLAG:
+            if index + 1 == len(parts):
+                raise ImageTokenError(f"{MM_KWARGS_FLAG} has no value in {VLLM_ARGS_ENV}")
+            value = parts[index + 1]
+        elif part.startswith(MM_KWARGS_FLAG + "="):
+            value = part.split("=", 1)[1]
+    if value is None:
+        return {}
+    try:
+        kwargs = json.loads(value)
+    except ValueError as exc:
+        raise ImageTokenError(f"{MM_KWARGS_FLAG} is not JSON: {value!r}") from exc
+    if not isinstance(kwargs, dict):
+        raise ImageTokenError(f"{MM_KWARGS_FLAG} is not a JSON object: {value!r}")
+    return kwargs
+
+
 def expected_tokens(sizes, *, model=None, revision=None, python=None):
     """({(w, h): tokens incl. the 2 boundary tokens}, "processor" | "formula") for every size."""
     sizes = _sizes(sizes)
@@ -151,6 +179,9 @@ def expected_tokens(sizes, *, model=None, revision=None, python=None):
     cmd = [python, "-I", "-B", str(HERE), "--processor", model]
     if revision:
         cmd += ["--revision", revision]
+    kwargs = mm_processor_kwargs()
+    if kwargs:  # the prediction must use the settings the server runs with
+        cmd += ["--mm-kwargs", json.dumps(kwargs, sort_keys=True)]
     cmd.append(json.dumps([list(size) for size in sizes]))
     try:
         proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=HELPER_TIMEOUT,
@@ -170,7 +201,7 @@ def expected_tokens(sizes, *, model=None, revision=None, python=None):
         raise ImageTokenError(f"processor helper skipped sizes {missing}")
     LAST_INFO.clear()
     LAST_INFO.update({k: reply.get(k) for k in ("model", "revision", "processor_class", "transformers",
-                                                  "merge_size", "grids")})
+                                                  "merge_size", "grids", "mm_processor_kwargs")})
     return {size: table[size] for size in sizes}, "processor"
 
 
@@ -209,23 +240,38 @@ def _grid_of(batch):
     return [int(x) for x in grid[0]]
 
 
-def processor_helper(model, revision, sizes):
-    """Run inside the vLLM environment: the processor's token count for each [w, h]."""
+def _soft_tokens_of(batch):
+    counts = batch["num_soft_tokens_per_image"]
+    counts = counts.tolist() if hasattr(counts, "tolist") else list(counts)
+    if len(counts) != 1:
+        raise ValueError(f"unexpected num_soft_tokens_per_image {counts!r}")
+    return int(counts[0])
+
+
+def processor_helper(model, revision, sizes, kwargs=None):
+    """Run inside the vLLM environment: the processor's token count for each [w, h], with the server's kwargs."""
     import numpy as np
     import transformers
     from transformers import AutoImageProcessor
 
     processor = AutoImageProcessor.from_pretrained(model, revision=revision)
     merge = int(getattr(processor, "merge_size", 0) or 0)
-    if merge <= 0:
-        raise SystemExit(f"{type(processor).__name__} has no merge_size: not a Qwen-VL image processor")
+    kwargs = kwargs or {}
     rows, grids = [], {}
     for width, height in sizes:
         image = np.zeros((height, width, 3), dtype=np.uint8)
         try:
-            batch = processor(images=[image], return_tensors="pt")
+            batch = processor(images=[image], return_tensors="pt", **kwargs)
         except (ImportError, ValueError, TypeError):  # processors that do not return torch tensors
-            batch = processor(images=[image], return_tensors="np")
+            batch = processor(images=[image], return_tensors="np", **kwargs)
+        if "num_soft_tokens_per_image" in batch:  # Gemma 4
+            soft = _soft_tokens_of(batch)
+            rows.append([width, height, soft + BOUNDARY_TOKENS])
+            grids[f"{width}x{height}"] = [soft]
+            continue
+        if merge <= 0:
+            raise SystemExit(f"{type(processor).__name__} has no merge_size and returned no num_soft_tokens_per_image: "
+                             "neither a Qwen-VL nor a Gemma 4 image processor")
         if "image_grid_thw" not in batch:
             raise SystemExit(f"{type(processor).__name__} returned no image_grid_thw")
         grid = _grid_of(batch)
@@ -235,7 +281,8 @@ def processor_helper(model, revision, sizes):
         rows.append([width, height, patches // (merge * merge) + BOUNDARY_TOKENS])
         grids[f"{width}x{height}"] = grid
     return {"model": model, "revision": revision, "processor_class": type(processor).__name__,
-            "transformers": transformers.__version__, "merge_size": merge, "grids": grids, "tokens": rows}
+            "transformers": transformers.__version__, "merge_size": merge or None, "grids": grids,
+            "mm_processor_kwargs": kwargs or None, "tokens": rows}
 
 
 def main(argv=None):
@@ -247,8 +294,11 @@ def main(argv=None):
     revision = None
     if rest[0] == "--revision":
         revision, rest = rest[1], rest[2:]
+    kwargs = None
+    if rest[0] == "--mm-kwargs":
+        kwargs, rest = json.loads(rest[1]), rest[2:]
     sizes = _sizes(json.loads(rest[0]))
-    print(json.dumps(processor_helper(model, revision, sizes)))
+    print(json.dumps(processor_helper(model, revision, sizes, kwargs)))
     return 0
 
 
