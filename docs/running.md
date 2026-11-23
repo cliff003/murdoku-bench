@@ -57,14 +57,26 @@ correct submissions were graded as solved and two deliberately wrong ones were n
 ## 1. Prepare the inputs
 
 ```bash
+bash scripts/prepare_sets_v2.sh                                    # download the sets at the pinned revision
+BENCH_V2_SOURCE=/path/to/the/sets bash scripts/prepare_sets_v2.sh  # or use a local copy
+```
+
+The problem sets are a private dataset for now, so the download needs a Hugging Face token with read access; a local
+copy is a folder with `SHA256SUMS`, `main/`, `casebook/` and `lite-preset/`. The script checks every file of the sets
+against `SHA256SUMS` and every file it writes against `data/expected/sets-v2.json`, and writes the inputs and their
+shards into `data/v2/`; [`data/README.md`](../data/README.md) explains the files.
+
+**The earlier study's inputs.** The self-test and [`testing.md`](testing.md) use them, and anyone can rebuild them:
+
+```bash
 bash scripts/prepare_sets.sh
 ```
 
-This downloads the dataset at the pinned revision with Murdoku Lab's downloader, extracts the 106
+This downloads Murdoku Lab's dataset at the pinned revision with Murdoku Lab's downloader, extracts the 106
 text-view validation puzzles, splits them into four shards and the 8-puzzle smoke subset, exports the two
 large boards from Murdoku Lab's casebook, and compares every file with `data/expected/sets.json`. It ends
 with `all inputs match the reported runs`. A different hash means a different dataset revision or
-Murdoku Lab commit; [`data/README.md`](../data/README.md) explains the files.
+Murdoku Lab commit.
 
 ## 2. Plan jobs
 
@@ -72,26 +84,7 @@ Murdoku Lab commit; [`data/README.md`](../data/README.md) explains the files.
 (one shard of one run) into `jobs/`. It prints the command for each job and the GPU each run needs.
 
 ```bash
-# smoke test: 8 puzzles, at most 15 turns and 60k generated tokens per puzzle
-python3 scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --tier A --smoke
-# validation set under both profiles (the native profile skips non-thinking runs)
-python3 scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --tier A,B
-python3 scripts/plan_runs.py --shards-dir data/validation-s4 --profile lab --runs qwen3.5-4b,qwen3.5-4b-think
-# large boards: four attempts per model, 600k-token cap, 12-hour jobs
-python3 scripts/plan_runs.py --input data/large/large.text.jsonl --set-name large --profile native \
-    --replicates 4 --gen-limit 600000 --hours 12 --tier A
-```
-
-Run names have the form `<run>.<profile>[.<set>][-smoke][-r<replicate>]`, for example
-`qwen3.5-4b-think.native` or `qwen3.8-27b-think.native.large-r2`. Replicate *k* is seeded with
-42 + 1000 (*k* − 1). Select runs with `--tier` (A, B, opt) and `--runs` (names from `models.json`).
-
-### Murdoku Bench v2
-
-```bash
-# the v2.1 sets: download (private dataset; the token needs read access) or point at a local copy
-BENCH_V2_SOURCE=/path/to/murdoku-bench-v2.1 bash scripts/prepare_sets_v2.sh
-# smoke test on the validation rows
+# smoke test on the validation rows: at most 15 turns and 60k generated tokens per puzzle
 python3 scripts/plan_runs.py --shards-dir data/v2/v2dev.text-s1 --set-name v2dev --profile native-v2 \
     --runs qwen3.5-4b-think --smoke
 # the main test as text in 16 shards, the course ladder with the 600k cap
@@ -113,16 +106,32 @@ python3 scripts/plan_runs.py --shards-dir data/v2/v2lite.text-s4 --set-name v2li
     --runs qwen3.5-4b-think
 ```
 
-`prepare_sets_v2.sh` checks the sets against their `SHA256SUMS` and every file it writes against
-`data/expected/sets-v2.json`. The shards come in several counts (`-s8` to `-s24` for the main test) so that each job
-of a slow or fast model takes about the same time; the count changes only how puzzles are grouped into jobs.
+The shards come in several counts (`-s8` to `-s24` for the main test) so that each job of a slow or fast model takes
+about the same time; the count changes only how puzzles are grouped into jobs.
+
+Run names have the form `<run>.<profile>[.<set>][-smoke][-r<replicate>]`, for example
+`qwen3.5-4b-think.native-v2.v2test` or, in the earlier study, `qwen3.8-27b-think.native.large-r2`. Replicate *k* is
+seeded with 42 + 1000 (*k* − 1). Select runs with `--runs` (names from `models.json`) or `--tier` (A, B, opt).
+
+**The earlier study.** Its runs used the validation shards and the large boards under `native` and `lab`:
+
+```bash
+# smoke test: 8 puzzles, at most 15 turns and 60k generated tokens per puzzle
+python3 scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --tier A --smoke
+# validation set under both profiles (the native profile skips non-thinking runs)
+python3 scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --tier A,B
+python3 scripts/plan_runs.py --shards-dir data/validation-s4 --profile lab --runs qwen3.5-4b,qwen3.5-4b-think
+# large boards: four attempts per model, 600k-token cap, 12-hour jobs
+python3 scripts/plan_runs.py --input data/large/large.text.jsonl --set-name large --profile native \
+    --replicates 4 --gen-limit 600000 --hours 12 --tier A
+```
 
 ## 3. Run jobs
 
 **On one machine.** Run the printed commands, one job per GPU:
 
 ```bash
-CUDA_VISIBLE_DEVICES=0 ENV_FILE=jobs/qwen3.5-4b-think.native-shard-01.env bash scripts/run_local.sh
+CUDA_VISIBLE_DEVICES=0 ENV_FILE=jobs/qwen3.5-4b-think.native-v2.v2test-shard-01.env bash scripts/run_local.sh
 ```
 
 Each job starts vLLM on its own port, waits for it (the first start includes the weight download),
@@ -133,7 +142,8 @@ four-GPU model (Qwen3.8-Flash-Next) needs four GPUs in `CUDA_VISIBLE_DEVICES`.
 pass your cluster's options with `--sbatch-arg`; submit from the repository root, or add `--submit`:
 
 ```bash
-python3 scripts/plan_runs.py --shards-dir data/validation-s4 --profile native --tier A --slurm \
+python3 scripts/plan_runs.py --shards-dir data/v2/v2test.text-s16 --set-name v2test --profile native-v2 \
+    --runs qwen3.5-4b-think --slurm \
     --sbatch-arg=--partition=gpu --sbatch-arg=--account=myproject --sbatch-arg=--constraint=h100
 ```
 
@@ -143,9 +153,10 @@ runtime of our shards) unless `--hours` overrides it. Multi-GPU runs get `--gres
 ## 4. Check, summarize and rerun
 
 ```bash
-python3 bench/summarize.py runs/qwen3.5-4b-think.native/* --queries data/validation.text.jsonl --out summary/native
-python3 bench/summarize.py runs/*.native.large-r*/* --queries data/large/large.text.jsonl --sizes 16x16,24x24 \
-    --out summary/large
+python3 bench/summarize.py runs/qwen3.5-4b-think.native-v2.v2test/* --queries data/v2/v2test.text.jsonl \
+    --out summary/v2test
+python3 bench/summarize.py runs/qwen3.5-4b-think.native-v2.v2ladder/* --queries data/v2/v2ladder.text.jsonl \
+    --sizes 10x10,12x12,14x14,16x16,20x20,24x24 --out summary/v2ladder
 ```
 
 Pass only the shard directories that belong in one table, and keep profiles and sets apart. The summarizer
@@ -156,6 +167,16 @@ writes `summary.csv` and `summary.md` (overall, per board size and per band, wit
 Rerun those puzzles under the same run name and summarize again; the latest valid attempt counts:
 
 ```bash
+python3 scripts/plan_runs.py --input summary/v2test/reruns/qwen3.5-4b-think.native-v2.v2test.jsonl \
+    --set-name v2test --profile native-v2 --runs qwen3.5-4b-think
+```
+
+**The earlier study.** The same steps for its validation runs and large boards, and its control:
+
+```bash
+python3 bench/summarize.py runs/qwen3.5-4b-think.native/* --queries data/validation.text.jsonl --out summary/native
+python3 bench/summarize.py runs/*.native.large-r*/* --queries data/large/large.text.jsonl --sizes 16x16,24x24 \
+    --out summary/large
 python3 scripts/plan_runs.py --input summary/native/reruns/qwen3.5-4b-think.native.jsonl --profile native \
     --runs qwen3.5-4b-think
 # for one replicate of the large boards
@@ -163,8 +184,8 @@ python3 scripts/plan_runs.py --input summary/large/reruns/qwen3.5-4b-think.nativ
     --set-name large --profile native --replicates 4 --only-replicate 2 --gen-limit 600000 --runs qwen3.5-4b-think
 ```
 
-**Controls.** The no-cap control reruns the lab episodes that ended at the generation cap without it,
-under a run name of its own:
+The no-cap control reruns the lab episodes that ended at the generation cap without it, under a run name of
+its own:
 
 ```bash
 python3 scripts/select_episodes.py runs/qwen3.8-27b-think.lab --termination generation_limit \
@@ -173,15 +194,16 @@ python3 scripts/plan_runs.py --input data/controls/qwen3.8-27b-think.lab.capped.
     --profile lab --gen-limit 0 --runs qwen3.8-27b-think
 ```
 
-## 5. Rebuild the result tables
+## 5. Rebuild the earlier study's result tables
 
-With every run of the study in `runs/` (the run lists are in `analysis/study.py`):
+The scripts in `analysis/` build the earlier study's tables; the problem sets have no such scripts yet. With every
+run of the study in `runs/` (the run lists are in `analysis/study.py`):
 
 ```bash
 python3 analysis/rescore.py --murdoku-lab "$MURDOKU_LAB" > rescore.txt   # strict replay check and tolerant scoring
 python3 analysis/behavior.py                                             # tool-use features
 python3 analysis/build_tables.py                                         # every table in results/text/
-python3 analysis/render_results.py                                       # results/text/RESULTS.md and the README table
+python3 analysis/render_results.py                                       # results/text/RESULTS.md
 ```
 
 `rescore.py` imports Murdoku Lab's scoring code at the pinned commit from the checkout with `git archive`,

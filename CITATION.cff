@@ -3,10 +3,12 @@ message: "If you use this benchmark or its results, please cite it as below."
 title: "Murdoku Bench"
 type: software
 abstract: >-
-  A reproducible benchmark of language-model agents on Murdoku, a logic-deduction puzzle, played through
-  Murdoku Lab's tool harness. Text track: the 106 puzzles of the released validation split and two large
-  boards. Screenshot track: the same 106 puzzles with the board as an image. Every input and setting can be
-  rebuilt from public sources.
+  A benchmark of language-model agents on Murdoku, a logic-deduction puzzle, played through Murdoku Lab's
+  tool harness. The problem sets are new puzzles that no model solved or was selected on: 1,000 classic boards
+  from 6x6 to 9x9, a course ladder of 60 boards from 10x10 to 24x24, and a 200-board lite subset in three
+  themes. All are posed as text, and the main test and the lite subset also as screenshots with the board
+  drawn as an image. An earlier study used the 106 puzzles of Murdoku Lab's released validation split and two
+  large boards, as text and as screenshots.
 authors:
   - given-names: Xinjie
     family-names: Shen
@@ -16,7 +18,7 @@ authors:
     family-names: Liu
   - given-names: Kefei
     family-names: Yan
-version: text-v1
+version: "2.1"
 keywords:
   - benchmark
   - language models

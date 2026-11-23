@@ -1,8 +1,8 @@
 # Changelog
 
-## v2 (unreleased)
+## 2.1 (unreleased)
 
-Murdoku Bench v2: new problem sets that no model solved or was selected on, and the `native-v2` profile.
+New problem sets that no model solved or was selected on, and the `native-v2` profile.
 
 ### Added
 
@@ -24,7 +24,13 @@ Murdoku Bench v2: new problem sets that no model solved or was selected on, and 
 ### Changed
 
 - `scripts/slurm/run_shard.sbatch` asks for 8 CPUs instead of 12: with 8 parallel episodes no thread waited for a CPU
-  at 8, and the model's tool code runs single-threaded. The v1 inputs, profiles and their job files are unchanged.
+  at 8, and the model's tool code runs single-threaded. The earlier study's inputs, profiles and job files are
+  unchanged.
+- The documentation calls the benchmark Murdoku Bench, with the new problem sets as its main test and the 106
+  validation puzzles as an earlier study. Identifiers that contain `v2` (profiles, set names, file names, pins)
+  keep their names.
+- `analysis/render_results.py` writes `results/text/RESULTS.md` only: the README no longer holds the earlier
+  study's table.
 
 ## vision-v1 (unreleased)
 

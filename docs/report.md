@@ -2,6 +2,29 @@
 
 ## Describing the protocol
 
+### The problem sets
+
+A description to adapt; the numbers go in when the runs are done:
+
+> We evaluate models on Murdoku Bench: 1,000 new classic puzzles (6×6 to 9×9) that no model solved or was
+> selected on, a course ladder of 60 larger boards (10 each at 10×10, 12×12, 14×14, 16×16, 20×20 and 24×24), and a
+> 200-puzzle lite subset of the main test in two more themes (preset names and setting packs). The puzzles are posed
+> as text, and those of the main test and the lite subset also as screenshots whose board is an image while clues,
+> people and rules stay in text. Every model is served with vLLM and plays through the same Murdoku Lab harness,
+> with a stateful `murdoku` tool, persistent notes and a sandboxed Python workspace with NumPy, SciPy and
+> OR-Tools. The budget follows Agent Horizon's evaluation of RL checkpoints: a 131k-token context cleared from 49k
+> back to 32k tokens, at most 50 turns of up to 81,920 generated tokens, reasoning replayed across turns and 300k
+> generated tokens per puzzle (600k on the ladder), with each model's official thinking-mode sampling and a 4-hour
+> limit per episode. Each model makes one attempt per puzzle, and an episode counts as solved only when the
+> submitted arrangement and the named murderer both match the answer key. We report the strict solve rate with
+> Wilson 95% intervals and compare models with exact McNemar tests on the shared puzzles. Infrastructure failures
+> are rerun and never counted as model failures.
+
+The problem sets have no analysis scripts or result files yet: the README's tables are a snapshot assembled from
+the run records. The rest of this page was written for the earlier study.
+
+### The earlier study
+
 A description of the text track, to adapt:
 
 > We evaluate zero-shot baselines on the 106 puzzles of Murdoku Lab's released validation split (25, 24,
@@ -36,6 +59,9 @@ measured nothing: Muse-Glimmer-30B's perception is unmeasured, not zero.
 
 ## Limitations to state next to the numbers
 
+Written for the earlier study. Under `native-v2` each model samples with its own official settings, so the second
+point does not apply to the problem sets.
+
 - Each validation puzzle is attempted once, so differences of a few points between runs are within noise;
   use the paired tests for comparisons between models.
 - All runs in a table share one budget and one sampling setting, not each vendor's recommendation.
@@ -60,6 +86,8 @@ measured nothing: Muse-Glimmer-30B's perception is unmeasured, not zero.
   never in them or in the tests. **K2-Horizon-32B** ran on the large boards only.
 
 ## Where each number comes from
+
+The earlier study's files; the problem sets have none yet.
 
 | Report content | File |
 |---|---|
