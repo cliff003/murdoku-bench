@@ -25,6 +25,11 @@ expected_tokens(sizes) -> ({(w, h): tokens}, source) is the source of truth for 
   image_tokens_by_size.json ("kit.image-tokens-by-size/1", key "tokens": [[w, h, n], ...] or
   "by_size": {"WxH": n}). A size missing from the table is an error. Unset: nothing changes.
 
+- source "claude" (only through KIT_IMAGE_TOKENS_SOURCE=claude, for SERVE_MODE=api runs): Claude Opus 5.5's own
+  rule, ceil(w/28) * ceil(h/28) visual tokens plus 3 for the image block, as count_tokens reports it. An image
+  the API would shrink (long edge over 2576 px, or over 4784 visual tokens) is an error, because the rule
+  would no longer hold and the model would not see the frame at its published size.
+
 Standard library only (Python 3.9+); the processor helper below runs inside the vLLM Python.
 
 Helper (what expected_tokens runs; sizes as a JSON list of [w, h] in argv):
@@ -55,6 +60,10 @@ HELPER_TIMEOUT = 900
 # Qwen3.5 / Qwen3.8 preprocessor_config.json (pinned revisions): patch_size 16, merge_size 2,
 # size.shortest_edge 65536 and size.longest_edge 16777216 (pixels).
 QWEN_VISION = {"patch_size": 16, "merge_size": 2, "min_pixels": 65536, "max_pixels": 16777216}
+CLAUDE_PATCH = 28
+CLAUDE_IMAGE_BLOCK_TOKENS = 3  # what count_tokens adds per image beyond the visual tokens
+CLAUDE_MAX_EDGE = 2576
+CLAUDE_MAX_VISUAL_TOKENS = 4784
 # Provenance of the last processor run (model, revision, processor class, transformers version).
 LAST_INFO = {}
 
@@ -111,6 +120,15 @@ def formula_tokens(width, height, config=QWEN_VISION) -> int:
     return (h_bar // factor) * (w_bar // factor) + BOUNDARY_TOKENS
 
 
+def claude_tokens(width, height) -> int:
+    """Tokens of one image for Claude Opus 5.5 (module notes); an image the API would shrink is an error."""
+    width, height = int(width), int(height)
+    visual = math.ceil(width / CLAUDE_PATCH) * math.ceil(height / CLAUDE_PATCH)
+    if max(width, height) > CLAUDE_MAX_EDGE or visual > CLAUDE_MAX_VISUAL_TOKENS:
+        raise ImageTokenError(f"{width}x{height}: the API would shrink this image ({visual} visual tokens)")
+    return visual + CLAUDE_IMAGE_BLOCK_TOKENS
+
+
 def _sizes(sizes):
     out = sorted({(int(s[0]), int(s[1])) for s in sizes})
     if any(w <= 0 or h <= 0 for w, h in out):
@@ -127,8 +145,8 @@ def source() -> str:
     value = os.environ.get(SOURCE_ENV) or "processor"
     if value == "measured":
         raise ImageTokenError(f"{SOURCE_ENV}=measured needs {TABLE_ENV} (the measured image_tokens_by_size.json)")
-    if value not in ("processor", "formula"):
-        raise ImageTokenError(f"{SOURCE_ENV}={value!r}: use processor (default) or formula (tests)")
+    if value not in ("processor", "formula", "claude"):
+        raise ImageTokenError(f"{SOURCE_ENV}={value!r}: use processor (default), formula (tests) or claude (API runs)")
     return value
 
 
@@ -159,6 +177,8 @@ def expected_tokens(sizes, *, model=None, revision=None, python=None):
     sizes = _sizes(sizes)
     if source() == "formula":
         return {size: formula_tokens(*size) for size in sizes}, "formula"
+    if source() == "claude":
+        return {size: claude_tokens(*size) for size in sizes}, "claude"
     if source() == "measured":
         table = measured_table(os.environ[TABLE_ENV])
         missing = [size for size in sizes if size not in table]

@@ -57,6 +57,9 @@ then this module behaves exactly as before:
                                 the MPP-1 preflight (onboard.run_live) measures image tokens instead
     adopt_preflight(...)        called by mpp1_vision_bench only: hands in that preflight's result,
                                 so the v1 preflight below does not run
+    SERVE_MODE=api              a model behind a paid API (the Claude path): the preflight sends no
+                                /chat/completions and only counts tokens, which is free (chat_requests: false
+                                in its report; the API's usage is checked per request in requests.jsonl)
 
 Files per episode, next to the harness outputs (summarize.py ignores them: their stem is not the
 case id):
@@ -243,6 +246,11 @@ def _png(svg):
     if scale is None:
         return kit_raster.png_from_svg(svg)
     return kit_raster.png_from_svg(svg, scale=scale)
+
+
+def _preflight_chat():
+    """False for a model behind a paid API (SERVE_MODE=api): the preflight then only counts tokens."""
+    return os.environ.get("SERVE_MODE") != "api"
 
 
 def _image_audit_enabled():
@@ -705,7 +713,7 @@ async def preflight(args, record):
     report = {"schema": "kit.vision-preflight/1", "ok": False, "uid": record["prompt_uid"],
               "started_at": _now(), "lab": LAB, "raster": _raster_info(), "expected_source": None,
               "expected_tokens": {}, "formula_tokens": {}, "formula_matches_processor": None,
-              "rows": [], "whitespace": None, "render": {}, "errors": []}
+              "rows": [], "whitespace": None, "render": {}, "errors": [], "chat_requests": _preflight_chat()}
     errors = report["errors"]
     endpoint = json.loads(Path(args.endpoint).read_text())
     try:
@@ -793,7 +801,10 @@ async def preflight(args, record):
                 "max_tokens": 1, "temperature": 0, "seed": args.seed, "chat_template_kwargs": kwargs}
         t_status, t_body, t_error = await asyncio.to_thread(_post, tokenize_url, tokenize_body(trial),
                                                             args.request_timeout)
-        c_status, c_body, c_error = await asyncio.to_thread(_post, chat_url, chat, args.request_timeout)
+        if _preflight_chat():
+            c_status, c_body, c_error = await asyncio.to_thread(_post, chat_url, chat, args.request_timeout)
+        else:
+            c_status, c_body, c_error = t_status, None, None
         count = (t_body or {}).get("count") if isinstance(t_body, dict) else None
         prompt = ((c_body or {}).get("usage") or {}).get("prompt_tokens") if isinstance(c_body, dict) else None
         counts[k] = count

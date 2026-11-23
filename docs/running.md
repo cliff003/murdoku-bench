@@ -210,6 +210,55 @@ python3 analysis/render_results.py                                       # resul
 so the checkout may be on any branch. All scripts take `--runs-dir` and the input paths as options. To
 analyse a different set of runs, edit `analysis/study.py`.
 
+## API models
+
+A model behind the Anthropic Messages API runs through the same harness, tools and limits, without a GPU or vLLM:
+with `SERVE_MODE=api` and `REQUEST_FILTER=anthropic`, `bench/run_shard.sh` starts no server and
+`bench/anthropic_filter.py` answers the harness's chat and `/tokenize` requests itself (its docstring describes the
+translation). The `anthropic` SDK must be importable by the harness's Python (`PYTHON`, by default Murdoku Lab's
+`.venv`; current versions of the SDK need Python 3.10 or newer), or `ANTHROPIC_SDK_PATH` names a site-packages
+directory built for the same Python version. `scripts/plan_runs.py` does not plan these runs, so the job's environment
+is set by hand. For one shard of the main test under `native-v2`:
+
+```bash
+export ANTHROPIC_API_KEY=...   # or ANTHROPIC_KEY_FILE, a file that holds the key; the key is never logged or recorded
+export SERVE_MODE=api REQUEST_FILTER=anthropic MODEL=claude-opus-5-5 ANTHROPIC_EFFORT=high ANTHROPIC_BUDGET_USD=20
+export RUN_NAME=claude-opus-5-5.native-v2.v2test PROFILE=native-v2 THINKING=1 PRESERVE_THINKING=1 \
+    CONTEXT_FEEDBACK=1 CONTEXT=131072 CLEAR_TRIGGER=49152 CLEAR_TARGET=32768 TURNS=50 TOKENS=81920 \
+    GEN_LIMIT=300000 REQUEST_TIMEOUT=3600 EPISODE_TIMEOUT=14400 TOOL_EXIT=observation PARALLEL=8
+export INPUT=data/v2/v2test.text-s16/shard-01-of-16.jsonl OUT=runs/$RUN_NAME/shard-01
+source local.env && bash bench/run_shard.sh
+python3 bench/anthropic_filter.py check-audit "$OUT/requests.jsonl"   # every request conserved, turns only appended
+```
+
+| Variable | Meaning |
+|---|---|
+| `MODEL` | The API model id. Only models with prices in `MODEL_PRICES` (`bench/anthropic_filter.py`) run: `claude-opus-5-5` and `claude-fable-5-2` |
+| `ANTHROPIC_EFFORT` | Effort, default `high` |
+| `ANTHROPIC_BUDGET_USD` | No new request once the ledger's cost at list prices reaches this; unset means no limit. `0` is a free dry run: `count_tokens` and the screenshot preflight still run |
+| `ANTHROPIC_BLOCK_BINDING` | `drop_block` where the API enforces the preserved-thinking history check, which depends on the account and the model |
+| `ANTHROPIC_LEDGER`, `ANTHROPIC_AUDIT` | The ledger (usage and cost of every request) and the request audit, by default `$OUT/cost.jsonl` and `$OUT/requests.jsonl` |
+| `ANTHROPIC_MAX_RETRIES` | The SDK's retries, default 8 |
+
+Screenshot shards also set `BENCH_MODULE=vision_bench`, `ASSET_ROOT`, `KIT_FRAME_STYLE` and
+`KIT_IMAGE_TOKENS_SOURCE=claude`: image tokens follow the API's rule, which the preflight checks with `count_tokens`
+and no chat request. `vision/vision_report.py` then needs `--allow-formula-tokens`.
+
+What differs from a vLLM run:
+
+- No sampling parameters are sent; thinking is adaptive with summarized display, and the prompt is cached for 5
+  minutes. The manifest's `api` block records these settings.
+- A refusal (stop reason `refusal`) ends the episode as a model failure (termination `refusal`, reward 0), counted in
+  every rate and not rerun. An API error that outlasts the retries, and a request stopped by the budget, are
+  infrastructure failures and are rerun like any other.
+- The budget is checked before each request, so the requests in flight (up to `PARALLEL`) can pass it.
+- The puzzles, tool results and frames are sent to the API provider.
+
+The end-to-end test of this path uses a scripted client instead of the API: no key, no network, no cost. It runs with
+`KIT_TEST_E2E=1`, `MURDOKU_LAB` and `KIT_TEST_TEXT_ROWS` (a JSONL of text query rows with their answers; the first
+three are used) under a Python that imports `murdoku_lab` and `anthropic`:
+`python -m unittest discover -s tests -p test_anthropic_e2e.py`.
+
 ## Outputs and provenance
 
 Each shard directory holds:

@@ -1,9 +1,12 @@
 import json
+import os
 import sys
 import tempfile
 import textwrap
 import unittest
+import urllib.request
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bench"))
 import run_episodes  # noqa: E402
@@ -105,6 +108,21 @@ class RunEpisodesTest(unittest.TestCase):
         self.assertTrue(summarize.is_infra(broken))
         episodes = json.loads((self.out / "episodes.json").read_text())
         self.assertEqual(episodes["finished"], 1)  # the harness returned normally
+
+    def test_refusals_become_model_failures_other_request_errors_stay(self):
+        self.assertEqual(run_episodes.anthropic_filter.REFUSAL_PREFIX, "Claude declined the request")
+        rows = [row("declined", harness_error="Claude declined the request: {\"category\": \"cyber\"}"),
+                row("broken", harness_error="HTTP Error 500: Internal Server Error")]
+        self.input.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        self.run_wrapper()
+        declined, broken = self.result("declined"), self.result("broken")
+        self.assertEqual((declined["termination"], declined["reward"], declined["score"]), ("refusal", 0.0, None))
+        self.assertEqual((declined["turns"], declined["generated_tokens"]), (2, 500))  # the harness's fields stay
+        self.assertEqual(broken["termination"], "request_or_environment_failure")
+        self.assertFalse(summarize.is_infra(declined))
+        self.assertTrue(summarize.is_infra(broken))
+        episodes = json.loads((self.out / "episodes.json").read_text())
+        self.assertEqual((episodes["refusal"], episodes["finished"]), (1, 1))
 
     def test_rejects_reserved_flags_and_reused_output(self):
         with self.assertRaises(SystemExit):
@@ -208,6 +226,84 @@ class ToolExitTest(unittest.TestCase):
         episodes = json.loads((out / "episodes.json").read_text())
         self.assertNotIn("tool_exit", episodes)
         self.assertEqual(episodes["error"], 1)
+
+
+# A bench module that wraps urlopen when imported and sends one model request, as vision_bench's request log does.
+WRAPPING_BENCH = textwrap.dedent(
+    """
+    import argparse, json, urllib.request
+    from pathlib import Path
+
+    p = argparse.ArgumentParser()
+    p.add_argument("--input")
+    p.add_argument("--out")
+    p.add_argument("--parallel", type=int)
+    p.add_argument("--endpoint")
+    p.add_argument("--request-timeout", type=int, default=600)
+
+    inner = urllib.request.urlopen
+    seen = []
+
+    def wrapper(request, *args, **kwargs):
+        reply = inner(request, *args, **kwargs)
+        seen.append({"status": reply.getcode(), "sent": json.loads(request.data)})
+        return reply
+
+    urllib.request.urlopen = wrapper
+
+    async def main(args):
+        uid = json.loads(Path(args.input).read_text().splitlines()[0])["query"]["prompt_uid"]
+        request = urllib.request.Request("http://model-api.invalid/v1/chat/completions", data=b'{"model": "m"}')
+        with urllib.request.urlopen(request) as reply:
+            answer = json.load(reply)
+        result = {"case_id": uid, "reward": 1.0, "termination": "terminal", "turns": 1, "generated_tokens": 1,
+                  "seconds": 0.0, "submit_turn": 1, "score": {"solved": True}, "seen": seen, "answer": answer}
+        (Path(args.out) / f"{uid}.json").write_text(json.dumps({"result": result, "events": []}))
+    """
+)
+
+
+class FilterOrderTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / "wrappingbench.py").write_text(WRAPPING_BENCH)
+        sys.path.insert(0, str(self.root))
+        sys.modules.pop("wrappingbench", None)
+        self.original = urllib.request.urlopen
+
+    def tearDown(self):
+        urllib.request.urlopen = self.original
+        sys.path.remove(str(self.root))
+        sys.modules.pop("wrappingbench", None)
+        self.tmp.cleanup()
+
+    def result(self, **answering):
+        def rewrite(path, body):
+            """A scripted filter."""
+            return dict(body, rewritten=True)
+
+        shard = self.root / "shard.jsonl"
+        shard.write_text(json.dumps(row("a")) + "\n")
+        out = self.root / "run" / "attempts"
+        filters = run_episodes.request_filters
+        with mock.patch.dict(filters.FILTERS, {"scripted": rewrite}), mock.patch.dict(filters.ANSWERING, answering), \
+                mock.patch.dict(os.environ, {"REQUEST_FILTER": "scripted"}):
+            run_episodes.main(["--input", str(shard), "--out", str(out), "--parallel", "1",
+                               "--bench-module", "wrappingbench", "--", "--endpoint", "unused"])
+        return json.loads((out / "a" / "a.json").read_text())["result"]
+
+    def test_the_bench_modules_wrapper_sees_an_answering_filters_replies(self):
+        urllib.request.urlopen = mock.Mock(side_effect=AssertionError("the server must not be contacted"))
+        result = self.result(scripted=lambda path, body, timeout=None: {"answered": path})
+        self.assertEqual(result["seen"], [{"status": 200, "sent": {"model": "m"}}])
+        self.assertEqual(result["answer"], {"answered": "/v1/chat/completions"})
+
+    def test_a_rewriting_filter_stays_outside_the_bench_modules_wrapper(self):
+        urllib.request.urlopen = lambda request, *args, **kwargs: run_episodes.request_filters.AnsweredReply(b'{"from": "server"}')
+        result = self.result()
+        self.assertEqual(result["seen"], [{"status": 200, "sent": {"model": "m", "rewritten": True}}])
+        self.assertEqual(result["answer"], {"from": "server"})
 
 
 def asyncio_run(coroutine):

@@ -139,7 +139,9 @@ An attempt that ends in an infrastructure failure (the model server or the tool 
 the input was invalid) has no reward. Such attempts, and puzzles that never finished, are excluded from
 every rate and listed for a rerun under the same run name with the same settings. When a puzzle has
 several attempts, the latest valid attempt counts (`bench/summarize.py`). In the earlier study every
-validation run has 106 valid episodes and every large-board run 2.
+validation run has 106 valid episodes and every large-board run 2. For a model behind an API
+(docs/running.md), a refusal is a model failure, and a request stopped by the run's budget is an
+infrastructure failure.
 
 ### Differences from Agent Horizon's native evaluation
 

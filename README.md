@@ -74,7 +74,7 @@ rebuilt from public sources, and [`docs/testing.md`](docs/testing.md) uses them 
 
 | Path | Contents |
 |---|---|
-| [`bench/`](bench/) | The harness wrapper. `models.json` (run matrix: pinned model revisions, vLLM parsers, interaction profiles, sampling), `make_shards.py` (stratified shards and the smoke subset), `run_shard.sh` (serve one model, evaluate one shard, write a provenance manifest), `run_episodes.py` (one puzzle per harness call, with a wall-clock limit), `request_filters.py` (the one model that needs its requests adapted), `summarize.py` (merge shards, metrics, LaTeX table, paired tests, rerun lists). Shared by both tracks |
+| [`bench/`](bench/) | The harness wrapper. `models.json` (run matrix: pinned model revisions, vLLM parsers, interaction profiles, sampling), `make_shards.py` (stratified shards and the smoke subset), `run_shard.sh` (serve one model, evaluate one shard, write a provenance manifest), `run_episodes.py` (one puzzle per harness call, with a wall-clock limit), `request_filters.py` (request adapters: Ministral's system prompt, and `anthropic_filter.py`, which answers requests through the Anthropic API), `summarize.py` (merge shards, metrics, LaTeX table, paired tests, rerun lists). Shared by both tracks |
 | [`env/`](env/) | The exact versions behind the reported runs: `pins.env` (commits, dataset revisions, Python versions) and one lock file per Python environment |
 | [`scripts/`](scripts/) | `setup_env.sh` (build the environments from `env/`), `check_env.py` (compare a machine with `env/`, probe the sandbox), `self_test.py` (the whole path of both tracks without a GPU), `check_release.py` (scan for what must not be published), `prepare_sets_v2.sh` (build the inputs of the problem sets and check them), `prepare_sets.sh` (the same for the earlier study, with `extract_validation.py` and `check_sets.py`), `plan_runs.py` (one env file per job, local or Slurm commands), `run_local.sh` (run one job on this machine), `slurm/run_shard.sbatch` (the same as a Slurm job), `select_episodes.py` (inputs of control reruns) |
 | [`analysis/`](analysis/) | The earlier study's analysis: `study.py` (which runs form each table and test family), `rescore.py` (strict versus format-tolerant replay), `behavior.py` (tool-use features), `build_tables.py` (all result tables), `render_results.py` (Markdown views of them) |
@@ -85,7 +85,8 @@ rebuilt from public sources, and [`docs/testing.md`](docs/testing.md) uses them 
 | [`tests/`](tests/) | Unit tests, `python3 -m unittest discover -s tests`, and the scripted model server of the self-test |
 
 The scripts use only the Python standard library (Python 3.9 or newer). Running models needs the environments
-`scripts/setup_env.sh` builds and a GPU; the analysis of existing results needs neither. First time here?
+`scripts/setup_env.sh` builds and a GPU; the analysis of existing results needs neither. Models behind the
+Anthropic API need no GPU, but the `anthropic` SDK in the harness's Python ([`docs/running.md`](docs/running.md#api-models)). First time here?
 [`docs/testing.md`](docs/testing.md) walks through a fresh checkout: what to run, how long it takes, what passing looks like and what to do when it does not.
 
 ## Quick start

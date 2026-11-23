@@ -12,9 +12,12 @@
 #
 # SERVE_MODE=print-serve prints the vLLM serve arguments this environment would use
 # (NUL-separated) and exits; INPUT and OUT are not needed then.
+# SERVE_MODE=api is for models behind an API: no server is started, and the request filter named by
+# REQUEST_FILTER (anthropic) answers the harness's requests itself. endpoint.json names MODEL and a
+# placeholder URL, and manifest.json records the API settings instead of a serve command.
 set -euo pipefail
 
-: "${MODEL:?set MODEL to a Hugging Face model id or local path}"
+: "${MODEL:?set MODEL to a Hugging Face model id or local path (with SERVE_MODE=api, the API model id)}"
 if [ "${SERVE_MODE:-}" != print-serve ]; then
     : "${INPUT:?set INPUT to a query JSONL file}"
     : "${OUT:?set OUT to a new output directory}"
@@ -89,8 +92,17 @@ case "${SERVE_MODE:-}" in
         printf '%s\0' "${serve[@]}"
         exit 0
         ;;
+    api)
+        case "${REQUEST_FILTER:-}" in
+            anthropic) ;;
+            *)
+                echo "error: SERVE_MODE=api needs REQUEST_FILTER=anthropic to answer the harness's requests" >&2
+                exit 2
+                ;;
+        esac
+        ;;
     *)
-        echo "error: unknown SERVE_MODE '$SERVE_MODE' (empty or print-serve)" >&2
+        echo "error: unknown SERVE_MODE '$SERVE_MODE' (empty, print-serve or api)" >&2
         exit 2
         ;;
 esac
@@ -163,6 +175,9 @@ export MANIFEST_BENCH_COMMIT="$(git -C "$BENCH_DIR" describe --always --dirty --
 export MANIFEST_GPU="$(nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader 2>/dev/null | head -1 || echo unknown)"
 export MANIFEST_SERVE="${serve[*]}"
 export MANIFEST_BENCH="${runner[*]}"
+if [ "${SERVE_MODE:-}" = api ]; then
+    export SERVE_MODE REQUEST_FILTER
+fi
 "$PYTHON" - <<'PY'
 import datetime, hashlib, json, os, socket
 env = os.environ
@@ -226,10 +241,41 @@ if env.get("TOOL_EXIT"):
     manifest["protocol"]["tool_exit"] = env["TOOL_EXIT"]
 if env.get("KIT_FRAME_STYLE"):
     manifest["frame_style"] = env["KIT_FRAME_STYLE"]
+if env.get("SERVE_MODE") == "api":
+    # No server: anthropic_filter.py answers the requests. Never record the key.
+    import importlib.metadata, sys
+    if env.get("ANTHROPIC_SDK_PATH"):
+        sys.path.append(env["ANTHROPIC_SDK_PATH"])
+    try:
+        sdk = importlib.metadata.version("anthropic")
+    except importlib.metadata.PackageNotFoundError:
+        sdk = None
+    manifest["serve_command"] = None
+    manifest["gpu"] = None
+    manifest["api"] = {
+        "request_filter": env["REQUEST_FILTER"],
+        "model": env["MODEL"],
+        "effort": env.get("ANTHROPIC_EFFORT", "high"),
+        "thinking": {"type": "adaptive", "display": "summarized"},
+        "prompt_cache": "automatic, 5-minute TTL",
+        "budget_usd": float(env["ANTHROPIC_BUDGET_USD"]) if env.get("ANTHROPIC_BUDGET_USD") else None,
+        "anthropic_sdk": sdk,
+        "ignored_protocol_keys": ["temperature", "top_p", "top_k", "min_p", "presence_penalty",
+                                  "repetition_penalty", "seed"],
+        # cost.jsonl: usage and cost per request; requests.jsonl: what each request carried
+        # (check it with: python bench/anthropic_filter.py check-audit requests.jsonl)
+        "logs": ["cost.jsonl", "requests.jsonl"],
+        "refusals": "termination 'refusal', a model failure (run_episodes.py)",
+    }
 with open(os.path.join(env["OUT"], "manifest.json"), "w", encoding="utf-8") as handle:
     json.dump(manifest, handle, indent=2)
 PY
 
+if [ "${SERVE_MODE:-}" = api ]; then
+    # The filter intercepts both paths, so this host is never contacted (.invalid never resolves).
+    printf '{"base_url": "http://model-api.invalid/v1", "model": "%s"}\n' "$MODEL" >"$OUT/endpoint.json"
+    echo "[run_shard] no model server: the $REQUEST_FILTER request filter answers for $MODEL"
+else
 "$VLLM" "${serve[@]}" >"$OUT/vllm.log" 2>&1 &
 vllm_pid=$!
 trap 'kill "$vllm_pid" 2>/dev/null || true' EXIT
@@ -249,6 +295,7 @@ until curl -sf "http://127.0.0.1:$PORT/health" >/dev/null; do
     sleep 10
 done
 printf '{"base_url": "http://127.0.0.1:%s/v1", "model": "%s"}\n' "$PORT" "$MODEL" >"$OUT/endpoint.json"
+fi
 
 echo "[run_shard] evaluating $(wc -l <"$INPUT") queries from $INPUT"
 status=0

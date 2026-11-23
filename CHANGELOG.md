@@ -17,6 +17,11 @@ New problem sets that no model solved or was selected on, and the `native-v2` pr
   Lab's art commit in a second checkout that `scripts/setup_env.sh` builds; `scripts/plan_runs.py --frame-style`.
 - `scripts/extract_validation.py` selects rows by split, view, variant, board size and case list.
 - `scripts/check_sets.py --expected` and `--write`.
+- Models behind the Anthropic Messages API (docs/running.md): with `SERVE_MODE=api` and `REQUEST_FILTER=anthropic`,
+  `bench/anthropic_filter.py` answers the harness's requests through the API, with a cost ledger, a budget, a request
+  audit (`check-audit`) and refusals recorded as model failures; screenshot runs count image tokens with
+  `KIT_IMAGE_TOKENS_SOURCE=claude`. The key comes from `ANTHROPIC_API_KEY` or the file `ANTHROPIC_KEY_FILE` names.
+  vLLM runs write the same records as before; their `vision_preflight.json` gains `chat_requests`.
 - Screenshot runs of Gemma 4: `vision/image_tokens.py` reads the processor's `num_soft_tokens_per_image` and runs the
   processor with the serve flags' `--mm-processor-kwargs`. `gemma-4-e4b-think` is served with the image budget 1120 in
   screenshot runs (`vision_vllm_args` in `bench/models.json`, docs/models.md); its text runs are unchanged.

@@ -30,6 +30,13 @@ the shape of the tool's own timeout and memory-error results) and the episode co
 run_python call starts a new process anyway. Only this exception is caught; episodes.json counts the
 exits per puzzle.
 
+Claude runs (anthropic_filter.py): when Claude declines a request, the filter raises an error that
+starts with anthropic_filter.REFUSAL_PREFIX, and the harness records the episode as a request
+failure. This wrapper then recasts it as a model failure: termination "refusal", reward 0 and no
+score, like an episode timeout. It is counted in every rate, listed under its own termination, and
+not rerun. Only <uid>.json changes, which is what summarize.py reads; the harness's own
+summary.json in the puzzle's directory still counts the request failure.
+
 Usage, from the Murdoku Lab checkout:
     python /path/to/murdoku-bench/bench/run_episodes.py --input shard.jsonl --out OUT/attempts \\
         --parallel 8 --episode-timeout 7200 -- --endpoint OUT/endpoint.json --turns 50 --tokens 81920 ...
@@ -48,6 +55,7 @@ import sys
 import time
 from pathlib import Path
 
+import anthropic_filter
 import request_filters
 
 RESERVED = ("--input", "--out", "--parallel")
@@ -128,6 +136,23 @@ def timeout_record(uid, directory, seconds, limit):
     }
 
 
+def mark_refusal(path):
+    """Recast the harness's failure record of an episode Claude declined as a model failure.
+
+    Returns whether the record was such an episode (see the module notes)."""
+    if not path.exists():
+        return False
+    record = json.loads(path.read_text(encoding="utf-8"))
+    result = record.get("result") or {}
+    declined = any(str(event.get("error", "")).startswith(anthropic_filter.REFUSAL_PREFIX)
+                   for event in record.get("events", []))
+    if result.get("termination") != "request_or_environment_failure" or not declined:
+        return False
+    result = dict(result, termination="refusal", reward=0.0, training_reward=0.0, score=None, submit_turn=None)
+    write_json(path, dict(record, result=result))
+    return True
+
+
 def failure_record(uid, seconds, error):
     return {
         "result": {
@@ -169,8 +194,12 @@ async def run_all(bench, records, out, parallel, episode_timeout, bench_args, lo
             start = time.monotonic()
             try:
                 await asyncio.wait_for(bench.main(namespace), timeout=episode_timeout or None)
-                counts["finished"] += 1
-                status = "finished"
+                if mark_refusal(directory / f"{uid}.json"):
+                    counts["refusal"] = counts.get("refusal", 0) + 1
+                    status = "refusal"
+                else:
+                    counts["finished"] += 1
+                    status = "finished"
             except asyncio.TimeoutError:
                 write_json(directory / f"{uid}.json",
                            timeout_record(uid, directory, time.monotonic() - start, episode_timeout))
@@ -186,6 +215,11 @@ async def run_all(bench, records, out, parallel, episode_timeout, bench_args, lo
 
     await asyncio.gather(*(worker() for _ in range(max(1, min(parallel, len(records))))))
     return counts
+
+
+def install_request_filter(name):
+    request_filters.install(name)
+    print(f"[run_episodes] request filter {name}: " + request_filters.FILTERS[name].__doc__.splitlines()[0])
 
 
 def main(argv=None):
@@ -216,12 +250,15 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     # The screenshot track's modules (vision_bench, perception_probe, ...) live in vision/.
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "vision"))
-    bench = importlib.import_module(args.bench_module)
     request_filter = request_filters.selected()
-    if request_filter:
-        request_filters.install(request_filter)
-        print(f"[run_episodes] request filter {request_filter}: "
-              + request_filters.FILTERS[request_filter].__doc__.splitlines()[0])
+    # A filter that answers by itself (the Claude API) goes beneath the bench module's own urlopen wrapper, so that
+    # wrapper (vision_bench's request log) still sees every request. A filter that rewrites requests stays outermost.
+    answering = request_filter in request_filters.ANSWERING
+    if answering:
+        install_request_filter(request_filter)
+    bench = importlib.import_module(args.bench_module)
+    if request_filter and not answering:
+        install_request_filter(request_filter)
     if args.tool_exit == "observation":
         tool_exit_as_observation()
         print("[run_episodes] Python tool exits are returned to the model as tool results")

@@ -623,7 +623,9 @@ def preflight_rule_problems(pre, who):
                            f"not {list(PREFLIGHT_IMAGES)}"]
     expected = pre.get("expected_tokens") or {}
     for row in rows:
-        if not _is_count(row.get("tokenize_count")) or row.get("tokenize_count") != row.get("prompt_tokens"):
+        # chat_requests false (SERVE_MODE=api): the preflight only counted tokens, so no prompt_tokens to compare.
+        served = row.get("tokenize_count") if pre.get("chat_requests") is False else row.get("prompt_tokens")
+        if not _is_count(row.get("tokenize_count")) or row.get("tokenize_count") != served:
             problems.append(f"{who}: {row['images']} images: /tokenize {row.get('tokenize_count')} "
                             f"!= prompt_tokens {row.get('prompt_tokens')}")
     for previous, row in zip(rows, rows[1:]):
