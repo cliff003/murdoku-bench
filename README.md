@@ -155,4 +155,9 @@ The *native* profile mirrors the RL-checkpoint evaluation of Agent Horizon. Mode
 
 Inspired by [Murdoku](https://murdoku.com/), by Manuel Garand. This is an independent, unofficial project.
 
-License: not chosen yet; decide before the repository goes public. The fonts in `vision/raster/fonts/` keep their own license.
+## License
+
+The code is licensed under [AGPL-3.0-only](LICENSE), like Murdoku Lab, whose harness it runs. The result tables in
+[`results/`](results/) are licensed under [CC BY-SA 4.0](results/LICENSE). The fonts in `vision/raster/fonts/` keep
+their own license, and the problem sets are a separate dataset with its own; [`NOTICE`](NOTICE) lists what is covered
+by which.

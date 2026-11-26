@@ -3,6 +3,8 @@
 [project]
 name = "murdoku-bench"
 version = "2.1.0"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE", "NOTICE", "results/LICENSE"]
 description = "A reproducible benchmark of language-model agents on the Murdoku logic-deduction puzzle"
 readme = "README.md"
 requires-python = ">=3.9"
