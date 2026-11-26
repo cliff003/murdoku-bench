@@ -1,0 +1,15 @@
+Murdoku Bench
+Copyright (C) 2026 the Murdoku Bench authors (see CITATION.cff)
+
+The code in this repository is licensed under AGPL-3.0-only; see LICENSE.
+
+The result tables in results/ are licensed under CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/); see results/LICENSE.
+
+The DejaVu fonts in vision/raster/fonts/ are licensed separately; see
+vision/raster/fonts/LICENSE for the upstream copyright and license notices.
+
+The problem sets are a separate dataset and carry their own license. Murdoku Lab,
+Agent Horizon, vLLM, the evaluated models and the other software that
+scripts/setup_env.sh installs are not part of this repository and retain their
+respective licenses.

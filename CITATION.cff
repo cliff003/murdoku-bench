@@ -19,6 +19,7 @@ authors:
   - given-names: Kefei
     family-names: Yan
 version: "2.1"
+license: AGPL-3.0-only
 date-released: "2026-11-26"
 keywords:
   - benchmark

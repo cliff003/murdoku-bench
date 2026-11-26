@@ -28,6 +28,8 @@ New problem sets that no model solved or was selected on, and the `native-v2` pr
 - `results/bench/`: the final results on the problem sets (48 runs, 22,330 planned puzzles: nine openly released
   models and five checkpoints trained in this project), with the column definitions in its README; CI checks that
   the README's tables and `RESULTS.md` match the CSV files.
+- Licenses: the code under AGPL-3.0-only (`LICENSE`), like Murdoku Lab; the result tables under CC BY-SA 4.0
+  (`results/LICENSE`); `NOTICE` lists what is covered by which.
 - Screenshot runs of Gemma 4: `vision/image_tokens.py` reads the processor's `num_soft_tokens_per_image` and runs the
   processor with the serve flags' `--mm-processor-kwargs`. `gemma-4-e4b-think` is served with the image budget 1120 in
   screenshot runs (`vision_vllm_args` in `bench/models.json`, docs/models.md); its text runs are unchanged.
