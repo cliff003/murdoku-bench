@@ -20,9 +20,12 @@ puzzles is complete, and its inputs can be rebuilt from public sources.
 
 Strict solve rate under the `native-v2` profile, final (the last run ended on 2026-11-26): an episode counts as solved
 when the submitted arrangement and the named murderer both match the answer key. One attempt per puzzle, Wilson 95%
-intervals. The tables are assembled from the run records: unlike the earlier study's tables, they are not yet built by
-[`analysis/`](analysis/) or stored in [`results/`](results/). They list openly released models only.
+intervals. The tables list openly released models only. They are generated from the CSV files in
+[`results/bench/`](results/bench/), which [`analysis/`](analysis/) derives from the episode records;
+[`results/bench/RESULTS.md`](results/bench/RESULTS.md) adds the checkpoints trained in this project, the solves by
+board size and how the episodes ended.
 
+<!-- bench-results:start -->
 Text:
 
 | Model | Parameters | Main test (1,000) | Course ladder (60) | Lite subset, preset names (200) | Lite subset, setting packs (200) |
@@ -56,6 +59,7 @@ its puzzle solving. Its episodes whose requests ran past the 3,600-second reques
 timed out again count as unsolved.
 
 ‡ 210 of the 1,000 puzzles: the first 5 of 24 stratified shards, cut to save GPU time.
+<!-- bench-results:end -->
 
 ## Earlier study: the 106 validation puzzles
 
@@ -77,6 +81,7 @@ rebuilt from public sources, and [`docs/testing.md`](docs/testing.md) uses them 
 | [`scripts/`](scripts/) | `setup_env.sh` (build the environments from `env/`), `check_env.py` (compare a machine with `env/`, probe the sandbox), `self_test.py` (the whole path of both tracks without a GPU), `check_release.py` (scan for what must not be published), `prepare_sets_v2.sh` (build the inputs of the problem sets and check them), `prepare_sets.sh` (the same for the earlier study, with `extract_validation.py` and `check_sets.py`), `plan_runs.py` (one env file per job, local or Slurm commands), `run_local.sh` (run one job on this machine), `slurm/run_shard.sbatch` (the same as a Slurm job), `select_episodes.py` (inputs of control reruns) |
 | [`analysis/`](analysis/) | The result tables: `bench_study.py` (runs, sets and table layout), `build_bench_tables.py` (per-puzzle and per-run summaries from the episode records) and `render_bench.py` (the tables of this page and of `results/bench/`). The earlier study's analysis: `study.py` (which runs form each table and test family), `rescore.py` (strict versus format-tolerant replay), `behavior.py` (tool-use features), `build_tables.py` (all result tables), `render_results.py` (Markdown views of them) |
 | [`data/expected/`](data/expected/) | SHA-256 hashes and puzzle ids of the evaluation inputs: `sets-v2.json` for the problem sets, `sets.json` for the earlier study |
+| [`results/bench/`](results/bench/) | The results on the problem sets: one row per run and puzzle, per run and set, and per board size (CSV), and [`RESULTS.md`](results/bench/RESULTS.md) |
 | [`results/text/`](results/text/), [`results/vision/`](results/vision/) | The earlier study's result tables of each track (CSV) and its `RESULTS.md` |
 | [`docs/`](docs/) | [`protocol.md`](docs/protocol.md), [`models.md`](docs/models.md), [`metrics.md`](docs/metrics.md), [`running.md`](docs/running.md), [`report.md`](docs/report.md), [`vision.md`](docs/vision.md) (the screenshot track), [`testing.md`](docs/testing.md) (try it on your own machine) |
 | [`vision/`](vision/) | The screenshot track's code: input preparation, the episode and probe modules, grading and reports, the pinned rasterizer and its fonts, the casebook frames, and its tests |

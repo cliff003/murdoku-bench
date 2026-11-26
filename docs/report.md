@@ -87,7 +87,19 @@ point does not apply to the problem sets.
 
 ## Where each number comes from
 
-The earlier study's files; the problem sets have none yet.
+The problem sets (text and screenshot tracks):
+
+| Report content | File |
+|---|---|
+| Solve rates and intervals per run and set | `results/bench/runs.csv` (`solved`, `planned`, `solve_rate`, `ci_low`, `ci_high`) |
+| Per board size and band | `results/bench/groups.csv` |
+| Per puzzle, for paired comparisons of two runs or two views | `results/bench/episodes.csv` (join on `puzzle`) |
+| Submissions, terminations, turns and tokens | `results/bench/runs.csv` |
+| All of the above as readable tables | `results/bench/RESULTS.md` |
+
+Column definitions and the counting rule are in [`results/bench/README.md`](../results/bench/README.md).
+
+The earlier study:
 
 | Report content | File |
 |---|---|

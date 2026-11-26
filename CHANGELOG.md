@@ -25,6 +25,9 @@ New problem sets that no model solved or was selected on, and the `native-v2` pr
 - Result tables of the problem sets: `analysis/build_bench_tables.py` summarizes the episode records (one row per run
   and puzzle, per run and set, and per board size; every planned puzzle counts once, docs/protocol.md) and
   `analysis/render_bench.py` writes `results/bench/RESULTS.md` and the README's tables from those CSV files.
+- `results/bench/`: the final results on the problem sets (48 runs, 22,330 planned puzzles: nine openly released
+  models and five checkpoints trained in this project), with the column definitions in its README; CI checks that
+  the README's tables and `RESULTS.md` match the CSV files.
 - Screenshot runs of Gemma 4: `vision/image_tokens.py` reads the processor's `num_soft_tokens_per_image` and runs the
   processor with the serve flags' `--mm-processor-kwargs`. `gemma-4-e4b-think` is served with the image budget 1120 in
   screenshot runs (`vision_vllm_args` in `bench/models.json`, docs/models.md); its text runs are unchanged.
