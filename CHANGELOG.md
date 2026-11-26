@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1 (unreleased)
+## 2.1 (2026-11-26)
 
 New problem sets that no model solved or was selected on, and the `native-v2` profile.
 
@@ -43,7 +43,7 @@ New problem sets that no model solved or was selected on, and the `native-v2` pr
 - `analysis/render_results.py` writes `results/text/RESULTS.md` only: the README no longer holds the earlier
   study's table.
 
-## vision-v1 (unreleased)
+## vision-v1 (2026-11-04, version 1.0)
 
 The screenshot track: the same 106 puzzles with the board as an image, under the *native* budget, for four models.
 
@@ -60,7 +60,7 @@ The screenshot track: the same 106 puzzles with the board as an image, under the
 - `docs/testing.md`, which walks through a fresh checkout on its own: commands, times, what passing looks like and
   what to do when it does not.
 
-## text-v1 (unreleased)
+## text-v1 (2026-11-04, version 1.0)
 
 The text track: the 106 validation puzzles and the two large boards, under the *native* and *lab* budgets,
 with the result tables in `results/text/`.

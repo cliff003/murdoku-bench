@@ -19,6 +19,7 @@ authors:
   - given-names: Kefei
     family-names: Yan
 version: "2.1"
+date-released: "2026-11-26"
 keywords:
   - benchmark
   - language models
