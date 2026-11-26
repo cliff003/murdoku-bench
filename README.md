@@ -12,30 +12,30 @@ puzzles is complete, and its inputs can be rebuilt from public sources.
 
 | Track | Inputs | Status |
 |---|---|---|
-| Text | the main test: 1,000 classic boards, 6×6 to 9×9; the course ladder: 60 boards, 10 each at 10×10, 12×12, 14×14, 16×16, 20×20 and 24×24; the lite subset: 200 boards of the main test, in the main test's theme and in two more (preset names and setting packs) | Runs in progress under the `native-v2` profile ([`docs/protocol.md`](docs/protocol.md)); [results below](#results) |
-| Screenshot | the main test with the board drawn as an image (fluent style), and the lite subset in the illustrated casebook style; clues, people and rules stay in text | Runs in progress; [results below](#results); [`docs/vision.md`](docs/vision.md) |
+| Text | the main test: 1,000 classic boards, 6×6 to 9×9; the course ladder: 60 boards, 10 each at 10×10, 12×12, 14×14, 16×16, 20×20 and 24×24; the lite subset: 200 boards of the main test, in the main test's theme and in two more (preset names and setting packs) | Complete under the `native-v2` profile ([`docs/protocol.md`](docs/protocol.md)); [results below](#results) |
+| Screenshot | the main test with the board drawn as an image (fluent style), and the lite subset in the illustrated casebook style; clues, people and rules stay in text | Complete; [results below](#results); [`docs/vision.md`](docs/vision.md) |
 | Earlier study | the 106 puzzles of Murdoku Lab's released validation split and two large boards, as text and as screenshots | Complete; [summary below](#earlier-study-the-106-validation-puzzles) |
 
 ## Results
 
-Strict solve rate under the `native-v2` profile, as of 2026-11-23: an episode counts as solved when the submitted
-arrangement and the named murderer both match the answer key. One attempt per puzzle, Wilson 95% intervals. Runs are
-still going, so these tables are a snapshot assembled from the run records: unlike the earlier study's tables, they are
-not yet built by [`analysis/`](analysis/) or stored in [`results/`](results/). They list openly released models only.
+Strict solve rate under the `native-v2` profile, final (the last run ended on 2026-11-26): an episode counts as solved
+when the submitted arrangement and the named murderer both match the answer key. One attempt per puzzle, Wilson 95%
+intervals. The tables are assembled from the run records: unlike the earlier study's tables, they are not yet built by
+[`analysis/`](analysis/) or stored in [`results/`](results/). They list openly released models only.
 
 Text:
 
 | Model | Parameters | Main test (1,000) | Course ladder (60) | Lite subset, preset names (200) | Lite subset, setting packs (200) |
 |---|---:|---|---|---|---|
 | Qwen3.8-27B | 27.8B | 987/1000 (98.7% [97.8, 99.2]) | 35/60 (58.3% [45.7, 69.9]) | 200/200 (100.0% [98.1, 100.0]) | 199/200 (99.5% [97.2, 99.9]) |
-| Muse-Glimmer-30B | 29.6B | 987/1000 (98.7% [97.8, 99.2]) | 42/60 (70.0% [57.5, 80.1]) | 200/200 (100.0% [98.1, 100.0]) | 97/100 (97.0% [91.5, 99.0])\* |
+| Muse-Glimmer-30B | 29.6B | 987/1000 (98.7% [97.8, 99.2]) | 42/60 (70.0% [57.5, 80.1]) | 200/200 (100.0% [98.1, 100.0]) | 196/200 (98.0% [95.0, 99.2]) |
 | Qwen3.5-27B | 27.8B | 603/1000 (60.3% [57.2, 63.3]) | 8/60 (13.3% [6.9, 24.2]) | — | — |
-| FrogNano-4B | 4.7B | 380/1000 (38.0% [35.0, 41.0]) | 0/60 (0.0% [0.0, 6.0]) | queued | queued |
+| FrogNano-4B | 4.7B | 380/1000 (38.0% [35.0, 41.0]) | 0/60 (0.0% [0.0, 6.0]) | 93/200 (46.5% [39.7, 53.4]) | 76/200 (38.0% [31.6, 44.9]) |
 | Qwen3.5-9B | 9.7B | 184/1000 (18.4% [16.1, 20.9]) | 1/60 (1.7% [0.3, 8.9]) | — | — |
 | Qwen3-VL-4B | 4.4B | 159/1000 (15.9% [13.8, 18.3]) | 0/60 (0.0% [0.0, 6.0]) | — | — |
 | Gemma-4-E4B | 4.5B | 43/1000 (4.3% [3.2, 5.7]) | 0/60 (0.0% [0.0, 6.0]) | 7/200 (3.5% [1.7, 7.0]) | 9/200 (4.5% [2.4, 8.3]) |
 | Qwen3.5-4B | 4.7B | 41/1000 (4.1% [3.0, 5.5]) | 0/60 (0.0% [0.0, 6.0]) | 7/200 (3.5% [1.7, 7.0]) | 8/200 (4.0% [2.0, 7.7]) |
-| Ministral-3-3B† | 3.85B | 0/475 (0.0% [0.0, 0.8])\* | 0/60 (0.0% [0.0, 6.0]) | — | — |
+| Ministral-3-3B† | 3.85B | 0/1000 (0.0% [0.0, 0.4]) | 0/60 (0.0% [0.0, 6.0]) | — | — |
 
 Screenshots:
 
@@ -50,12 +50,10 @@ Screenshots:
 Every run is a thinking configuration; — means not run, and models missing from the screenshot table were not run on
 it. The lite subset in the main test's theme is part of the main test.
 
-\* Still running: the denominator is the number of puzzles finished so far, so the rate can still change.
-
 † Ministral-3-3B writes its tool calls into the message text, where the harness does not parse them (one valid tool
-call in its first 466 episodes), so by the protocol's smoke-test rule its zeros measure that, not its puzzle solving.
-Its requests that ran past the 3,600-second request timeout were rerun once; those that timed out again count as
-unsolved.
+call in its 987 episodes that ended with a result), so by the protocol's smoke-test rule its zeros measure that, not
+its puzzle solving. Its episodes whose requests ran past the 3,600-second request timeout were rerun once; the 13 that
+timed out again count as unsolved.
 
 ‡ 210 of the 1,000 puzzles: the first 5 of 24 stratified shards, cut to save GPU time.
 
