@@ -22,6 +22,9 @@ New problem sets that no model solved or was selected on, and the `native-v2` pr
   audit (`check-audit`) and refusals recorded as model failures; screenshot runs count image tokens with
   `KIT_IMAGE_TOKENS_SOURCE=claude`. The key comes from `ANTHROPIC_API_KEY` or the file `ANTHROPIC_KEY_FILE` names.
   vLLM runs write the same records as before; their `vision_preflight.json` gains `chat_requests`.
+- Result tables of the problem sets: `analysis/build_bench_tables.py` summarizes the episode records (one row per run
+  and puzzle, per run and set, and per board size; every planned puzzle counts once, docs/protocol.md) and
+  `analysis/render_bench.py` writes `results/bench/RESULTS.md` and the README's tables from those CSV files.
 - Screenshot runs of Gemma 4: `vision/image_tokens.py` reads the processor's `num_soft_tokens_per_image` and runs the
   processor with the serve flags' `--mm-processor-kwargs`. `gemma-4-e4b-think` is served with the image budget 1120 in
   screenshot runs (`vision_vllm_args` in `bench/models.json`, docs/models.md); its text runs are unchanged.

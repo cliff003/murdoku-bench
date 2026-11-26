@@ -143,6 +143,12 @@ validation run has 106 valid episodes and every large-board run 2. For a model b
 (docs/running.md), a refusal is a model failure, and a request stopped by the run's budget is an
 infrastructure failure.
 
+The result tables of the problem sets (`analysis/build_bench_tables.py`, `results/bench/`) count every planned
+puzzle once, so that every run has the same denominator. A puzzle whose attempt ended in an infrastructure failure
+is rerun once with the same settings, and the first valid attempt counts; a puzzle that still has no valid attempt
+after its rerun counts as unsolved and is listed as `no_result`. A run that covers only part of a set, by plan,
+counts only its planned puzzles, and the tables say so.
+
 ### Differences from Agent Horizon's native evaluation
 
 The `native` profile shares Agent Horizon's context size, clearing thresholds, turn and token budgets,

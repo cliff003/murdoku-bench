@@ -194,10 +194,23 @@ python3 scripts/plan_runs.py --input data/controls/qwen3.8-27b-think.lab.capped.
     --profile lab --gen-limit 0 --runs qwen3.8-27b-think
 ```
 
-## 5. Rebuild the earlier study's result tables
+## 5. Rebuild the result tables
 
-The scripts in `analysis/` build the earlier study's tables; the problem sets have no such scripts yet. With every
-run of the study in `runs/` (the run lists are in `analysis/study.py`):
+With the runs of the problem sets in `runs/` (the run list, labels and table layout are in
+`analysis/bench_study.py`):
+
+```bash
+python3 analysis/build_bench_tables.py --runs-dir runs      # results/bench/*.csv and build_info.json
+python3 analysis/render_bench.py                            # results/bench/RESULTS.md and the README's tables
+```
+
+`build_bench_tables.py` needs the inputs of step 1 in `data/v2/` and writes summaries only: one row per run and
+puzzle, per run and set, and per board size. It counts every planned puzzle once (docs/protocol.md, "Validity and
+reruns") and takes `--groups` to leave model groups out and `--jobs-csv` to also list every shard's job, machine and
+hours in a file outside the repository. `render_bench.py` reads only the CSV files, so it runs anywhere.
+
+The earlier study has its own scripts. With every run of the study in `runs/` (the run lists are in
+`analysis/study.py`):
 
 ```bash
 python3 analysis/rescore.py --murdoku-lab "$MURDOKU_LAB" > rescore.txt   # strict replay check and tolerant scoring
