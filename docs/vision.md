@@ -5,8 +5,10 @@
 A puzzle in the real world comes as a picture. This track asks whether one natively multimodal model can read the
 board from an image and then solve the puzzle end to end, with the same tools and budget as the text track.
 
-It uses the same 106 validation puzzles. Murdoku Lab's dataset holds a screenshot view of each, paired with its
-text view by `paired_case_id`: **the board is an image, and the clues, people and rules stay in text**. A two-stage
+On the problem sets it uses the main test with fluent screenshots and the lite subset with casebook screenshots
+(below); the earlier study used the 106 validation puzzles. Murdoku Lab's dataset holds a screenshot view of each,
+paired with its text view by `paired_case_id`: **the board is an image, and the clues, people and rules stay in
+text**. A two-stage
 pipeline, where one model transcribes and another solves, is not what this track scores.
 
 ## Conditions
@@ -23,7 +25,8 @@ loses to perception. Everything is scored strictly: the submitted arrangement an
 
 ## Protocol
 
-Episodes use the *native* profile of [`protocol.md`](protocol.md) unchanged: seed 42, 8 parallel episodes, 50 turns of up to
+Runs on the problem sets use `native-v2`; the earlier study's episodes use the *native* profile of
+[`protocol.md`](protocol.md) unchanged: seed 42, 8 parallel episodes, 50 turns of up to
 81,920 tokens, a 131,072-token context cleared from 49,152 back to 32,768, 300k generated tokens per episode, 2 hours
 per episode. The harness is Murdoku Lab's, run through `vision/vision_bench.py`, which changes three things inside the process:
 
@@ -34,13 +37,33 @@ per episode. The harness is Murdoku Lab's, run through `vision/vision_bench.py`,
   measured by counting the same request with and without it.
 - **Preflight.** Before the first episode, the first puzzle's prompt is sent with 0, 1, 2 and 4 images to both endpoints.
   The two counts must agree, every request must return 200, and each step must add exactly the tokens the model's
-  own image processor predicts. A failure ends the job before any episode runs.
+  own image processor predicts. The processor runs with the serve flags' `--mm-processor-kwargs`, so a setting the
+  server ignored fails here. Qwen-VL-family processors report `image_grid_thw` and Gemma 4's report
+  `num_soft_tokens_per_image`; any other processor is refused. A failure ends the job before any episode runs.
 
 `vision_bench.py` also refuses to start unless Murdoku Lab is at the pinned commit with no local changes, because it
 patches that commit's harness and renderer.
 
 Rows of `V` and `VT` are checked before a job starts (`vision/check_assets.py`): every image must exist and match the
 dataset's `receipt.json`.
+
+### Casebook frames
+
+The problem sets (docs/protocol.md) have screenshots in two styles: fluent, as above, and casebook, the illustrated style of
+Murdoku Lab's art commit (`MURDOKU_LAB_ART_COMMIT` in `env/pins.env`). Frames are drawn in the style of the rows'
+published images; `scripts/plan_runs.py --frame-style casebook` sets it for a casebook set and refuses a style that does
+not match the image names (`images/<case>-<style>.png`).
+
+The episode harness runs at the generator commit, which has no casebook style, and one process cannot import two
+versions of Murdoku Lab. So each casebook frame is drawn by `vision/casebook_render.py` in a second checkout at the
+art commit (`scripts/setup_env.sh` builds it and writes `KIT_CASEBOOK_LAB` and `KIT_CASEBOOK_PYTHON` into
+`local.env`), called through `vision/casebook_frames.py` with the row's own case and theme and the scratchpad's
+placements and marks. The recipe is the published images' (`board_svg(public_observation(...), style="casebook",
+theme="day")`, rasterized with the Lab's bundled fonts), so the preflight requires the revision-0 frame to equal the
+published image byte for byte. The theme is taken from the row as it is: the generator commit drops the setting
+pack's casebook fields (`setting_id`, `visual`) when it reads a theme.
+
+Under the `native-v2` profile the episode budget, sampling and tool-exit rule are those of the text track.
 
 ## Perception probe
 

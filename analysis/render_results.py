@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Render the result tables as Markdown: results/text/RESULTS.md and the table in README.md.
+"""Render the earlier study's result tables as Markdown: results/text/RESULTS.md.
 
 Reads only the CSV files written by analysis/build_tables.py, so the Markdown always matches them.
-README.md gets its table between the markers <!-- results:start --> and <!-- results:end -->.
 
 Usage:
     python analysis/render_results.py
@@ -15,9 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import study  # noqa: E402
-from common import REPO, RESULTS, S  # noqa: E402
-
-START, END = "<!-- results:start -->", "<!-- results:end -->"
+from common import RESULTS, S  # noqa: E402
 
 
 def read(name):
@@ -164,15 +161,7 @@ def main():
             "a timeout. Failure mode thresholds: docs/metrics.md.", ""]
     out += behavior_table(runs)
     (RESULTS / "RESULTS.md").write_text("\n".join(out) + "\n", encoding="utf-8")
-
-    readme = REPO / "README.md"
-    text = readme.read_text(encoding="utf-8")
-    if START in text and END in text:
-        head, rest = text.split(START, 1)
-        _, tail = rest.split(END, 1)
-        table = "\n".join(main_table(runs))
-        readme.write_text(f"{head}{START}\n{table}\n{END}{tail}", encoding="utf-8")
-    print(f"wrote {RESULTS / 'RESULTS.md'}" + (" and the README table" if START in text else ""))
+    print(f"wrote {RESULTS / 'RESULTS.md'}")
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 # standard library. scripts/setup_env.sh builds the environments that run models, from env/.
 [project]
 name = "murdoku-bench"
-version = "1.0.0"
+version = "2.1.0"
 description = "A reproducible benchmark of language-model agents on the Murdoku logic-deduction puzzle"
 readme = "README.md"
 requires-python = ">=3.9"

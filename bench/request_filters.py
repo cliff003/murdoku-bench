@@ -6,7 +6,10 @@ it wraps urllib.request.urlopen, which murdoku_lab.evaluation.tools uses for its
 /v1/chat/completions requests. The harness itself is unchanged, and requests still go to the
 same vLLM server. Runs without a filter are not affected.
 
-mistral_think, for Ministral-3-3B-Reasoning-2512 (the only run that uses a filter):
+anthropic (anthropic_filter.py) is different: it answers those requests itself through the Anthropic
+Messages API, for Claude runs that start no vLLM (run_shard.sh SERVE_MODE=api).
+
+mistral_think, for Ministral-3-3B-Reasoning-2512 (the only vLLM run that uses a filter):
 - vLLM serves Mistral models through mistral-common, which rejects chat_template_kwargs with
   HTTP 400 "chat_template is not supported for Mistral tokenizers". The harness sends
   enable_thinking and preserve_thinking in that field, so every request of the first smoke test
@@ -52,6 +55,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+import anthropic_filter
 
 HERE = Path(__file__).resolve().parent
 PATHS = ("/v1/chat/completions", "/tokenize")
@@ -157,7 +162,9 @@ def mistral_think(path, body):
     return body
 
 
-FILTERS = {"mistral_think": mistral_think}
+FILTERS = {"mistral_think": mistral_think, "anthropic": anthropic_filter.answer}
+# Filters that answer the harness's requests themselves instead of passing them on to a server.
+ANSWERING = {"anthropic": anthropic_filter.answer}
 # Filters whose server cannot run /tokenize on some conversations: the predicate says when to count
 # the prompt with a 1-token chat request instead (see count_via_chat).
 TOKENIZE_VIA_CHAT = {"mistral_think": has_tool_calls}
@@ -234,6 +241,19 @@ def selected(environ=None, models_path=HERE / "models.json", log=print, wait=2.0
     return name
 
 
+class AnsweredReply(io.BytesIO):
+    """The reply of an answering filter, with the parts of urlopen's response that wrappers read."""
+
+    status = code = 200
+    headers = None
+
+    def getcode(self):
+        return self.status
+
+    def info(self):
+        return self.headers
+
+
 def install(name, log=None):
     """Wrap urllib.request.urlopen so the harness's model requests pass through the named filter."""
     rewrite = FILTERS[name]
@@ -247,6 +267,13 @@ def install(name, log=None):
         path = urllib.parse.urlsplit(request.full_url).path
         if path not in PATHS:
             return original(request, *args, **kwargs)
+        if name in ANSWERING:
+            try:
+                reply = ANSWERING[name](path, json.loads(request.data), timeout=kwargs.get("timeout"))
+            except Exception as exc:
+                log(f"[request_filter] {name} {path}: {type(exc).__name__}: {str(exc)[:1500]}")
+                raise
+            return AnsweredReply(json.dumps(reply).encode())
         body = rewrite(path, json.loads(request.data))
         headers = dict(request.header_items())
         request = urllib.request.Request(request.full_url, data=json.dumps(body).encode(),

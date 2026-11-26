@@ -84,10 +84,40 @@ cache.
   Glimmer, is in tier B.
 - Models that need more than one node, and models with less than 64k tokens of context.
 
+## Sampling under native-v2
+
+The `native-v2` profiles (docs/protocol.md) sample every run with its own `sampling` entry: the model's
+official thinking-mode values at the pinned revision, from the model card, else the repository's
+`generation_config.json`. A value neither gives is the neutral default (top-k off, min-p 0, no penalties). The
+entries were read from the pinned files; `source` and `url` in each entry say where.
+
+| Run | Temperature | Top-p | Top-k | Presence penalty | Source |
+|---|---|---|---|---|---|
+| `qwen3.5-4b-think`, `qwen3.5-9b-think`, `qwen3.5-27b-think` | 1.0 | 0.95 | 20 | 1.5 | card: thinking mode for general tasks (Qwen3.5-27B's `generation_config.json` says temperature 0.6; the card comes first) |
+| `qwen3.8-27b-think`, `qwen3.8-flash-next-think` | 1.0 | 0.95 | 20 | 0 | card: Thinking Mode |
+| `qwen3-vl-4b-think` | 1.0 | 0.95 | 20 | 1.5 text, 0 screenshots | card: Generation Hyperparameters, Text and VL |
+| `gemma-4-e4b-think`, `gemma-4-26b-a4b-think` | 1.0 | 0.95 | 64 | 0 | card: Sampling Parameters; `generation_config.json` agrees |
+| `muse-glimmer-30b-think` | 1.0 | 0.95 | 64 | 0 | card: Best Practices; reasoning strength stays the template's default, high |
+| `ministral-3-3b-think` | 0.7 | 0.95 | off | 0 | card: Recommended Settings (temperature), its vLLM example (top-p) |
+| `k2-horizon-3.7b-think` | 1.0 | 0.95 | off | 0 | card: Recommended settings, reasoning effort high |
+| `frognano-4b-think` | 0.6 | 0.95 | off | 0 | card: its evaluation settings (temperature 0.6, repetition penalty 1.0) |
+
+All entries have min-p 0 and repetition penalty 1.0. Runs without an entry (the other K2-Horizon models, Ling,
+Granite, MiniCPM5, Nemotron, Qwen3.5-2B and the non-thinking runs) cannot be planned under `native-v2` until one
+is added.
+
+Screenshot runs of `gemma-4-e4b-think` are served with `--mm-processor-kwargs {"max_soft_tokens":1120}` (`vision_vllm_args`).
+Gemma 4 scales every image to fill a budget of soft tokens: 70, 140, 280, 560 or 1120, default 280. Its model card
+recommends the high budgets for reading small text, and the boards have small coordinates and names. At 1120 one token
+covers 26 to 38 pixels of a benchmark screenshot, close to the 32 pixels of a Qwen token; at 280 it covers 51 to 77.
+The other models use their processor's defaults.
+
 ## Adding a model or a trained checkpoint
 
 1. Add an entry to `bench/models.json` with the Hugging Face id or a local path, and the revision.
 2. Give a fine-tuned checkpoint its base model's parsers, and set `thinking` the same way as the runs it is
    compared with.
-3. Smoke-test it (`scripts/plan_runs.py --smoke`), then run the same shards under the same profile and
+3. For `native-v2`, add its `sampling` entry: the checkpoint's own `generation_config.json` if it sets sampling,
+   else the base model's card values, with the source written down.
+4. Smoke-test it (`scripts/plan_runs.py --smoke`), then run the same shards under the same profile and
    summarize it together with the baselines.

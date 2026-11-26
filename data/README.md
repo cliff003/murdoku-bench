@@ -1,8 +1,22 @@
 # Evaluation inputs
 
-The inputs are not stored here; `scripts/prepare_sets.sh` builds them from public sources and checks them
-against [`expected/sets.json`](expected/sets.json). Everything it writes in this folder is ignored by git,
-except this file and `expected/`.
+The inputs are not stored here. `scripts/prepare_sets_v2.sh` builds the problem sets' inputs and
+`scripts/prepare_sets.sh` those of the earlier study, each checking them against a file in [`expected/`](expected/).
+Everything they write in this folder is ignored by git, except this file and `expected/`.
+
+## The problem sets
+
+`scripts/prepare_sets_v2.sh` writes `v2/` from the dataset `EverywhereSafety/murdoku-bench` at revision
+`93baa54a5764dc341f45b048c9e13a200d2695fd` (tag v2.1; `BENCH_V2_REVISION` in `env/pins.env`; private for now), or
+from a local copy named by `BENCH_V2_SOURCE`, and checks every file against
+[`expected/sets-v2.json`](expected/sets-v2.json). The list of files and their rows is in the script's header:
+the main test, the course ladder, the lite subset with three themes, the validation rows for smoke tests, the
+fluent and casebook screenshot rows, the probe's permutation tables and the shards of each set.
+
+## The earlier study: 106 validation puzzles
+
+`scripts/prepare_sets.sh` builds these files from public sources and checks them against
+[`expected/sets.json`](expected/sets.json).
 
 | File | Source | Rows |
 |---|---|---:|

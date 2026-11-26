@@ -22,6 +22,21 @@ Each puzzle gets its own directory, OUT/<prompt_uid>/, holding the harness outpu
 A run whose models.json entry names a "request_filter" (request_filters.py) gets it installed
 before the harness starts; episodes.json records which one ran.
 
+--tool-exit observation (the native-v2 profiles): when the model's own code makes the isolated Python
+process exit (Agent Horizon's python_tool raises RuntimeError("isolated Python tool exited: ...")), the
+harness would end the episode as request_or_environment_failure, an infrastructure failure. With this
+option the error goes back to the model as the tool's result ({"error": ..., "output": "", "done": False},
+the shape of the tool's own timeout and memory-error results) and the episode continues; every
+run_python call starts a new process anyway. Only this exception is caught; episodes.json counts the
+exits per puzzle.
+
+Claude runs (anthropic_filter.py): when Claude declines a request, the filter raises an error that
+starts with anthropic_filter.REFUSAL_PREFIX, and the harness records the episode as a request
+failure. This wrapper then recasts it as a model failure: termination "refusal", reward 0 and no
+score, like an episode timeout. It is counted in every rate, listed under its own termination, and
+not rerun. Only <uid>.json changes, which is what summarize.py reads; the harness's own
+summary.json in the puzzle's directory still counts the request failure.
+
 Usage, from the Murdoku Lab checkout:
     python /path/to/murdoku-bench/bench/run_episodes.py --input shard.jsonl --out OUT/attempts \\
         --parallel 8 --episode-timeout 7200 -- --endpoint OUT/endpoint.json --turns 50 --tokens 81920 ...
@@ -33,15 +48,46 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextvars
 import importlib
 import json
 import sys
 import time
 from pathlib import Path
 
+import anthropic_filter
 import request_filters
 
 RESERVED = ("--input", "--out", "--parallel")
+TOOL_EXIT_PREFIX = "isolated Python tool exited"
+TOOL_EXIT_MODES = ("", "observation")
+_PUZZLE = contextvars.ContextVar("run_episodes_puzzle", default=None)
+TOOL_EXITS = {}
+
+
+def tool_exit_as_observation():
+    """Return a Python tool exit to the model as the tool's result instead of ending the episode.
+
+    Patches the name murdoku_lab.environment.tools.run_python (the environment calls it by that name),
+    in this process only; idempotent.
+    """
+    import murdoku_lab.environment.tools as environment_tools
+
+    original = getattr(environment_tools.run_python, "_bench_original", environment_tools.run_python)
+
+    async def run_python(*args, **kwargs):
+        try:
+            return await original(*args, **kwargs)
+        except RuntimeError as exc:
+            if not str(exc).startswith(TOOL_EXIT_PREFIX):
+                raise
+            uid = _PUZZLE.get()
+            TOOL_EXITS[uid] = TOOL_EXITS.get(uid, 0) + 1
+            return {"error": str(exc), "output": "", "done": False}
+
+    run_python._bench_original = original
+    environment_tools.run_python = run_python
+    return original
 
 
 def load_records(path):
@@ -90,6 +136,23 @@ def timeout_record(uid, directory, seconds, limit):
     }
 
 
+def mark_refusal(path):
+    """Recast the harness's failure record of an episode Claude declined as a model failure.
+
+    Returns whether the record was such an episode (see the module notes)."""
+    if not path.exists():
+        return False
+    record = json.loads(path.read_text(encoding="utf-8"))
+    result = record.get("result") or {}
+    declined = any(str(event.get("error", "")).startswith(anthropic_filter.REFUSAL_PREFIX)
+                   for event in record.get("events", []))
+    if result.get("termination") != "request_or_environment_failure" or not declined:
+        return False
+    result = dict(result, termination="refusal", reward=0.0, training_reward=0.0, score=None, submit_turn=None)
+    write_json(path, dict(record, result=result))
+    return True
+
+
 def failure_record(uid, seconds, error):
     return {
         "result": {
@@ -127,11 +190,16 @@ async def run_all(bench, records, out, parallel, episode_timeout, bench_args, lo
             )
             if episode_timeout:
                 namespace.request_timeout = max(1, min(int(namespace.request_timeout), int(episode_timeout)))
+            _PUZZLE.set(uid)  # each worker is its own task, so this names the puzzle for the tool-exit counter
             start = time.monotonic()
             try:
                 await asyncio.wait_for(bench.main(namespace), timeout=episode_timeout or None)
-                counts["finished"] += 1
-                status = "finished"
+                if mark_refusal(directory / f"{uid}.json"):
+                    counts["refusal"] = counts.get("refusal", 0) + 1
+                    status = "refusal"
+                else:
+                    counts["finished"] += 1
+                    status = "finished"
             except asyncio.TimeoutError:
                 write_json(directory / f"{uid}.json",
                            timeout_record(uid, directory, time.monotonic() - start, episode_timeout))
@@ -149,6 +217,11 @@ async def run_all(bench, records, out, parallel, episode_timeout, bench_args, lo
     return counts
 
 
+def install_request_filter(name):
+    request_filters.install(name)
+    print(f"[run_episodes] request filter {name}: " + request_filters.FILTERS[name].__doc__.splitlines()[0])
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if "--" in argv:
@@ -163,6 +236,9 @@ def main(argv=None):
     parser.add_argument("--episode-timeout", type=float, default=0, help="seconds per puzzle; 0 means no limit")
     parser.add_argument("--bench-module", default="murdoku_lab.evaluation.tools",
                         help="module providing the harness parser p and coroutine main(args)")
+    parser.add_argument("--tool-exit", default="", choices=TOOL_EXIT_MODES,
+                        help="observation: a Python tool exit is returned to the model and the episode goes on "
+                             "(default: the harness ends the episode as an infrastructure failure)")
     args = parser.parse_args(own)
     clash = [flag for flag in bench_args if flag.split("=")[0] in RESERVED]
     if clash:
@@ -174,12 +250,18 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     # The screenshot track's modules (vision_bench, perception_probe, ...) live in vision/.
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "vision"))
-    bench = importlib.import_module(args.bench_module)
     request_filter = request_filters.selected()
-    if request_filter:
-        request_filters.install(request_filter)
-        print(f"[run_episodes] request filter {request_filter}: "
-              + request_filters.FILTERS[request_filter].__doc__.splitlines()[0])
+    # A filter that answers by itself (the Claude API) goes beneath the bench module's own urlopen wrapper, so that
+    # wrapper (vision_bench's request log) still sees every request. A filter that rewrites requests stays outermost.
+    answering = request_filter in request_filters.ANSWERING
+    if answering:
+        install_request_filter(request_filter)
+    bench = importlib.import_module(args.bench_module)
+    if request_filter and not answering:
+        install_request_filter(request_filter)
+    if args.tool_exit == "observation":
+        tool_exit_as_observation()
+        print("[run_episodes] Python tool exits are returned to the model as tool results")
     records = load_records(args.input)
     started = time.time()
     counts = asyncio.run(run_all(bench, records, out, args.parallel, args.episode_timeout, bench_args))
@@ -192,6 +274,9 @@ def main(argv=None):
     }
     if request_filter:
         summary["request_filter"] = request_filter
+    if args.tool_exit:
+        summary["tool_exit"] = args.tool_exit
+        summary["tool_exits"] = dict(sorted((uid, n) for uid, n in TOOL_EXITS.items() if uid))
     write_json(out / "episodes.json", summary)
     print("[run_episodes] " + json.dumps(summary))
 

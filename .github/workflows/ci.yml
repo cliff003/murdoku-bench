@@ -27,7 +27,8 @@ jobs:
       - name: The published tables match the committed CSV files
         run: |
           python analysis/render_results.py
-          git diff --exit-code README.md results/text/RESULTS.md
+          python analysis/render_bench.py
+          git diff --exit-code README.md results/text/RESULTS.md results/bench/RESULTS.md
       - name: Shell syntax
         run: |
           for script in bench/*.sh scripts/*.sh scripts/slurm/*.sbatch; do

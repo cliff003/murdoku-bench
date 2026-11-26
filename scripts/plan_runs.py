@@ -26,10 +26,20 @@ Examples:
     # the perception probe of the same puzzles: probe profile, one request per group
     python scripts/plan_runs.py --input data/validation.vision.jsonl --set-name vision106 --profile probe \\
         --bench-module perception_probe --asset-root data/hf --runs qwen3.5-4b-think
+    # Murdoku Bench v2 (docs/protocol.md): the main test as text, and its casebook screenshots
+    python scripts/plan_runs.py --shards-dir data/v2/v2test-s16 --set-name v2test --profile native-v2 \\
+        --runs qwen3.5-4b-think
+    python scripts/plan_runs.py --shards-dir data/v2/v2lite.vision-casebook-s4 --set-name v2lite-vision-casebook \\
+        --profile native-v2 --bench-module vision_bench --frame-style casebook --asset-root data/v2/casebook \\
+        --runs qwen3.5-4b-think
 
 Screenshot sets are checked before anything is written: vision rows need --asset-root and a set name
 containing "vision" (and only vision rows may carry it), "vxt" sets hold only text rows ending in -vxt,
-vision_bench runs under the native profile and perception_probe exactly under the probe profile.
+vision_bench runs under the native or native-v2 profile with frames in the style of the rows' published
+images (--frame-style), and perception_probe exactly under the probe profile.
+
+Under a profile whose "sampling" is "official" (native-v2, native-v2-t100), every run samples with its own
+"sampling" entry of models.json, and a run without one is refused.
 """
 
 from __future__ import annotations
@@ -45,6 +55,12 @@ PROFILE_KEYS = ("context", "clear_trigger", "clear_target", "turns", "tokens", "
                 "top_k", "min_p", "presence_penalty", "repetition_penalty", "preserve_thinking",
                 "context_feedback", "request_timeout", "episode_timeout")
 BENCH_MODULES = ("", "vision_bench", "perception_probe")
+# Profiles whose "sampling" is "official" take these values from each run's own "sampling" entry.
+SAMPLING_KEYS = ("temperature", "top_p", "top_k", "min_p", "presence_penalty", "repetition_penalty")
+# Profiles that screenshot episodes (vision_bench) may run under.
+VISION_PROFILES = ("native", "native-v2")
+# In-episode frame styles of vision_bench; a screenshot row's published image is images/<case>-<style>.png.
+FRAME_STYLES = ("fluent", "casebook")
 # Perception-probe groups (docs/vision.md) and their short aliases.
 PROBE_GROUPS = ("V-off", "V2-off", "V-on", "T-off", "S-off", "N-off", "VF-off")
 PROBE_ALIASES = {"V": "V-off", "V2": "V2-off", "T": "T-off", "S": "S-off", "N": "N-off", "VF": "VF-off"}
@@ -189,8 +205,9 @@ def check_inputs(args, rows, asset_root):
     elif full:
         raise SystemExit(f"{len(full)} full-observation rows (e.g. {uids(full)}) need a --set-name containing 'full'")
     # 5. The kit modules run vision rows only, each under its own profile.
-    if args.bench_module == "vision_bench" and args.profile != "native":
-        raise SystemExit(f"--bench-module vision_bench runs under --profile native, not {args.profile}")
+    if args.bench_module == "vision_bench" and args.profile not in VISION_PROFILES:
+        raise SystemExit(f"--bench-module vision_bench runs under --profile {' or '.join(VISION_PROFILES)}, "
+                         f"not {args.profile}")
     if (args.bench_module == "perception_probe") != (args.profile == "probe"):
         raise SystemExit("--bench-module perception_probe and --profile probe go together "
                          f"(got --bench-module {args.bench_module or '(none)'} with --profile {args.profile})")
@@ -204,10 +221,55 @@ def check_inputs(args, rows, asset_root):
         raise SystemExit(f"{len(vision)} vision rows (e.g. {uids(vision)}) need --bench-module vision_bench "
                          "(episodes) or perception_probe (probe); --plain-harness runs them through "
                          "murdoku_lab.evaluation.tools on purpose")
+    # 7. Frames are drawn in the style of the rows' published images: with --frame-style every image must be named
+    # for it, and without it casebook rows are refused, so they never get fluent frames by default.
+    if args.frame_style and args.bench_module != "vision_bench":
+        raise SystemExit("--frame-style only applies with --bench-module vision_bench")
+    if vision and args.bench_module == "vision_bench":
+        files = {id(q): [url for url in image_urls(q) if not url.startswith("data:")] for q in vision}
+        if args.frame_style:
+            suffix = f"-{args.frame_style}.png"
+            wrong = [q for q in vision if any(not url.endswith(suffix) for url in files[id(q)])]
+            if wrong:
+                raise SystemExit(f"{len(wrong)} vision rows (e.g. {uids(wrong)}) have no {args.frame_style} image "
+                                 f"(images/<case>{suffix}); pass the --frame-style of their published images")
+        else:
+            casebook = [q for q in vision if any(url.endswith("-casebook.png") for url in files[id(q)])]
+            if casebook:
+                raise SystemExit(f"{len(casebook)} vision rows (e.g. {uids(casebook)}) have casebook images; "
+                                 "plan them with --frame-style casebook")
+
+
+def official_sampling(run, profile_name, vision):
+    """(values, source, url) of the run's own sampling entry, for a profile whose "sampling" is "official".
+
+    A screenshot run applies the entry's "vision" overrides. A run without an entry cannot be planned under such
+    a profile: the neutral values in the profile are never used silently.
+    """
+    spec = run.get("sampling")
+    if not isinstance(spec, dict):
+        raise SystemExit(f"{run['name']}: profile {profile_name} samples with each run's official values, and "
+                         "models.json has no 'sampling' entry for this run")
+    missing = [key for key in SAMPLING_KEYS if key not in spec]
+    if missing:
+        raise SystemExit(f"{run['name']}: its 'sampling' entry lacks {', '.join(missing)}")
+    values = {key: spec[key] for key in SAMPLING_KEYS}
+    source = spec.get("source", "")
+    override = spec.get("vision") if vision else None
+    if override:
+        unknown = sorted(set(override) - set(SAMPLING_KEYS) - {"source"})
+        if unknown:
+            raise SystemExit(f"{run['name']}: unknown keys in its 'sampling.vision' entry: {', '.join(unknown)}")
+        values.update({key: value for key, value in override.items() if key in SAMPLING_KEYS})
+        source = override.get("source", source)
+    return values, source, spec.get("url", "")
 
 
 def env_values(run, profile_name, profile, args, run_name, shard, replicate, screenshot=None):
     """The environment of one job, as bench/run_shard.sh reads it."""
+    vllm_args = run.get("vllm_args", "")
+    if args.bench_module and run.get("vision_vllm_args"):
+        vllm_args = " ".join(part for part in (vllm_args, run["vision_vllm_args"]) if part)
     values = {
         "RUN_NAME": run_name,
         "PROFILE": profile_name,
@@ -215,7 +277,7 @@ def env_values(run, profile_name, profile, args, run_name, shard, replicate, scr
         "REVISION": run.get("revision", ""),
         "TOOL_PARSER": run["tool_parser"],
         "REASONING_PARSER": run.get("reasoning_parser", ""),
-        "VLLM_ARGS": run.get("vllm_args", ""),
+        "VLLM_ARGS": vllm_args,
         "THINKING": bool(run.get("thinking")),
         "PARALLEL": run.get("parallel", 8),
         "GEN_LIMIT": args.gen_limit,
@@ -223,6 +285,15 @@ def env_values(run, profile_name, profile, args, run_name, shard, replicate, scr
         "INPUT": str(shard),
     }
     values.update({key.upper(): profile[key] for key in PROFILE_KEYS})
+    # Keys of the v2 profiles come after the profile keys and only when the profile sets them, so the env files
+    # of the other profiles stay as they were.
+    if profile.get("sampling") == "official":
+        sampled, source, url = official_sampling(run, profile_name, vision=args.bench_module == "vision_bench")
+        values.update({key.upper(): value for key, value in sampled.items()})
+        values["SAMPLING_SOURCE"] = source
+        values["SAMPLING_URL"] = url
+    if profile.get("tool_exit"):
+        values["TOOL_EXIT"] = profile["tool_exit"]
     if args.smoke:
         values["TURNS"] = min(args.smoke_turns, int(profile["turns"]))
         values["GEN_LIMIT"] = min(args.smoke_gen_limit, args.gen_limit)
@@ -264,6 +335,9 @@ def main(argv=None):
     parser.add_argument("--bench-module", default="", choices=BENCH_MODULES,
                         help="screenshot module run instead of the lab harness: vision_bench (episodes, "
                              "--profile native) or perception_probe (--profile probe)")
+    parser.add_argument("--frame-style", default="", choices=("",) + FRAME_STYLES,
+                        help="vision_bench only: the style of the in-episode board frames, which must be the style "
+                             "of the rows' published images (images/<case>-<style>.png); default fluent")
     parser.add_argument("--plain-harness", action="store_true",
                         help="allow vision rows without --bench-module (murdoku_lab.evaluation.tools as is: "
                              "no preflight, frame audit or token log)")
@@ -363,6 +437,7 @@ def main(argv=None):
             "PROBE_GROUPS": groups,
             "PROBE_PERMUTATION": str(permutation) if "S-off" in groups.split(",") else "",
             "PROBE_FULL_DIR": full_dir if groups else "",
+            "KIT_FRAME_STYLE": args.frame_style,
         }
         screenshot = {key: value for key, value in screenshot.items() if value}
         for replicate in range(1, args.replicates + 1):

@@ -7,13 +7,17 @@
 # Everything else has a default; the protocol defaults are the lab profile of bench/models.json.
 #
 # Screenshot runs (docs/vision.md) also set ASSET_ROOT and BENCH_MODULE, and the perception probe the
-# PROBE_* values. All are empty for text runs.
+# PROBE_* values. All are empty for text runs. The v2 profiles add TOOL_EXIT and SAMPLING_SOURCE/SAMPLING_URL,
+# and casebook screenshot runs KIT_FRAME_STYLE (docs/protocol.md); the manifest records them when set.
 #
 # SERVE_MODE=print-serve prints the vLLM serve arguments this environment would use
 # (NUL-separated) and exits; INPUT and OUT are not needed then.
+# SERVE_MODE=api is for models behind an API: no server is started, and the request filter named by
+# REQUEST_FILTER (anthropic) answers the harness's requests itself. endpoint.json names MODEL and a
+# placeholder URL, and manifest.json records the API settings instead of a serve command.
 set -euo pipefail
 
-: "${MODEL:?set MODEL to a Hugging Face model id or local path}"
+: "${MODEL:?set MODEL to a Hugging Face model id or local path (with SERVE_MODE=api, the API model id)}"
 if [ "${SERVE_MODE:-}" != print-serve ]; then
     : "${INPUT:?set INPUT to a query JSONL file}"
     : "${OUT:?set OUT to a new output directory}"
@@ -55,6 +59,10 @@ BENCH_MODULE="${BENCH_MODULE:-}"              # vision_bench, perception_probe, 
 PROBE_GROUPS="${PROBE_GROUPS:-}"              # perception_probe only: comma-separated group names
 PROBE_PERMUTATION="${PROBE_PERMUTATION:-}"    # perception_probe only: probe_permutation.json for S-off
 PROBE_FULL_DIR="${PROBE_FULL_DIR:-}"          # perception_probe only: full-observation asset root for VF-off
+KIT_FRAME_STYLE="${KIT_FRAME_STYLE:-}"        # vision_bench only: fluent (default) or casebook frames
+TOOL_EXIT="${TOOL_EXIT:-}"                    # observation: a Python tool exit is a tool result (native-v2)
+SAMPLING_SOURCE="${SAMPLING_SOURCE:-}"        # where the run's sampling values come from (native-v2)
+SAMPLING_URL="${SAMPLING_URL:-}"
 PORT="${PORT:-8000}"
 GPU_UTIL="${GPU_UTIL:-0.92}"
 # Requests vLLM may batch. Only PARALLEL are ever in flight, but vLLM's default (1024) also
@@ -84,8 +92,17 @@ case "${SERVE_MODE:-}" in
         printf '%s\0' "${serve[@]}"
         exit 0
         ;;
+    api)
+        case "${REQUEST_FILTER:-}" in
+            anthropic) ;;
+            *)
+                echo "error: SERVE_MODE=api needs REQUEST_FILTER=anthropic to answer the harness's requests" >&2
+                exit 2
+                ;;
+        esac
+        ;;
     *)
-        echo "error: unknown SERVE_MODE '$SERVE_MODE' (empty or print-serve)" >&2
+        echo "error: unknown SERVE_MODE '$SERVE_MODE' (empty, print-serve or api)" >&2
         exit 2
         ;;
 esac
@@ -135,6 +152,9 @@ runner=("$BENCH_DIR/run_episodes.py" --input "$INPUT" --out "$OUT/attempts" --pa
 if [ -n "$BENCH_MODULE" ]; then
     runner+=(--bench-module "$BENCH_MODULE")
 fi
+if [ -n "$TOOL_EXIT" ]; then
+    runner+=(--tool-exit "$TOOL_EXIT")
+fi
 runner+=(-- "${bench[@]}")
 
 # Provenance: everything needed to reproduce or audit this shard.
@@ -143,7 +163,8 @@ export RUN_NAME PROFILE MODEL REVISION TOOL_PARSER REASONING_PARSER VLLM_ARGS TH
     CONTEXT CLEAR_TRIGGER CLEAR_TARGET TURNS TOKENS GEN_LIMIT PYTHON_TIMEOUT TEMPERATURE \
     TOP_P TOP_K MIN_P PRESENCE_PENALTY REPETITION_PENALTY PRESERVE_THINKING CONTEXT_FEEDBACK \
     REQUEST_TIMEOUT EPISODE_TIMEOUT SEED INPUT OUT \
-    ASSET_ROOT BENCH_MODULE PROBE_GROUPS PROBE_PERMUTATION PROBE_FULL_DIR
+    ASSET_ROOT BENCH_MODULE PROBE_GROUPS PROBE_PERMUTATION PROBE_FULL_DIR \
+    KIT_FRAME_STYLE TOOL_EXIT SAMPLING_SOURCE SAMPLING_URL
 # The vLLM environment has the models' image processors; vision/image_tokens.py runs them there.
 export KIT_VLLM_PYTHON="$vllm_python"
 export MANIFEST_VLLM_VERSION="$("$vllm_python" -c 'import importlib.metadata as m; print(m.version("vllm"))' 2>/dev/null || echo unknown)"
@@ -154,6 +175,9 @@ export MANIFEST_BENCH_COMMIT="$(git -C "$BENCH_DIR" describe --always --dirty --
 export MANIFEST_GPU="$(nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader 2>/dev/null | head -1 || echo unknown)"
 export MANIFEST_SERVE="${serve[*]}"
 export MANIFEST_BENCH="${runner[*]}"
+if [ "${SERVE_MODE:-}" = api ]; then
+    export SERVE_MODE REQUEST_FILTER
+fi
 "$PYTHON" - <<'PY'
 import datetime, hashlib, json, os, socket
 env = os.environ
@@ -209,10 +233,49 @@ manifest = {
     "slurm_job_id": env.get("SLURM_JOB_ID"),
     "started_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
 }
+# Recorded only when set (the v2 profiles and casebook frames), so other manifests keep their keys.
+if env.get("SAMPLING_SOURCE") or env.get("SAMPLING_URL"):
+    manifest["sampling_source"] = env.get("SAMPLING_SOURCE") or None
+    manifest["sampling_url"] = env.get("SAMPLING_URL") or None
+if env.get("TOOL_EXIT"):
+    manifest["protocol"]["tool_exit"] = env["TOOL_EXIT"]
+if env.get("KIT_FRAME_STYLE"):
+    manifest["frame_style"] = env["KIT_FRAME_STYLE"]
+if env.get("SERVE_MODE") == "api":
+    # No server: anthropic_filter.py answers the requests. Never record the key.
+    import importlib.metadata, sys
+    if env.get("ANTHROPIC_SDK_PATH"):
+        sys.path.append(env["ANTHROPIC_SDK_PATH"])
+    try:
+        sdk = importlib.metadata.version("anthropic")
+    except importlib.metadata.PackageNotFoundError:
+        sdk = None
+    manifest["serve_command"] = None
+    manifest["gpu"] = None
+    manifest["api"] = {
+        "request_filter": env["REQUEST_FILTER"],
+        "model": env["MODEL"],
+        "effort": env.get("ANTHROPIC_EFFORT", "high"),
+        "thinking": {"type": "adaptive", "display": "summarized"},
+        "prompt_cache": "automatic, 5-minute TTL",
+        "budget_usd": float(env["ANTHROPIC_BUDGET_USD"]) if env.get("ANTHROPIC_BUDGET_USD") else None,
+        "anthropic_sdk": sdk,
+        "ignored_protocol_keys": ["temperature", "top_p", "top_k", "min_p", "presence_penalty",
+                                  "repetition_penalty", "seed"],
+        # cost.jsonl: usage and cost per request; requests.jsonl: what each request carried
+        # (check it with: python bench/anthropic_filter.py check-audit requests.jsonl)
+        "logs": ["cost.jsonl", "requests.jsonl"],
+        "refusals": "termination 'refusal', a model failure (run_episodes.py)",
+    }
 with open(os.path.join(env["OUT"], "manifest.json"), "w", encoding="utf-8") as handle:
     json.dump(manifest, handle, indent=2)
 PY
 
+if [ "${SERVE_MODE:-}" = api ]; then
+    # The filter intercepts both paths, so this host is never contacted (.invalid never resolves).
+    printf '{"base_url": "http://model-api.invalid/v1", "model": "%s"}\n' "$MODEL" >"$OUT/endpoint.json"
+    echo "[run_shard] no model server: the $REQUEST_FILTER request filter answers for $MODEL"
+else
 "$VLLM" "${serve[@]}" >"$OUT/vllm.log" 2>&1 &
 vllm_pid=$!
 trap 'kill "$vllm_pid" 2>/dev/null || true' EXIT
@@ -232,6 +295,7 @@ until curl -sf "http://127.0.0.1:$PORT/health" >/dev/null; do
     sleep 10
 done
 printf '{"base_url": "http://127.0.0.1:%s/v1", "model": "%s"}\n' "$PORT" "$MODEL" >"$OUT/endpoint.json"
+fi
 
 echo "[run_shard] evaluating $(wc -l <"$INPUT") queries from $INPUT"
 status=0

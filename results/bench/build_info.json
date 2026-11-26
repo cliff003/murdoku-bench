@@ -1,0 +1,24 @@
+{
+  "generated_at": "2026-11-26T13:28:29Z",
+  "repository_commit": "de4ee3f41d7e733bba040d68843960742118f33c",
+  "profile": "native-v2",
+  "groups": "all",
+  "counting_rule": "Every planned puzzle counts once. The first valid attempt of a puzzle counts; an attempt that ended in an infrastructure failure is replaced by its rerun, and a puzzle left without a valid attempt counts as unsolved.",
+  "runs": 48,
+  "episodes": 22330,
+  "consistency": {
+    "several_valid_attempts": 0,
+    "several_valid_attempts_that_disagree": 0,
+    "solved_differs_from_reward": 0,
+    "results_outside_the_plan": 0
+  },
+  "inputs_sha256": {
+    "v2ladder.text.jsonl": "c3e40b2d6a69e8b150cf2a1dd749e9d9af92ebe7f9ef9c27c8185fcd6ea86f23",
+    "v2lite-themeA.text.jsonl": "738fd66cb9e4aeae71e2a7f97d72e14b5ebf16c2ee1f96714a720feb1a730213",
+    "v2lite-themeB.text.jsonl": "067208c85a64a2c28fff4cf21f363c274a6cbaa9661dba23c0970ebce894b505",
+    "v2lite.text.jsonl": "906b24be891a412ab1077dc777829866890852c5e828e7af23e3041693d5edd6",
+    "v2lite.vision-casebook.jsonl": "76f725a51abe06c7ca75879375caf7df7494d6479ab673e32ae7b959ed822fa9",
+    "v2test.text.jsonl": "9a580431c2254654b203f1baf290e14cf506d3099352cb93ce6bd0bd822ec89b",
+    "v2test.vision-fluent.jsonl": "bd56e67ca8aa925bca4c4a83413df910e73e1866ccd46b23048b98c04e31f897"
+  }
+}
