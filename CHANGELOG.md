@@ -25,7 +25,7 @@ New problem sets that no model solved or was selected on, and the `native-v2` pr
 - Result tables of the problem sets: `analysis/build_bench_tables.py` summarizes the episode records (one row per run
   and puzzle, per run and set, and per board size; every planned puzzle counts once, docs/protocol.md) and
   `analysis/render_bench.py` writes `results/bench/RESULTS.md` and the README's tables from those CSV files.
-- `results/bench/`: the final results on the problem sets (48 runs, 22,330 planned puzzles: nine openly released
+- `results/bench/`: the final results on the problem sets (51 runs, 22,790 planned puzzles: nine openly released
   models and five checkpoints trained in this project), with the column definitions in its README; CI checks that
   the README's tables and `RESULTS.md` match the CSV files.
 - `env/murdoku-lab-art.patch` and `MURDOKU_LAB_ART_BASE`: the commit that draws casebook frames is not in Murdoku
