@@ -7,7 +7,7 @@ Everything they write in this folder is ignored by git, except this file and `ex
 ## The problem sets
 
 `scripts/prepare_sets_v2.sh` writes `v2/` from the dataset `EverywhereSafety/murdoku-bench` at revision
-`93baa54a5764dc341f45b048c9e13a200d2695fd` (tag v2.1; `BENCH_V2_REVISION` in `env/pins.env`; private for now), or
+`93baa54a5764dc341f45b048c9e13a200d2695fd` (tag v2.1; `BENCH_V2_REVISION` in `env/pins.env`), or
 from a local copy named by `BENCH_V2_SOURCE`, and checks every file against
 [`expected/sets-v2.json`](expected/sets-v2.json). The list of files and their rows is in the script's header:
 the main test, the course ladder, the lite subset with three themes, the validation rows for smoke tests, the

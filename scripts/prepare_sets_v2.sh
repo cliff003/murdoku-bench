@@ -4,9 +4,9 @@
 #   bash scripts/prepare_sets_v2.sh [DATA_DIR]
 #
 # The sets are the dataset BENCH_V2_REPO at BENCH_V2_REVISION (env/pins.env, tag v2.1), downloaded with Murdoku
-# Lab's downloader (MURDOKU_LAB from local.env; the dataset is private, so the Hugging Face token needs read
-# access). Set BENCH_V2_SOURCE to a local copy (a folder with SHA256SUMS, main/, casebook/ and lite-preset/) to
-# skip the download. Either way every file is checked against SHA256SUMS before anything is written.
+# Lab's downloader (MURDOKU_LAB from local.env). Set BENCH_V2_SOURCE to a local copy (a folder with SHA256SUMS,
+# main/, casebook/ and lite-preset/) to skip the download. Either way every file is checked against SHA256SUMS
+# before anything is written.
 #
 # Writes into DATA_DIR/v2 (default data/v2):
 #   release                       the sets: a symbolic link to BENCH_V2_SOURCE, or the downloaded folder

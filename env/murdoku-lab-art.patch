@@ -1,0 +1,106 @@
+From 1ae722c11358d8e7065ad8130a41be989b8def73 Mon Sep 17 00:00:00 2001
+From: Kefei Yan <noreply@murdoku-bench.invalid>
+Date: Sun, 8 Nov 2026 05:59:13 -0500
+Subject: [PATCH] Draw a vertical vehicle on every square of its footprint
+
+Vehicles without a lengthwise drawing (car, snowmobile, book trolley, carriage, pumpkin coach, luggage trolley) stood
+one front view at the bottom of a vertical footprint, so the upper square looked like empty floor even though clues
+depend on it ("on a car", "beside a car"). A vertical run of these now repeats per cell, like any kind that does not
+stretch. Horizontal runs and vehicles with a lengthwise drawing are unchanged.
+---
+ murdoku_lab/visual/art/casebook.py |  6 +++++-
+ murdoku_lab/visual/art/props.py    | 16 +++++++++++++++
+ tests/test_casebook_footprints.py  | 33 ++++++++++++++++++++++++++++++
+ 3 files changed, 54 insertions(+), 1 deletion(-)
+ create mode 100644 tests/test_casebook_footprints.py
+
+diff --git a/murdoku_lab/visual/art/casebook.py b/murdoku_lab/visual/art/casebook.py
+index 11959a8..5a74cfb 100644
+--- a/murdoku_lab/visual/art/casebook.py
++++ b/murdoku_lab/visual/art/casebook.py
+@@ -487,7 +487,11 @@ def _prop_spans(scene, cells_by_label, skins):
+         skin = skins.get(prop["id"]) or skins.get(kind)
+         for group in connected(prop["cells"], cells_by_label):
+             r0, c0, h, w = bounds(group)
+-            if props.stretches(kind, skin) and is_rectangle(group):
++            if (
++                props.stretches(kind, skin)
++                and is_rectangle(group)
++                and not props.front_view_run(kind, skin, h, w)
++            ):
+                 spans = [(r0, c0, h, w)]
+             else:
+                 spans = [(c["row"], c["col"], 1, 1) for c in group]
+diff --git a/murdoku_lab/visual/art/props.py b/murdoku_lab/visual/art/props.py
+index 48c948e..e2aab86 100644
+--- a/murdoku_lab/visual/art/props.py
++++ b/murdoku_lab/visual/art/props.py
+@@ -1356,6 +1356,17 @@ STRETCH = {
+     "box_hedge",
+     "bearskin",
+ }
++# Vehicles with no lengthwise drawing: over a vertical run their drawer stands one front view at the bottom of the
++# footprint, which leaves the squares above it looking empty. Clues depend on every square of a footprint ("on a
++# car", "beside a car"), so a vertical run of these repeats per cell, like any kind that does not stretch.
++FRONT_VIEW_VEHICLES = {
++    "car",
++    "snowmobile",
++    "book_trolley",
++    "carriage",
++    "pumpkin_coach",
++    "luggage_trolley",
++}
+ # Kinds whose drawing rises in front of the wall behind them.
+ TALL = {
+     "shelf",
+@@ -1411,6 +1422,11 @@ def stretches(kind, skin=None):
+     return name in STRETCH or name in _theme().STRETCH
+ 
+ 
++def front_view_run(kind, skin, rows, cols):
++    """True when one drawing over a footprint of rows x cols squares would show only its bottom row."""
++    return rows > cols and (skin or kind) in FRONT_VIEW_VEHICLES
++
++
+ def is_tall(kind, skin=None):
+     name = skin or kind
+     return name in TALL or name in _theme().TALL
+diff --git a/tests/test_casebook_footprints.py b/tests/test_casebook_footprints.py
+new file mode 100644
+index 0000000..87de1d7
+--- /dev/null
++++ b/tests/test_casebook_footprints.py
+@@ -0,0 +1,33 @@
++"""Every square a vehicle occupies shows the vehicle, whichever way the vehicle lies."""
++
++from murdoku_lab.visual.art import casebook, props
++from murdoku_lab.visual.art.geometry import CELL
++
++CELLS = {
++    label: {"label": label, "row": row, "col": col, "area": 0}
++    for label, row, col in (("a1", 0, 0), ("a2", 1, 0), ("b1", 0, 1))
++}
++VERTICAL, HORIZONTAL = ["a1", "a2"], ["a1", "b1"]
++FRONT_VIEW_SKINS = sorted(props.FRONT_VIEW_VEHICLES - {"car"})
++
++
++def sizes(cells, skin=None):
++    """(width, height) of each drawing of a vehicle on these cells."""
++    prop = {"id": "vehicle", "art": "car", "cells": cells}
++    drawn = casebook._prop_spans({"props": [prop]}, CELLS, {"car": skin} if skin else {})
++    return [(item[3], item[4]) for item in drawn]
++
++
++def test_front_view_vehicles_are_drawn_on_every_square_of_a_vertical_run():
++    for skin in [None, *FRONT_VIEW_SKINS]:
++        assert sizes(VERTICAL, skin) == [(CELL, CELL), (CELL, CELL)], skin
++
++
++def test_vehicles_are_drawn_once_over_a_horizontal_run():
++    for skin in [None, *FRONT_VIEW_SKINS]:
++        assert sizes(HORIZONTAL, skin) == [(2 * CELL, CELL)], skin
++
++
++def test_vehicles_with_a_lengthwise_drawing_stretch_over_a_vertical_run():
++    for skin in ("delivery_van", "lifeboat", "motor_car"):
++        assert sizes(VERTICAL, skin) == [(CELL, 2 * CELL)], skin

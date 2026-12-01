@@ -54,6 +54,14 @@ Murdoku Lab's art commit (`MURDOKU_LAB_ART_COMMIT` in `env/pins.env`). Frames ar
 published images; `scripts/plan_runs.py --frame-style casebook` sets it for a casebook set and refuses a style that does
 not match the image names (`images/<case>-<style>.png`).
 
+The art commit is not in Murdoku Lab's repository. It is the repository's commit `MURDOKU_LAB_ART_BASE` plus one
+fix, [`env/murdoku-lab-art.patch`](../env/murdoku-lab-art.patch): vehicles that stand vertically are drawn on every
+square they occupy, where the base commit drew them on the lower square only. `scripts/setup_env.sh` checks out the
+base commit and commits the patch as its author at its date, which rebuilds the art commit with the same hash; it
+stops if the hash differs. The published casebook images and the reported runs used commit `ea96d1a`, which has the
+same files (git tree `ae7427e`) and differs only in the author's address, which the patch replaces with a
+placeholder.
+
 The episode harness runs at the generator commit, which has no casebook style, and one process cannot import two
 versions of Murdoku Lab. So each casebook frame is drawn by `vision/casebook_render.py` in a second checkout at the
 art commit (`scripts/setup_env.sh` builds it and writes `KIT_CASEBOOK_LAB` and `KIT_CASEBOOK_PYTHON` into

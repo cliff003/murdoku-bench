@@ -61,9 +61,9 @@ bash scripts/prepare_sets_v2.sh                                    # download th
 BENCH_V2_SOURCE=/path/to/the/sets bash scripts/prepare_sets_v2.sh  # or use a local copy
 ```
 
-The problem sets are a private dataset for now, so the download needs a Hugging Face token with read access; a local
-copy is a folder with `SHA256SUMS`, `main/`, `casebook/` and `lite-preset/`. The script checks every file of the sets
-against `SHA256SUMS` and every file it writes against `data/expected/sets-v2.json`, and writes the inputs and their
+The download needs no Hugging Face token; a local copy is a folder with `SHA256SUMS`, `main/`, `casebook/` and
+`lite-preset/`. The script checks every file of the sets against `SHA256SUMS` and every file it writes against
+`data/expected/sets-v2.json`, and writes the inputs and their
 shards into `data/v2/`; [`data/README.md`](../data/README.md) explains the files.
 
 **The earlier study's inputs.** The self-test and [`testing.md`](testing.md) use them, and anyone can rebuild them:
