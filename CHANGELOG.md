@@ -28,6 +28,10 @@ New problem sets that no model solved or was selected on, and the `native-v2` pr
 - `results/bench/`: the final results on the problem sets (48 runs, 22,330 planned puzzles: nine openly released
   models and five checkpoints trained in this project), with the column definitions in its README; CI checks that
   the README's tables and `RESULTS.md` match the CSV files.
+- `env/murdoku-lab-art.patch` and `MURDOKU_LAB_ART_BASE`: the commit that draws casebook frames is not in Murdoku
+  Lab's repository, so `scripts/setup_env.sh` rebuilds it from the repository's base commit and this patch, and
+  checks that the commit hash is the pinned one. `MURDOKU_LAB_ART_COMMIT` is now `1ae722c`, with the same files
+  as `ea96d1a`, which the reported runs used; a checkout at `ea96d1a` has to be built again.
 - Licenses: the code under AGPL-3.0-only (`LICENSE`), like Murdoku Lab; the result tables under CC BY-SA 4.0
   (`results/LICENSE`); `NOTICE` lists what is covered by which.
 - Screenshot runs of Gemma 4: `vision/image_tokens.py` reads the processor's `num_soft_tokens_per_image` and runs the

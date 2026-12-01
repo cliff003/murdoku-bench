@@ -12,8 +12,9 @@
 #                           for machines that only analyse results or run the self-test
 #   node/, raster/          Node.js and resvg-js (vision/raster/package-lock.json), the screenshot track's
 #                           rasterizer; --no-vision skips them, for text runs only
-#   murdoku-lab-art/        Murdoku Lab at the art commit (MURDOKU_LAB_ART_COMMIT) with its own .venv and the
-#                           rasterizer's node_modules linked in: it draws the casebook frames of Murdoku Bench v2
+#   murdoku-lab-art/        Murdoku Lab at the art commit (MURDOKU_LAB_ART_COMMIT: MURDOKU_LAB_ART_BASE plus
+#                           env/murdoku-lab-art.patch) with its own .venv and the rasterizer's node_modules
+#                           linked in: it draws the casebook frames of Murdoku Bench v2
 #                           (vision/casebook_render.py); skipped with --no-vision
 # Then it writes local.env if there is none and runs scripts/check_env.py.
 #
@@ -75,19 +76,35 @@ NODE_DIR="$PREFIX/node"
 RASTER="$PREFIX/raster"
 ART="$PREFIX/murdoku-lab-art"
 
+# pinned_checkout URL COMMIT DIR [BASE PATCH]: a checkout of URL at COMMIT.
+#
 # A shallow fetch of one commit: nothing else in either repository is needed, and a branch that moves
 # later cannot change what is checked out. Servers that refuse it get a full fetch.
+#
+# With BASE and PATCH, COMMIT is not in URL's history: it is BASE plus PATCH, a `git format-patch` file.
+# Committing the patch as its author at its date rebuilds the same commit, which the hash confirms.
 pinned_checkout() {
-    local url=$1 commit=$2 dir=$3 have
+    local url=$1 commit=$2 dir=$3 base=${4:-$2} patch=${5:-} have who mail
     if [ -e "$dir" ]; then
         have=$(git -C "$dir" rev-parse HEAD 2>/dev/null || echo "not a git checkout")
         [ "$have" = "$commit" ] || die "$dir is at $have, not $commit; move it away or use --prefix"
         return 0
     fi
+    rm -rf "$dir.tmp"
     git init -q "$dir.tmp"
     git -C "$dir.tmp" remote add origin "$url"
-    git -C "$dir.tmp" fetch -q --depth 1 origin "$commit" || git -C "$dir.tmp" fetch -q origin
-    git -C "$dir.tmp" checkout -q --detach "$commit"
+    git -C "$dir.tmp" fetch -q --depth 1 origin "$base" || git -C "$dir.tmp" fetch -q origin
+    git -C "$dir.tmp" checkout -q --detach "$base"
+    if [ -n "$patch" ]; then
+        who=$(grep -m 1 '^From: ' "$patch")
+        who=${who#From: }
+        mail=${who##*<}
+        GIT_COMMITTER_NAME="${who% <*}" GIT_COMMITTER_EMAIL="${mail%>}" git -C "$dir.tmp" \
+            -c commit.gpgsign=false -c core.autocrlf=false -c apply.whitespace=nowarn \
+            am -q --no-verify --committer-date-is-author-date "$patch"
+        have=$(git -C "$dir.tmp" rev-parse HEAD)
+        [ "$have" = "$commit" ] || die "$patch on $base gives commit $have, not $commit"
+    fi
     mv "$dir.tmp" "$dir"
 }
 
@@ -147,10 +164,13 @@ if [ "$WITH_VISION" = 1 ]; then
         (cd "$RASTER" && PATH="$NODE_DIR/bin:$PATH" npm ci --silent --no-audit --no-fund)
     fi
 
-    # Casebook frames (Murdoku Bench v2) come from the Lab commit that drew the published casebook images. Its
-    # rasterizer runs node from the checkout root, so the pinned resvg-js is linked in as node_modules.
+    # Casebook frames (Murdoku Bench v2) come from the Lab commit that drew the published casebook images:
+    # Murdoku Lab's history up to MURDOKU_LAB_ART_BASE plus one fix that is not in its repository, kept here as
+    # env/murdoku-lab-art.patch. Its rasterizer runs node from the checkout root, so the pinned resvg-js is
+    # linked in as node_modules.
     echo "== casebook renderer"
-    pinned_checkout "$MURDOKU_LAB_REPO" "$MURDOKU_LAB_ART_COMMIT" "$ART"
+    pinned_checkout "$MURDOKU_LAB_REPO" "$MURDOKU_LAB_ART_COMMIT" "$ART" \
+        "$MURDOKU_LAB_ART_BASE" "$REPO/env/murdoku-lab-art.patch"
     [ -x "$ART/.venv/bin/python" ] || uv venv -q --managed-python --python "$LAB_PYTHON" "$ART/.venv"
     uv pip install -q --python "$ART/.venv/bin/python" --no-deps -r "$REPO/env/lab.txt" -e "$HORIZON" -e "$ART"
     uv pip check -q --python "$ART/.venv/bin/python"

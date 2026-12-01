@@ -9,6 +9,9 @@ The result tables in results/ are licensed under CC BY-SA 4.0
 The DejaVu fonts in vision/raster/fonts/ are licensed separately; see
 vision/raster/fonts/LICENSE for the upstream copyright and license notices.
 
+env/murdoku-lab-art.patch is a change to Murdoku Lab, which is licensed under
+AGPL-3.0-only; the patch is licensed the same way.
+
 The problem sets are a separate dataset and carry their own license. Murdoku Lab,
 Agent Horizon, vLLM, the evaluated models and the other software that
 scripts/setup_env.sh installs are not part of this repository and retain their
