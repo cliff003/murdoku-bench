@@ -22,7 +22,7 @@ The problem sets are new puzzles that no model solved or was selected on. They r
 the [earlier study](#earlier-study-the-106-validation-puzzles) as the main test, because those come from the same
 pipeline that produced Murdoku Lab's released training trajectories. The sets are the dataset
 `EverywhereSafety/murdoku-bench` at revision `93baa54a`, tag v2.1 (`BENCH_V2_REPO` and `BENCH_V2_REVISION` in
-`env/pins.env`), which is private for now. It has three bundles with the layout of Murdoku Lab's released dataset
+`env/pins.env`). It has three bundles with the layout of Murdoku Lab's released dataset
 (`query_rollouts.jsonl`, `images/`, `receipt.json`):
 
 | Bundle | Rows | Theme |

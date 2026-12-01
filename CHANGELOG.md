@@ -40,6 +40,7 @@ New problem sets that no model solved or was selected on, and the `native-v2` pr
 
 ### Changed
 
+- The problem sets' dataset is public, so `scripts/prepare_sets_v2.sh` downloads it without a Hugging Face token.
 - `scripts/slurm/run_shard.sbatch` asks for 8 CPUs instead of 12: with 8 parallel episodes no thread waited for a CPU
   at 8, and the model's tool code runs single-threaded. The earlier study's inputs, profiles and job files are
   unchanged.

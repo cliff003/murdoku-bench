@@ -5,10 +5,10 @@ all clues hold, then name the murderer. Models play through
 [Murdoku Lab](https://github.com/EverywhereSafety/murdoku-lab)'s tool harness, which provides a stateful
 board tool, persistent notes and a sandboxed Python workspace. Each model is served with vLLM on an
 ordinary Linux GPU machine. The problem sets are new puzzles that no model solved or was selected on: the Hugging Face
-dataset [`EverywhereSafety/murdoku-bench`](https://huggingface.co/datasets/EverywhereSafety/murdoku-bench), which is
-private for now, so rebuilding the inputs needs read access to it. Every setting, script and result table is in this
-repository. An [earlier study](#earlier-study-the-106-validation-puzzles) on Murdoku Lab's 106 public validation
-puzzles is complete, and its inputs can be rebuilt from public sources.
+dataset [`EverywhereSafety/murdoku-bench`](https://huggingface.co/datasets/EverywhereSafety/murdoku-bench). Every
+setting, script and result table is in this repository, and the inputs can be rebuilt from public sources. An
+[earlier study](#earlier-study-the-106-validation-puzzles) on Murdoku Lab's 106 public validation puzzles is
+complete.
 
 | Track | Inputs | Status |
 |---|---|---|
@@ -95,8 +95,8 @@ Anthropic API need no GPU, but the `anthropic` SDK in the harness's Python ([`do
 ## Quick start
 
 You need Linux x86-64 with an NVIDIA GPU (a driver for CUDA 13, and 80 GB for most models; [`docs/models.md`](docs/models.md)
-lists what each needs), `git`, `curl`, `tar`, `bubblewrap` and [uv](https://docs.astral.sh/uv/), and read access to the
-problem sets: a Hugging Face token that can read the dataset, or a local copy named by `BENCH_V2_SOURCE`.
+lists what each needs), `git`, `curl`, `tar`, `bubblewrap` and [uv](https://docs.astral.sh/uv/). The problem sets are
+downloaded from Hugging Face, or read from a local copy named by `BENCH_V2_SOURCE`.
 
 ```bash
 bash scripts/setup_env.sh                   # pinned checkouts and environments (about 8 GB); writes local.env
@@ -119,7 +119,7 @@ the screenshot track.
 ## Reproducibility
 
 - **Inputs.** The problem sets are the dataset `EverywhereSafety/murdoku-bench` at revision `93baa54a` (tag v2.1;
-  `BENCH_V2_REVISION` in `env/pins.env`), which is private for now. `scripts/prepare_sets_v2.sh` checks every file
+  `BENCH_V2_REVISION` in `env/pins.env`). `scripts/prepare_sets_v2.sh` checks every file
   of the sets against their `SHA256SUMS` and every input file it writes against
   [`data/expected/sets-v2.json`](data/expected/sets-v2.json). The earlier study's puzzles come from Murdoku Lab's
   public dataset (revision `3fc8b23`) and its casebook (commit `52f85f1`); `scripts/prepare_sets.sh` rebuilds
