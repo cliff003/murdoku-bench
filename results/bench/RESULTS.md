@@ -6,7 +6,7 @@ puzzle under the `native-v2` profile; intervals are Wilson 95% intervals. Every 
 valid attempt of a puzzle counts; an attempt that ended in an infrastructure failure is replaced by its rerun, and a
 puzzle left without a valid attempt counts as unsolved.
 
-Built on 2026-11-26 from the episode records: 48 runs, 22,330 episodes.
+Built on 2026-11-27 from the episode records: 51 runs, 22,790 episodes.
 
 ## Openly released models
 
@@ -43,7 +43,7 @@ Text:
 | Gemma-4-E4B student of Muse-Glimmer-30B (SFT) | 4.5B | 936/1000 (93.6% [91.9, 95.0]) | 4/60 (6.7% [2.6, 15.9]) | — | — |
 | Qwen3.5-4B student of Muse-Glimmer-30B (SFT) | 4.7B | 929/1000 (92.9% [91.1, 94.3]) | 4/60 (6.7% [2.6, 15.9]) | — | — |
 | Qwen3.5-4B student of Muse-Glimmer-30B (SFT), second run | 4.7B | 921/1000 (92.1% [90.3, 93.6]) | — | — | — |
-| Qwen3.5-4B student of Qwen3.8-27B (SFT, then RL) | 4.7B | 781/1000 (78.1% [75.4, 80.6]) | — | — | — |
+| Qwen3.5-4B student of Qwen3.8-27B (SFT, then RL) | 4.7B | 781/1000 (78.1% [75.4, 80.6]) | 0/60 (0.0% [0.0, 6.0]) | 124/200 (62.0% [55.1, 68.4]) | 152/200 (76.0% [69.6, 81.4]) |
 | Qwen3.5-4B student of Qwen3.8-27B (SFT) | 4.7B | 753/1000 (75.3% [72.5, 77.9]) | 2/60 (3.3% [0.9, 11.4]) | 120/200 (60.0% [53.1, 66.5]) | 142/200 (71.0% [64.4, 76.8]) |
 
 Every run is a thinking configuration; — means not run, and models missing from the screenshot table were not run on
@@ -89,6 +89,7 @@ timed out again count as unsolved.
 | Qwen3.5-4B | 0/10 | 0/10 | 0/10 | 0/10 | 0/10 | 0/10 |
 | Ministral-3-3B | 0/10 | 0/10 | 0/10 | 0/10 | 0/10 | 0/10 |
 | Qwen3.5-4B student of Qwen3.8-27B (SFT) | 2/10 | 0/10 | 0/10 | 0/10 | 0/10 | 0/10 |
+| Qwen3.5-4B student of Qwen3.8-27B (SFT, then RL) | 0/10 | 0/10 | 0/10 | 0/10 | 0/10 | 0/10 |
 | Qwen3.5-4B student of Muse-Glimmer-30B (SFT) | 3/10 | 1/10 | 0/10 | 0/10 | 0/10 | 0/10 |
 | Gemma-4-E4B student of Muse-Glimmer-30B (SFT) | 3/10 | 1/10 | 0/10 | 0/10 | 0/10 | 0/10 |
 
