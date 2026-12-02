@@ -1,5 +1,6 @@
 import json
 import math
+import os
 import sys
 import tempfile
 import unittest
@@ -88,6 +89,22 @@ class EndToEndTest(unittest.TestCase):
         self.assertEqual((overall["solved"], overall["valid"]), (2, 3))
         self.assertAlmostEqual(overall["placement_accuracy"], (1.0 + 1.0 + 0.5) / 3)
         self.assertEqual(overall["submitted"], 2)
+
+    @unittest.skipIf(os.geteuid() == 0, "root can read every path")
+    def test_an_input_path_that_cannot_be_read_counts_as_absent(self):
+        root = Path(self.tmp.name)
+        locked = root / "other-machine"
+        locked.mkdir()
+        directory = Path(self.make_dir(root / "w" / "s1", "w", "2026-10-16T06:00:00", [result("c1", solved=True)]))
+        manifest = json.loads((directory / "manifest.json").read_text())
+        manifest["input"] = str(locked / "shard.jsonl")
+        (directory / "manifest.json").write_text(json.dumps(manifest))
+        locked.chmod(0)
+        try:
+            shard = summarize.load_shard(directory)
+        finally:
+            locked.chmod(0o700)
+        self.assertEqual((shard["planned"], list(shard["results"])), ([], ["c1"]))
 
     def test_replicates_report_mean_and_pass_at_k(self):
         root = Path(self.tmp.name)
