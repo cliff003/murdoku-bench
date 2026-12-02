@@ -6,7 +6,7 @@ puzzle under the `native-v2` profile; intervals are Wilson 95% intervals. Every 
 valid attempt of a puzzle counts; an attempt that ended in an infrastructure failure is replaced by its rerun, and a
 puzzle left without a valid attempt counts as unsolved.
 
-Built on 2026-11-27 from the episode records: 51 runs, 22,790 episodes.
+Built on 2026-12-02 from the episode records: 51 runs, 23,580 episodes.
 
 ## Openly released models
 
@@ -29,7 +29,7 @@ Screenshots:
 | Model | Fluent, main test (1,000) | Casebook, lite subset (200) |
 |---|---|---|
 | Qwen3.8-27B | 650/1000 (65.0% [62.0, 67.9]) | 76/200 (38.0% [31.6, 44.9]) |
-| Muse-Glimmer-30B | 98/210 (46.7% [40.0, 53.4])‡ | 47/200 (23.5% [18.2, 29.8]) |
+| Muse-Glimmer-30B | 473/1000 (47.3% [44.2, 50.4]) | 47/200 (23.5% [18.2, 29.8]) |
 | Qwen3-VL-4B | 5/1000 (0.5% [0.2, 1.2]) | 0/200 (0.0% [0.0, 1.9]) |
 | Gemma-4-E4B | 1/1000 (0.1% [0.0, 0.6]) | 0/200 (0.0% [0.0, 1.9]) |
 | Qwen3.5-4B | 4/1000 (0.4% [0.2, 1.0]) | 0/200 (0.0% [0.0, 1.9]) |
@@ -53,8 +53,6 @@ it. The lite subset in the main test's theme is part of the main test.
 call in its 987 episodes that ended with a result), so by the protocol's smoke-test rule its zeros measure that, not
 its puzzle solving. Its episodes whose requests ran past the 3,600-second request timeout were rerun once; the 13 that
 timed out again count as unsolved.
-
-‡ 210 of the 1,000 puzzles: the first 5 of 24 stratified shards, cut to save GPU time.
 
 ## Main test: solved by board size
 

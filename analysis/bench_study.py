@@ -44,13 +44,9 @@ MODELS = OrderedDict([
 ])
 
 # Runs that cover only part of a set: (run, set) -> (shard input files under DATA, note). Only these puzzles are
-# planned for the run, so only they count.
-PARTIAL = {
-    ("muse-glimmer-30b-think", "v2test-vision-fluent"): (
-        [f"v2test.vision-fluent-s24/shard-{i:02d}-of-24.jsonl" for i in range(1, 6)],
-        "the first 5 of 24 stratified shards",
-    ),
-}
+# planned for the run, so only they count. No reported run is partial; an entry looks like
+#     ("<run>", "v2test-vision-fluent"): (["v2test.vision-fluent-s24/shard-01-of-24.jsonl"], "the first of 24 shards")
+PARTIAL = {}
 
 # The README's tables: heading -> sets, in column order. Rows are the models of README_GROUPS, ordered by the solves
 # on MAIN.

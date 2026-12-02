@@ -31,6 +31,7 @@ import argparse
 import csv
 import json
 import math
+import os
 import re
 from collections import Counter, OrderedDict, defaultdict
 from pathlib import Path
@@ -99,7 +100,8 @@ def load_shard(directory):
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     run = manifest.get("run_name") or directory.parent.name
     planned = []
-    if manifest.get("input") and Path(manifest["input"]).exists():
+    # The input may be a path on the machine that ran the shard: one that cannot be read here counts as absent.
+    if manifest.get("input") and os.access(manifest["input"], os.R_OK):
         planned = input_uids(manifest["input"])
     results = {}
     attempts = directory / "attempts"

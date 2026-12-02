@@ -18,7 +18,7 @@ complete.
 
 ## Results
 
-Strict solve rate under the `native-v2` profile, final (the last run ended on 2026-11-26): an episode counts as solved
+Strict solve rate under the `native-v2` profile, final (the last run ended on 2026-12-02): an episode counts as solved
 when the submitted arrangement and the named murderer both match the answer key. One attempt per puzzle, Wilson 95%
 intervals. The tables list openly released models only. They are generated from the CSV files in
 [`results/bench/`](results/bench/), which [`analysis/`](analysis/) derives from the episode records;
@@ -45,7 +45,7 @@ Screenshots:
 | Model | Fluent, main test (1,000) | Casebook, lite subset (200) |
 |---|---|---|
 | Qwen3.8-27B | 650/1000 (65.0% [62.0, 67.9]) | 76/200 (38.0% [31.6, 44.9]) |
-| Muse-Glimmer-30B | 98/210 (46.7% [40.0, 53.4])‡ | 47/200 (23.5% [18.2, 29.8]) |
+| Muse-Glimmer-30B | 473/1000 (47.3% [44.2, 50.4]) | 47/200 (23.5% [18.2, 29.8]) |
 | Qwen3-VL-4B | 5/1000 (0.5% [0.2, 1.2]) | 0/200 (0.0% [0.0, 1.9]) |
 | Gemma-4-E4B | 1/1000 (0.1% [0.0, 0.6]) | 0/200 (0.0% [0.0, 1.9]) |
 | Qwen3.5-4B | 4/1000 (0.4% [0.2, 1.0]) | 0/200 (0.0% [0.0, 1.9]) |
@@ -57,8 +57,6 @@ it. The lite subset in the main test's theme is part of the main test.
 call in its 987 episodes that ended with a result), so by the protocol's smoke-test rule its zeros measure that, not
 its puzzle solving. Its episodes whose requests ran past the 3,600-second request timeout were rerun once; the 13 that
 timed out again count as unsolved.
-
-‡ 210 of the 1,000 puzzles: the first 5 of 24 stratified shards, cut to save GPU time.
 <!-- bench-results:end -->
 
 ## Earlier study: the 106 validation puzzles
@@ -137,8 +135,8 @@ the screenshot track.
   tokens; results reproduce in distribution. Compare runs with the intervals and the paired tests, not with
   single puzzles.
 - **Hardware.** The earlier study used NVIDIA H100 (80 GB) and H200 (141 GB) GPUs, one per job, except the
-  four-GPU reference model. Runs on the problem sets also used NVIDIA RTX PRO 6000 Blackwell GPUs; each shard's
-  manifest names its GPU.
+  four-GPU reference model. Runs on the problem sets also used NVIDIA RTX PRO 6000 Blackwell and H20 GPUs; each
+  shard's manifest names its GPU.
 - **Raw records.** The full episode records (every turn and tool call) are not part of this repository. The
   tables in `results/` are derived from them with the scripts in `analysis/`.
 

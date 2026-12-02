@@ -111,11 +111,15 @@ def parse_time(text):
 
 
 def gpu_models(gpu):
-    """The GPU model names of a manifest's gpu field: one 'name, memory, driver' entry per GPU."""
+    """The GPU model names of a manifest's gpu field: one 'name, memory, driver' entry per GPU.
+
+    A line "unknown" names no GPU: bench/run_shard.sh writes it when its GPU query fails, also after a GPU's line.
+    """
     if not gpu:
         return []
     entries = gpu if isinstance(gpu, list) else str(gpu).splitlines()
-    return [str(entry).split(",")[0].strip() for entry in entries if str(entry).strip()]
+    names = [str(entry).split(",")[0].strip() for entry in entries]
+    return [name for name in names if name and name != "unknown"]
 
 
 def count_run(shards, planned):

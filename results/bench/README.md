@@ -8,8 +8,8 @@ not edit them by hand.
 
 Every planned puzzle counts once. The first valid attempt of a puzzle counts; an attempt that ended in an
 infrastructure failure is replaced by its rerun, and a puzzle left without a valid attempt counts as unsolved
-([`docs/protocol.md`](../../docs/protocol.md)). A run that covers only part of a set plans only that part
-(`analysis/bench_study.py` lists them), and its `planned` is smaller than its `set_size`.
+([`docs/protocol.md`](../../docs/protocol.md)). A run that covers only part of a set plans only that part, and its
+`planned` is smaller than its `set_size`; `analysis/bench_study.py` lists such runs, and these results have none.
 
 ## Files
 
