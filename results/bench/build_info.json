@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-11-27T07:16:26Z",
-  "repository_commit": "24a5aad94f01b4419a1dc2cff1ba1b4a494ba48e",
+  "generated_at": "2026-12-02T10:11:33Z",
+  "repository_commit": "1b9a8767de93f6b8c3348a091a3f268efccb51a6",
   "profile": "native-v2",
   "groups": "all",
   "counting_rule": "Every planned puzzle counts once. The first valid attempt of a puzzle counts; an attempt that ended in an infrastructure failure is replaced by its rerun, and a puzzle left without a valid attempt counts as unsolved.",
   "runs": 51,
-  "episodes": 22790,
+  "episodes": 23580,
   "consistency": {
     "several_valid_attempts": 0,
     "several_valid_attempts_that_disagree": 0,
