@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "analysis"))
@@ -17,6 +18,8 @@ import render_bench as render  # noqa: E402
 
 INFRA = "request_or_environment_failure"
 RUN, PARTIAL_RUN = "qwen3.5-4b-think", "muse-glimmer-30b-think"
+PARTIAL = {(PARTIAL_RUN, "v2test-vision-fluent"): ([f"part/shard-{i:02d}-of-24.jsonl" for i in range(1, 6)],
+                                                   "the first 5 of 24 stratified shards")}
 
 
 def query(uid, side):
@@ -57,6 +60,8 @@ class BuildTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
+        cls.partial = mock.patch.dict(study.PARTIAL, PARTIAL)  # the study itself has no partial run
+        cls.partial.start()
         root = Path(cls.tmp.name)
         data, runs, cls.out = root / "data", root / "runs", root / "out"
         uids = [f"u{i}" for i in range(6)]
@@ -64,7 +69,7 @@ class BuildTest(unittest.TestCase):
             suffix = "-vision" if spec[0] == "screenshot" else ""
             write_rows(data / spec[2], [query(uid + suffix, 6 + i % 2) for i, uid in enumerate(uids)])
         write_rows(data / study.LITE, [query(uid, 6) for uid in uids[:3]])
-        for i, name in enumerate(study.PARTIAL[(PARTIAL_RUN, "v2test-vision-fluent")][0]):
+        for i, name in enumerate(PARTIAL[(PARTIAL_RUN, "v2test-vision-fluent")][0]):
             write_rows(data / name, [query(f"u{i}-vision", 6)] if i < 2 else [])
 
         main = study.run_folder(RUN, "v2test")
@@ -84,6 +89,7 @@ class BuildTest(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        cls.partial.stop()
         cls.tmp.cleanup()
 
     def test_every_planned_puzzle_counts_once(self):
@@ -122,6 +128,12 @@ class BuildTest(unittest.TestCase):
         self.assertEqual((row["shards"], row["job_hours"], row["shards_without_end"]), ("3", "3.0", "1"))
         self.assertEqual(row["gpu"], "Example GPU 80GB")
         self.assertEqual(len(self.jobs), 4)
+
+    def test_gpu_models_skip_a_failed_query(self):
+        self.assertEqual(build.gpu_models("Example GPU, 97871 MiB, 1.0\nunknown"), ["Example GPU"])
+        self.assertEqual(build.gpu_models(["A, 1 MiB, 1.0", "A, 1 MiB, 1.0"]), ["A", "A"])
+        self.assertEqual(build.gpu_models("unknown"), [])
+        self.assertEqual(build.gpu_models(None), [])
 
     def test_build_info(self):
         info = json.loads((self.out / "build_info.json").read_text())
