@@ -13,7 +13,7 @@ Reads one JSON request on stdin:
 and writes one JSON line on stdout:
     {"png_base64": ..., "svg_sha256": ..., "svg_style": ..., "renderer": renderer_info("casebook"), "lab": {...}}
 
-The drawing is the published images' recipe (Murdoku Bench's render_images.py):
+The drawing is the published images' recipe (MurdokuBench's render_images.py):
 board_svg(public_observation(Scratchpad(case, theme, placed, marks), revision=..., ...), style="casebook",
 theme=palette) rasterized by murdoku_lab.visual.raster.png_for_style, which uses the fonts bundled with the
 Lab, so a frame renders to the same bytes on every machine. With no placements and revision 0 it is exactly the

@@ -8,7 +8,7 @@ copied or changed; this module patches three names inside this process only:
 - IllustratedMurdokuEnvironment.render_png renders every in-episode frame in the style of the rows'
   published screenshots (casebook_frames.frame_style(): KIT_FRAME_STYLE, default fluent). Fluent frames go
   through the kit's own pinned rasterizer (kit_raster: resvg-js 2.6.2, system fonts off, a sha-pinned DejaVu
-  manifest). Casebook frames (Murdoku Bench v2) are drawn by Murdoku Lab's art commit in a separate process
+  manifest). Casebook frames (MurdokuBench v2) are drawn by Murdoku Lab's art commit in a separate process
   (casebook_frames.py, casebook_render.py) from the row's own case and theme and the scratchpad's placements
   and marks, with the Lab's bundled fonts; the preflight then requires the revision-0 frame to be the
   published image byte for byte. Text episodes never render images.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the Murdoku Bench v2 evaluation inputs from the v2.1 problem sets and check them (docs/running.md).
+# Build the MurdokuBench v2 evaluation inputs from the v2.1 problem sets and check them (docs/running.md).
 #
 #   bash scripts/prepare_sets_v2.sh [DATA_DIR]
 #

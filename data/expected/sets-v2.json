@@ -1,5 +1,5 @@
 {
- "comment": "Murdoku Bench v2 inputs: what scripts/prepare_sets_v2.sh builds from EverywhereSafety/murdoku-bench v2.1 (commit 93baa54a5764dc341f45b048c9e13a200d2695fd). Every query file with its SHA-256, row count and the SHA-256 of its prompt_uid list; the probe permutation tables without their machine-specific paths.",
+ "comment": "MurdokuBench v2 inputs: what scripts/prepare_sets_v2.sh builds from EverywhereSafety/murdoku-bench v2.1 (commit 93baa54a5764dc341f45b048c9e13a200d2695fd). Every query file with its SHA-256, row count and the SHA-256 of its prompt_uid list; the probe permutation tables without their machine-specific paths.",
  "files": {
   "v2dev.text-s1/shard-01-of-01.jsonl": {
    "sha256": "530ba100a1211469f4c719b4abf28adc145017ec4cfe53b79b54371eb0eb3e85",

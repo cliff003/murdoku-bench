@@ -30,7 +30,7 @@ from pathlib import Path
 
 EXPECTED_LAB_COMMIT = "52f85f1b16d9cc99adbb6f6bd6392b16d02e71fd"
 # The art commit: the second checkout that draws casebook frames (casebook_render.py), with the files of the commit
-# that drew the published casebook images of Murdoku Bench v2 (MURDOKU_LAB_ART_COMMIT in env/pins.env). It is not
+# that drew the published casebook images of MurdokuBench v2 (MURDOKU_LAB_ART_COMMIT in env/pins.env). It is not
 # in Murdoku Lab's repository: scripts/setup_env.sh rebuilds it from MURDOKU_LAB_ART_BASE and
 # env/murdoku-lab-art.patch.
 EXPECTED_ART_COMMIT = "1ae722c11358d8e7065ad8130a41be989b8def73"

@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this benchmark or its results, please cite it as below."
-title: "Murdoku Bench"
+title: "MurdokuBench"
 type: software
 abstract: >-
   A benchmark of language-model agents on Murdoku, a logic-deduction puzzle, played through Murdoku Lab's

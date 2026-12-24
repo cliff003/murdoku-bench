@@ -6,7 +6,7 @@
 
 A description to adapt; the numbers go in when the runs are done:
 
-> We evaluate models on Murdoku Bench: 1,000 new classic puzzles (6×6 to 9×9) that no model solved or was
+> We evaluate models on MurdokuBench: 1,000 new classic puzzles (6×6 to 9×9) that no model solved or was
 > selected on, a course ladder of 60 larger boards (10 each at 10×10, 12×12, 14×14, 16×16, 20×20 and 24×24), and a
 > 200-puzzle lite subset of the main test in two more themes (preset names and setting packs). The puzzles are posed
 > as text, and those of the main test and the lite subset also as screenshots whose board is an image while clues,
