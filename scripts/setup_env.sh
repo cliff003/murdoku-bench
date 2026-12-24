@@ -14,7 +14,7 @@
 #                           rasterizer; --no-vision skips them, for text runs only
 #   murdoku-lab-art/        Murdoku Lab at the art commit (MURDOKU_LAB_ART_COMMIT: MURDOKU_LAB_ART_BASE plus
 #                           env/murdoku-lab-art.patch) with its own .venv and the rasterizer's node_modules
-#                           linked in: it draws the casebook frames of Murdoku Bench v2
+#                           linked in: it draws the casebook frames of MurdokuBench v2
 #                           (vision/casebook_render.py); skipped with --no-vision
 # Then it writes local.env if there is none and runs scripts/check_env.py.
 #
@@ -164,7 +164,7 @@ if [ "$WITH_VISION" = 1 ]; then
         (cd "$RASTER" && PATH="$NODE_DIR/bin:$PATH" npm ci --silent --no-audit --no-fund)
     fi
 
-    # Casebook frames (Murdoku Bench v2) come from the Lab commit that drew the published casebook images:
+    # Casebook frames (MurdokuBench v2) come from the Lab commit that drew the published casebook images:
     # Murdoku Lab's history up to MURDOKU_LAB_ART_BASE plus one fix that is not in its repository, kept here as
     # env/murdoku-lab-art.patch. Its rasterizer runs node from the checkout root, so the pinned resvg-js is
     # linked in as node_modules.

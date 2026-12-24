@@ -47,6 +47,8 @@ New problem sets that no model solved or was selected on, and the `native-v2` pr
 - The documentation calls the benchmark Murdoku Bench, with the new problem sets as its main test and the 106
   validation puzzles as an earlier study. Identifiers that contain `v2` (profiles, set names, file names, pins)
   keep their names.
+- Since 2026-12-24 the benchmark's name is written as one word, MurdokuBench. The names of the repository and the
+  dataset (`murdoku-bench`), file names and identifiers are unchanged.
 - `analysis/render_results.py` writes `results/text/RESULTS.md` only: the README no longer holds the earlier
   study's table.
 

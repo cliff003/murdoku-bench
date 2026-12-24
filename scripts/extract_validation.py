@@ -3,7 +3,7 @@
 
 Without options it writes the text view of the released validation split: byte-identical to the input of
 the reported runs when the dataset is downloaded at the revision in data/expected/sets.json (106 rows).
-The options select other rows, as scripts/prepare_sets_v2.sh does for Murdoku Bench v2:
+The options select other rows, as scripts/prepare_sets_v2.sh does for MurdokuBench v2:
 
   --split NAME           rows of this split (default validation; '' keeps every split)
   --observation VIEW     text (default) or vision ('' keeps both)

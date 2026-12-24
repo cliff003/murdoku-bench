@@ -1,4 +1,4 @@
-# Murdoku Bench
+# MurdokuBench
 
 A benchmark of language-model agents on **Murdoku**, a logic-deduction puzzle: place every person on a grid so that
 all clues hold, then name the murderer. Models play through

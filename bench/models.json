@@ -67,7 +67,7 @@
       "episode_timeout": 7200
     },
     "native-v2": {
-      "description": "The protocol of Murdoku Bench v2: the native budget (131k context cleared from 49k to 32k, at most 50 turns of up to 81,920 tokens, 300k generated tokens per puzzle, thinking and context feedback on) with three changes. (1) Each run samples with its model's official thinking-mode values, from the run's 'sampling' entry: the model card, else the repository's generation_config.json, else temperature 1.0 and top_p 0.95 with no penalties. The sampling values in this profile are only that neutral default; scripts/plan_runs.py always replaces them with the run's entry and refuses a run that has none. (2) An episode may run for 4 hours, a guard against failures rather than a budget. (3) When the model's own code makes the isolated Python process exit, the error goes back to the model as the tool's result and the episode continues, as for timeouts and memory errors (bench/run_episodes.py --tool-exit observation).",
+      "description": "The protocol of MurdokuBench v2: the native budget (131k context cleared from 49k to 32k, at most 50 turns of up to 81,920 tokens, 300k generated tokens per puzzle, thinking and context feedback on) with three changes. (1) Each run samples with its model's official thinking-mode values, from the run's 'sampling' entry: the model card, else the repository's generation_config.json, else temperature 1.0 and top_p 0.95 with no penalties. The sampling values in this profile are only that neutral default; scripts/plan_runs.py always replaces them with the run's entry and refuses a run that has none. (2) An episode may run for 4 hours, a guard against failures rather than a budget. (3) When the model's own code makes the isolated Python process exit, the error goes back to the model as the tool's result and the episode continues, as for timeouts and memory errors (bench/run_episodes.py --tool-exit observation).",
       "hours": 4,
       "thinking_only": true,
       "sampling": "official",
@@ -89,7 +89,7 @@
       "episode_timeout": 14400
     },
     "native-v2-t100": {
-      "description": "native-v2 with at most 100 turns instead of 50 and nothing else changed: the turn-limit sensitivity check of Murdoku Bench v2.",
+      "description": "native-v2 with at most 100 turns instead of 50 and nothing else changed: the turn-limit sensitivity check of MurdokuBench v2.",
       "hours": 6,
       "thinking_only": true,
       "sampling": "official",

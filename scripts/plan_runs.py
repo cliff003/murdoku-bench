@@ -26,7 +26,7 @@ Examples:
     # the perception probe of the same puzzles: probe profile, one request per group
     python scripts/plan_runs.py --input data/validation.vision.jsonl --set-name vision106 --profile probe \\
         --bench-module perception_probe --asset-root data/hf --runs qwen3.5-4b-think
-    # Murdoku Bench v2 (docs/protocol.md): the main test as text, and its casebook screenshots
+    # MurdokuBench v2 (docs/protocol.md): the main test as text, and its casebook screenshots
     python scripts/plan_runs.py --shards-dir data/v2/v2test-s16 --set-name v2test --profile native-v2 \\
         --runs qwen3.5-4b-think
     python scripts/plan_runs.py --shards-dir data/v2/v2lite.vision-casebook-s4 --set-name v2lite-vision-casebook \\

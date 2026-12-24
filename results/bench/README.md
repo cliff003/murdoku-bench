@@ -1,4 +1,4 @@
-# Murdoku Bench results
+# MurdokuBench results
 
 The results on the problem sets under the `native-v2` profile: the main test (1,000 puzzles), the course ladder
 (60), the lite subset in two more themes (200 each), and the screenshot views (fluent on the main test, casebook on
