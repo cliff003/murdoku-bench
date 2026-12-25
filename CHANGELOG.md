@@ -37,6 +37,8 @@ New problem sets that no model solved or was selected on, and the `native-v2` pr
 - Screenshot runs of Gemma 4: `vision/image_tokens.py` reads the processor's `num_soft_tokens_per_image` and runs the
   processor with the serve flags' `--mm-processor-kwargs`. `gemma-4-e4b-think` is served with the image budget 1120 in
   screenshot runs (`vision_vllm_args` in `bench/models.json`, docs/models.md); its text runs are unchanged.
+- The paper that describes the benchmark, arXiv:2612.41301 (2026-12-24): the README names it and gives its BibTeX
+  entry, and `CITATION.cff` lists it under `references`.
 
 ### Changed
 
