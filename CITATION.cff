@@ -26,3 +26,20 @@ keywords:
   - language models
   - agents
   - logic puzzles
+references:
+  - type: article
+    title: "MurdokuBench: Interactive Multimodal Reasoning with Verifiable Solutions"
+    authors:
+      - given-names: Kefei
+        family-names: Yan
+      - given-names: Ziyi
+        family-names: Yang
+      - given-names: Hanlong
+        family-names: Liu
+    year: 2026
+    month: 12
+    url: "https://arxiv.org/abs/2612.41301"
+    identifiers:
+      - type: other
+        value: "arXiv:2612.41301"
+        description: "arXiv preprint"

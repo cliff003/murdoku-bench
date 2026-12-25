@@ -10,6 +10,10 @@ setting, script and result table is in this repository, and the inputs can be re
 [earlier study](#earlier-study-the-106-validation-puzzles) on Murdoku Lab's 106 public validation puzzles is
 complete.
 
+The benchmark is described in the paper
+[MurdokuBench: Interactive Multimodal Reasoning with Verifiable Solutions](https://arxiv.org/abs/2612.41301)
+(arXiv:2612.41301); see [Citation](#citation).
+
 | Track | Inputs | Status |
 |---|---|---|
 | Text | the main test: 1,000 classic boards, 6×6 to 9×9; the course ladder: 60 boards, 10 each at 10×10, 12×12, 14×14, 16×16, 20×20 and 24×24; the lite subset: 200 boards of the main test, in the main test's theme and in two more (preset names and setting packs) | Complete under the `native-v2` profile ([`docs/protocol.md`](docs/protocol.md)); [results below](#results) |
@@ -144,6 +148,25 @@ the screenshot track.
 
 [`docs/report.md`](docs/report.md) gives a description of the protocol, the limitations to state next to the
 numbers, and the file behind each table.
+
+## Citation
+
+The benchmark is described in this paper:
+
+```bibtex
+@misc{yan2026murdokubench,
+  title = {{MurdokuBench}: Interactive Multimodal Reasoning with Verifiable Solutions},
+  author = {Yan, Kefei and Yang, Ziyi and Liu, Hanlong},
+  year = {2026},
+  eprint = {2612.41301},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.AI},
+  url = {https://arxiv.org/abs/2612.41301}
+}
+```
+
+[`CITATION.cff`](CITATION.cff) describes this repository, that is the code and the result tables, and lists the paper
+under `references`.
 
 ## Acknowledgements
 
